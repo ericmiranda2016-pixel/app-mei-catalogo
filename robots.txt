@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ericmiranda2016-pixel.github.io/app-mei-catalogo/sitemap.xml

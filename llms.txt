@@ -1,0 +1,24 @@
+# Catálogo MEI (demonstração Lualinz)
+
+> Catálogo online de demonstração do app para MEI (microempreendedor individual) em desenvolvimento. A loja exibida é a Lualinz, de bijuterias artesanais de miçangas e cristais feitas à mão em Salvador, BA. É um protótipo em fase beta: serve para mostrar como o catálogo do lojista fica para a cliente, sem cadastro de conta definitiva nem pagamento dentro da página.
+
+Link público: https://ericmiranda2016-pixel.github.io/app-mei-catalogo/
+
+## Como pedir (visão da cliente)
+
+- A cliente navega pela vitrine, busca e filtra por categoria e toca em "Adicionar" nos produtos.
+- Os itens vão para a sacola; ao fechar, o pedido é montado e enviado para o WhatsApp da loja.
+- O pagamento é combinado com a loja fora da página (Pix, na conversa do WhatsApp).
+
+## Área do lojista
+
+- No fim da vitrine há o bloco "Área do lojista", aberto a qualquer visitante.
+- O lojista cadastra a empresa (nome da loja, WhatsApp e segmento) e entra no painel dele, separado do catálogo público.
+- Na aba "Minha loja" ele sobe a logo da empresa; o app extrai a cor dominante da logo e gera a capa de fundo e a cor de ação do catálogo automaticamente, com prévia ao vivo.
+- Nesta fase beta, cadastro, logo e cores ficam salvos apenas no aparelho do lojista (localStorage). Conta definitiva com servidor ainda não existe.
+
+## Estado atual
+
+- Protótipo/beta em pré-lançamento, com lista de espera para lojistas interessados.
+- Planos previstos: Grátis, Completo (R$ 14,90/mês) e Dia Zero (período inicial gratuito). Nenhuma cobrança é feita nesta página.
+- Os produtos, preços e descrições exibidos são os da loja de demonstração Lualinz.
