@@ -2423,3 +2423,13 @@
         .bead-strand circle { animation: none; }
         .footer-cta, .footer-links a { transition: none; }
       }
+
+/* Acabamento profissional (auditoria 12/12): sistema de raios, toque e hierarquia */
+:root{--r-btn:12px;--r-card:16px;--r-sheet:20px}
+button,a.btn,.btn{-webkit-tap-highlight-color:transparent}
+button:active,.btn:active{transform:scale(.98);filter:brightness(.96)}
+.btn,.btn-add,.btn-publish,.btn-pay{border-radius:var(--r-btn)}
+.share-opt button,.share-opt a.btn-mini{min-height:44px}
+.btn-remove{min-height:44px}
+.btn-line,.btn-ghost{font-weight:700}
+@media (prefers-reduced-motion:reduce){button:active,.btn:active{transform:none}}
