@@ -90,3 +90,19 @@ vinho/folha usando tinta escura para manter o contraste.
   (Mercado Pago/Pix) → planos/caixa.
 - Celular primeiro: 360/390px sem overflow, produtos acima da dobra,
   alvos de toque de no mínimo 44px.
+
+## Conta do lojista separada do catálogo (12/12/2026)
+
+- **Porta inicial com duas entradas:** "Ver catálogo" (cliente, demonstração
+  Lualinz) e "Sou lojista" (conta). Link com `?catalogo` abre a vitrine
+  direto, para bio e QR code; `?lojista` abre a entrada da conta.
+- **Conta nesta fase é demonstração honesta:** criar conta e entrar com
+  e-mail e senha guardados só neste aparelho, senha como hash com sal,
+  nunca em texto claro. Conta real, de qualquer celular, é a Onda 2
+  (Supabase). Painel sem login cai na tela de entrada; sair da conta
+  volta à porta e a vitrine volta à demonstração.
+- **Catálogo do lojista:** produtos criados, editados e excluídos no
+  painel persistem no aparelho e são a vitrine pública dele, com pedido
+  no WhatsApp cadastrado. Cor principal sai da logo ou da paleta curada
+  de 6 cores; capa pode ser foto própria. Sem produtos, estado vazio
+  próprio ("Catálogo nascendo"), sem fingir vitrine cheia.

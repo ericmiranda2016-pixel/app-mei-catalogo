@@ -83,8 +83,28 @@
 
     <div class="wrap">
 
+      <!-- ================= PORTA INICIAL: duas entradas claras =================
+           Quem compra vai direto ao catálogo; quem vende entra na conta
+           do lojista. Link com ?catalogo abre a vitrine direto (bio/QR). -->
+      <main id="view-home">
+        <div class="home-wrap">
+          <div class="home-mark" aria-hidden="true"><svg class="ic"><use href="#i-store"/></svg></div>
+          <h1 class="home-title">Catálogo MEI</h1>
+          <p class="home-sub">Sua loja no celular da cliente: catálogo com pedido pelo WhatsApp, sem complicação.</p>
+          <button type="button" class="door door-main" id="btn-door-catalog">
+            <span class="door-ico" aria-hidden="true"><svg class="ic"><use href="#i-bag"/></svg></span>
+            <span class="door-txt"><b>Ver catálogo</b><span>Comprar na loja de demonstração, a Lualinz</span></span>
+          </button>
+          <button type="button" class="door" id="btn-door-merchant">
+            <span class="door-ico" aria-hidden="true"><svg class="ic"><use href="#i-store"/></svg></span>
+            <span class="door-txt"><b>Sou lojista</b><span id="door-merchant-sub">Entrar na minha conta ou criar a minha loja</span></span>
+          </button>
+          <p class="beta-note">Demonstração (beta): a conta do lojista fica salva só neste aparelho. A conta definitiva, com acesso de qualquer celular, vem na Onda 2.</p>
+        </div>
+      </main>
+
       <!-- ================= VISÃO DA CLIENTE ================= -->
-      <main id="view-client">
+      <main id="view-client" class="hidden">
         <!-- CABEÇALHO DA LOJA — nome, identidade e informações principais no topo -->
         <div class="store-banner" aria-hidden="true"></div>
         <section class="cover" aria-label="Cabeçalho da loja Lualinz" style="margin-top:0;border-radius:0 0 24px 24px">
@@ -295,6 +315,7 @@
               <button type="button" data-panel-nav="vantagem" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-rocket"/></svg> Passar os concorrentes</button>
               <button type="button" data-panel-nav="bastidores" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg> Bastidores &amp; roadmap</button>
             </nav>
+            <button type="button" class="btn-logout" id="btn-logout">Sair da conta</button>
             <p class="side-note"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg> <strong>Área só sua.</strong> Nada daqui aparece para a cliente: ela vê apenas o catálogo, os preços e as promoções da loja.</p>
           </aside>
 
@@ -865,7 +886,19 @@
               </div>
             </div>
             <button type="button" class="btn-publish" id="brand-view-client">Ver meu catálogo como a cliente →</button>
-            <p class="brand-note">Demonstração (beta): cadastro, logo e cores ficam salvos só neste aparelho, a conta definitiva vem com o app. Os produtos exibidos são os da loja de demonstração (Lualinz) até você cadastrar os seus em Produtos.</p>
+            <div class="brand-step" style="margin-top:18px">
+              <span class="brand-num" aria-hidden="true">3</span>
+              <div><b>Cor e capa do seu jeito</b>
+              <p>Sem logo, escolha uma cor da paleta. A capa pode ser uma foto sua: ela aparece no topo do catálogo.</p></div>
+            </div>
+            <div class="color-choices" id="color-choices" role="group" aria-label="Cor principal da loja"></div>
+            <div class="brand-actions" style="margin-top:14px">
+              <label class="btn btn-line brand-file-label">Subir foto de capa
+                <input type="file" id="cover-input" accept="image/*" class="sr-only" aria-label="Escolher a foto de capa do catálogo" />
+              </label>
+              <button type="button" class="btn btn-line" id="cover-remove" hidden>Remover capa</button>
+            </div>
+            <p class="brand-note">Demonstração (beta): conta, logo, cor, capa e produtos ficam salvos só neste aparelho. A conta definitiva vem na Onda 2. Sem produtos seus, a vitrine mostra a demonstração Lualinz.</p>
           </div>
 
           <form class="store-form" id="store-form" onsubmit="return false">
@@ -945,6 +978,7 @@
                 </div>
               </div>
             </div>
+            <div class="field full"><label for="np-photo-url">Ou link da foto (URL)</label><input id="np-photo-url" type="url" inputmode="url" placeholder="https://exemplo.com/foto.jpg"></div>
             <div class="field"><label for="np-name">Nome do produto *</label><input id="np-name" placeholder="Ex.: Conjunto Maré Alta" maxlength="48"></div>
             <div class="field"><label for="np-price">Preço (R$) *</label><input id="np-price" type="number" min="1" step="0.01" inputmode="decimal" placeholder="Ex.: 80,00"></div>
             <div class="field"><label for="np-cat">Categoria</label>
@@ -955,6 +989,7 @@
             <div class="field full"><label for="np-desc">Descrição curta (opcional)</label><textarea id="np-desc" rows="2" maxlength="180" placeholder="Ex.: Cristais em tons do mar, fecho dourado. Feito à mão, peça única."></textarea></div>
             <div class="full">
               <button type="button" class="btn-publish" id="btn-add-product">Publicar no catálogo</button>
+              <button type="button" class="btn btn-line hidden" id="btn-cancel-edit" style="min-height:44px;margin-top:8px;color:var(--ink)">Cancelar edição</button>
               <p style="margin:8px 0 0;font-size:.86rem;color:var(--ink-soft);text-align:center">Sem foto escolhida, o protótipo usa uma imagem ilustrativa da loja. No app real, a foto vai direto da câmera ou da galeria.</p>
             </div>
           </form>
@@ -2230,7 +2265,7 @@
            dele (Minha loja), não no catálogo da cliente. -->
       <main id="view-entry" class="hidden">
         <div class="entry-wrap">
-          <button type="button" class="entry-back" id="btn-entry-back">← Voltar ao catálogo</button>
+          <button type="button" class="entry-back" id="btn-entry-back">Voltar ao início</button>
           <div class="entry-head">
             <div class="entry-mark" id="entry-mark" aria-hidden="true"><span id="entry-mark-letter"><svg class="ic" aria-hidden="true"><use href="#i-store"/></svg></span><img id="entry-mark-img" alt="" hidden /></div>
             <h2 id="entry-title">Área do lojista</h2>
@@ -2247,16 +2282,16 @@
             </div>
 
             <form id="entry-form" onsubmit="return false" novalidate>
-              <div class="field">
+              <div class="field" data-signup-only>
                 <label for="entry-name">Nome da loja *</label>
                 <input id="entry-name" maxlength="40" autocomplete="organization" placeholder="Ex.: Padaria do Zé, Lualinz, Moda da Lu…" />
               </div>
-              <div class="field">
+              <div class="field" data-signup-only>
                 <label for="entry-wa">WhatsApp da loja *</label>
                 <input id="entry-wa" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="(71) 99999-9999" />
                 <small>É para este número que o pedido da cliente chega, já montado.</small>
               </div>
-              <div class="field">
+              <div class="field" data-signup-only>
                 <label for="entry-segment">Segmento da loja</label>
                 <select id="entry-segment">
                   <option>Bijuterias e artesanato</option>
@@ -2274,8 +2309,19 @@
                   <option>Outro</option>
                 </select>
               </div>
+              <div class="field">
+                <label for="entry-email">E-mail da conta *</label>
+                <input id="entry-email" type="email" inputmode="email" autocomplete="email" maxlength="80" placeholder="voce@exemplo.com" />
+              </div>
+              <div class="field">
+                <label for="entry-pass">Senha *</label>
+                <input id="entry-pass" type="password" autocomplete="current-password" maxlength="64" placeholder="Mínimo de 6 caracteres" />
+                <small>Nesta demonstração a senha não sai do aparelho e não é guardada em texto claro. A conta real vem na Onda 2.</small>
+              </div>
               <p class="entry-error" id="entry-error" role="alert"></p>
-              <button type="submit" class="entry-submit" id="entry-submit">Criar minha loja e entrar no painel →</button>
+              <button type="submit" class="entry-submit" id="entry-submit">Criar minha loja e entrar no painel</button>
+              <button type="button" class="entry-switch" id="btn-entry-switch">Já tenho conta: entrar</button>
+              <button type="button" class="entry-switch entry-demo" id="btn-entry-demo">Só olhar: abrir a demonstração Lualinz</button>
             </form>
 
             <div class="entry-split" aria-label="Diferença entre painel e catálogo">

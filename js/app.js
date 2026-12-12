@@ -149,6 +149,10 @@
       /* Mensagem única da trava do Dia Zero — usada na seleção e na ativação em Planos (e na escolha do onboarding). */
       var DIA_ZERO_BLOCK_MSG = "Dia Zero só para CNPJ novo aberto pela abertura guiada, complete a abertura guiada do MEI primeiro";
       function storeWaNumber() {
+        if (typeof merchant !== "undefined" && merchant && merchant.session && merchant.whatsapp) {
+          var mv = String(merchant.whatsapp).replace(/\D/g, "");
+          if (mv.length >= 10) return mv.indexOf("55") === 0 ? mv : "55" + mv;
+        }
         var v = "";
         var a = document.getElementById("sf-wa"); if (a) v = String(a.value || "").replace(/\D/g, "");
         if (v.length < 10) { var b = document.getElementById("cad-wa"); if (b) v = String(b.value || "").replace(/\D/g, ""); }
@@ -698,7 +702,7 @@
           var biz = k.slice(0, sep), pid = k.slice(sep + 1);
           var p = productInBiz(biz, pid);
           if (!p) continue;
-          out.push({ key: k, biz: biz, product: p, qty: cart[k], store: THEMES[biz] ? THEMES[biz].storeName : biz });
+          out.push({ key: k, biz: biz, product: p, qty: cart[k], store: (typeof merchant !== "undefined" && merchant && merchant.session && merchant.name) ? merchant.name : (THEMES[biz] ? THEMES[biz].storeName : biz) });
         }
         return out;
       }
@@ -899,7 +903,9 @@
         if (!visible.length) {
           var empty = document.createElement("div");
           empty.className = "empty";
-          empty.innerHTML = "<strong>Nada por aqui.</strong><br>Nenhum produto bate com essa busca. Tenta outra palavra ou limpa o filtro.";
+          empty.innerHTML = PRODUCTS.length === 0
+            ? "<strong>Catálogo nascendo.</strong><br>Esta loja ainda não cadastrou produtos. Volta daqui a pouco."
+            : "<strong>Nada por aqui.</strong><br>Nenhum produto bate com essa busca. Tenta outra palavra ou limpa o filtro.";
           grid.appendChild(empty);
           return;
         }
@@ -1492,12 +1498,27 @@
           t.setAttribute("aria-label", (p.active ? "Pausar " : "Ativar ") + p.name + " na vitrine");
           t.addEventListener("click", function () {
             p.active = !p.active;
+            if (typeof saveOwnProducts === "function") saveOwnProducts();
             renderAdmin();
             renderGrid();
             renderStats();
             toast(p.active ? p.name + " voltou para a vitrine." : p.name + " pausado na vitrine.");
           });
           row.appendChild(t);
+          var acts = document.createElement("div"); acts.className = "admin-actions";
+          var ed = document.createElement("button"); ed.type = "button"; ed.textContent = "Editar";
+          ed.setAttribute("aria-label", "Editar " + p.name);
+          ed.addEventListener("click", function () { startEditProduct(p.id); });
+          var del = document.createElement("button"); del.type = "button"; del.textContent = "Excluir";
+          del.setAttribute("aria-label", "Excluir " + p.name);
+          del.addEventListener("click", function () {
+            if (del.dataset.confirm !== "1") { del.dataset.confirm = "1"; del.textContent = "Confirmar?"; del.classList.add("danger"); return; }
+            PRODUCTS = PRODUCTS.filter(function (x) { return x.id !== p.id; });
+            if (typeof saveOwnProducts === "function") saveOwnProducts();
+            renderAdmin(); renderGrid(); renderStats(); updateBrandUI();
+            toast(p.name + " excluído do catálogo.");
+          });
+          acts.appendChild(ed); acts.appendChild(del); row.appendChild(acts);
           box.appendChild(row);
         });
       }
@@ -1542,11 +1563,15 @@
 
       /* ---------- Troca de visão ---------- */
       function switchView(which) {
+        if (which === "owner" && typeof isLoggedIn === "function" && !isLoggedIn()) { openEntry(); return; }
         var isClient = which === "client";
         var isEntry = which === "entry";
+        var isHome = which === "home";
         $("view-client").classList.toggle("hidden", !isClient);
         $("view-owner").classList.toggle("hidden", which !== "owner");
         if ($("view-entry")) $("view-entry").classList.toggle("hidden", !isEntry);
+        if ($("view-home")) $("view-home").classList.toggle("hidden", !isHome);
+        document.body.classList.toggle("home-mode", isHome);
         /* Na visão da cliente, as barras do protótipo (switcher, etiqueta e
            explicação de empreendimentos) somem — fica só a loja publicada.
            Na entrada do lojista, a barra some inteira: é a tela da conta. */
@@ -1554,11 +1579,11 @@
         document.body.classList.toggle("entry-mode", isEntry);
         document.body.classList.remove("side-open");
         /* Transição suave entre visões + o tour é só da cliente */
-        var vw = isClient ? $("view-client") : isEntry ? $("view-entry") : $("view-owner");
+        var vw = isClient ? $("view-client") : isEntry ? $("view-entry") : isHome ? $("view-home") : $("view-owner");
         if (vw && !reducedMotion()) { vw.classList.remove("view-in"); void vw.offsetWidth; vw.classList.add("view-in"); }
         if (!isClient && typeof hideTour === "function") hideTour();
         $("btn-view-client").setAttribute("aria-pressed", isClient ? "true" : "false");
-        $("btn-view-owner").setAttribute("aria-pressed", which === "client" ? "false" : "true");
+        $("btn-view-owner").setAttribute("aria-pressed", which === "owner" ? "true" : "false");
         renderCartbar();
         window.scrollTo({ top: 0, behavior: smoothBehavior() });
       }
@@ -1672,6 +1697,30 @@
         };
         reader.readAsDataURL(file);
       });
+      var editingProductId = null;
+      function startEditProduct(id) {
+        var p = PRODUCTS.filter(function (x) { return x.id === id; })[0];
+        if (!p) return;
+        editingProductId = id;
+        $("np-name").value = p.name; $("np-price").value = p.price;
+        $("np-cat").value = p.cat; $("np-stock").value = p.stock;
+        $("np-extra").value = p.meta || ""; $("np-desc").value = p.desc || "";
+        $("np-preview").src = p.img; newPhotoData = null;
+        $("np-photo-url").value = /^https?:/.test(p.img) ? p.img : "";
+        $("btn-add-product").textContent = "Salvar alterações";
+        $("btn-cancel-edit").classList.remove("hidden");
+        showPanelSection("produtos");
+        $("np-name").focus();
+      }
+      function resetProductForm() {
+        editingProductId = null;
+        $("np-name").value = ""; $("np-price").value = ""; $("np-desc").value = "";
+        $("np-stock").value = "3"; $("np-extra").value = ""; $("np-photo-url").value = "";
+        newPhotoData = null; $("np-photo").value = "";
+        $("btn-add-product").textContent = "Publicar no catálogo";
+        $("btn-cancel-edit").classList.add("hidden");
+      }
+      $("btn-cancel-edit").addEventListener("click", resetProductForm);
       $("btn-add-product").addEventListener("click", function () {
         var name = $("np-name").value.trim();
         var price = parseFloat(String($("np-price").value).replace(",", "."));
@@ -1681,9 +1730,13 @@
         if (isNaN(stock) || stock < 0) stock = 0;
         var cat = $("np-cat").value;
         var desc = $("np-desc").value.trim();
-        var id = "p" + Date.now();
-        var img = newPhotoData || FALLBACK_IMGS[PRODUCTS.length % FALLBACK_IMGS.length];
+        var id = editingProductId || ("p" + Date.now());
+        var urlImg = $("np-photo-url").value.trim();
+        if (urlImg && !/^https:\/\//.test(urlImg)) { toast("O link da foto precisa começar com https://"); $("np-photo-url").focus(); return; }
+        var img = newPhotoData || urlImg || (editingProductId ? (PRODUCTS.filter(function(x){return x.id===id;})[0]||{}).img : null) || FALLBACK_IMGS[PRODUCTS.length % FALLBACK_IMGS.length];
         var extra = $("np-extra").value.trim();
+        var wasEditing = !!editingProductId;
+        if (wasEditing) PRODUCTS = PRODUCTS.filter(function (x) { return x.id !== id; });
         PRODUCTS.unshift({
           id: id, name: name, cat: cat, price: price, img: img,
           alt: "Foto de " + name + ", produto da " + storeName,
@@ -1693,10 +1746,10 @@
         });
         if (CATEGORIES.indexOf(cat) === -1) { CATEGORIES.push(cat); renderCats(); }
         activeCat = "Todos"; searchTerm = ""; $("search").value = "";
-        renderCats(); renderGrid(); renderAdmin(); renderStats();
-        $("np-name").value = ""; $("np-price").value = ""; $("np-desc").value = ""; $("np-stock").value = "3"; $("np-extra").value = "";
-        newPhotoData = null; $("np-photo").value = ""; $("np-preview").src = img;
-        toast(name + " publicado! Já está na vitrine: confere na Visão da cliente.");
+        if (typeof saveOwnProducts === "function") saveOwnProducts();
+        renderCats(); renderGrid(); renderAdmin(); renderStats(); updateBrandUI();
+        resetProductForm(); $("np-preview").src = img;
+        toast(wasEditing ? name + " atualizado na vitrine." : name + " publicado! Já está na vitrine: confere na Visão da cliente.");
       });
 
       /* ---------- Informações da loja: painel -> cabeçalho ---------- */
@@ -4413,8 +4466,12 @@
         }
         var signup = $("btn-merchant-signup");
         if (signup) signup.textContent = merchant && merchant.name
-          ? "Abrir meu painel: " + merchant.name + " →"
-          : "Cadastre sua loja →";
+          ? "Abrir meu painel: " + merchant.name
+          : "Cadastre sua loja";
+        var doorSub = $("door-merchant-sub");
+        if (doorSub) doorSub.textContent = merchant && merchant.session
+          ? "Continuar no painel da " + merchant.name
+          : "Entrar na minha conta ou criar a minha loja";
       }
       function applyMerchantBrand() {
         if (!merchant || (!merchant.name && !merchant.logo)) { updateBrandUI(); return; }
@@ -4441,7 +4498,10 @@
         }
         var root = document.documentElement.style;
         var sideAva = $("side-ava");
-        if (merchant.logo && merchant.colors) {
+        if (merchant.cover) { var cp = $("cover-photo"); if (cp) cp.src = merchant.cover; document.body.classList.add("has-cover"); }
+        else document.body.classList.remove("has-cover");
+        var covRm = $("cover-remove"); if (covRm) covRm.hidden = !merchant.cover;
+        if (merchant.colors) {
           root.setProperty("--vinho", merchant.colors.brand);
           root.setProperty("--vinho-deep", merchant.colors.deep);
           root.setProperty("--brand", merchant.colors.brand);
@@ -4449,8 +4509,9 @@
           root.setProperty("--brand-soft", merchant.colors.soft);
           document.body.classList.add("brand-custom");
           var avImg = $("store-avatar-img"), avLetter = $("store-avatar-letter");
-          if (avImg && avLetter) { avImg.src = merchant.logo; avImg.hidden = false; avLetter.hidden = true; }
-          if (sideAva) sideAva.innerHTML = '<img src="' + merchant.logo + '" alt="" />';
+          if (merchant.logo && avImg && avLetter) { avImg.src = merchant.logo; avImg.hidden = false; avLetter.hidden = true; }
+          if (merchant.logo && sideAva) sideAva.innerHTML = '<img src="' + merchant.logo + '" alt="" />';
+          else if (sideAva) sideAva.textContent = merchantInitial();
         } else {
           document.body.classList.remove("brand-custom");
           root.removeProperty("--brand"); root.removeProperty("--brand-deep"); root.removeProperty("--brand-soft");
@@ -4510,7 +4571,24 @@
         if (merchant) { merchant.bio = $("sf-bio").value; saveMerchant(); }
       });
 
-      /* ----- Tela de entrada / cadastro da empresa ----- */
+      /* ----- Conta do lojista: criar conta, entrar, sair -----
+         Demonstração honesta: a conta mora neste aparelho
+         (localStorage), a senha vira hash com sal e nunca é guardada
+         em texto claro. Autenticação de verdade é a Onda 2 (Supabase). */
+      var entryMode = "signup"; /* "signup" | "login" */
+      var demoSession = false;
+      var DEMO_CATS = CATEGORIES.slice();
+      function isLoggedIn() { return demoSession || !!(merchant && merchant.session); }
+      function hashPass(pass, salt) {
+        var txt = salt + "::" + pass;
+        if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+          return crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt)).then(function (buf) {
+            return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+          });
+        }
+        var h1 = 5381; for (var i = 0; i < txt.length; i++) h1 = ((h1 << 5) + h1 + txt.charCodeAt(i)) >>> 0;
+        return Promise.resolve("sim-" + h1.toString(16));
+      }
       function formatWa(d) {
         d = String(d || "").replace(/\D/g, "").slice(0, 11);
         if (d.length > 6) return "(" + d.slice(0, 2) + ") " + d.slice(2, d.length - 4) + "-" + d.slice(-4);
@@ -4519,26 +4597,67 @@
         return "";
       }
       $("entry-wa").addEventListener("input", function (e) { e.target.value = formatWa(e.target.value); });
-      function openEntry() {
-        var registered = !!(merchant && merchant.name);
-        if (registered) {
-          $("entry-name").value = merchant.name;
-          $("entry-wa").value = merchant.whatsapp || "";
-          if (merchant.segment) $("entry-segment").value = merchant.segment;
-        }
-        $("entry-continue").hidden = !registered;
-        if (registered) $("entry-continue-name").textContent = merchant.name + " já está cadastrada neste aparelho";
-        $("entry-title").textContent = registered ? "Bem-vindo de volta" : "Área do lojista";
-        $("entry-sub").textContent = registered
-          ? "Entre no painel da " + merchant.name + " ou ajuste os dados da empresa abaixo."
-          : "Cadastre sua empresa em menos de um minuto e monte o catálogo da sua loja. Depois é só subir a logo: a capa nasce com as cores dela.";
-        $("entry-submit").textContent = registered ? "Salvar e entrar no painel →" : "Criar minha loja e entrar no painel →";
+      $("sf-wa").addEventListener("input", function (e) {
+        e.target.value = formatWa(e.target.value);
+        if (merchant && merchant.session) { merchant.whatsapp = e.target.value; saveMerchant(); }
+      });
+
+      /* Catálogo próprio do lojista x demonstração Lualinz */
+      function saveOwnProducts() {
+        if (!merchant || !merchant.session) return;
+        merchant.products = PRODUCTS;
+        saveMerchant();
+      }
+      function applyOwnCatalog() {
+        if (!merchant) return;
+        if (!Array.isArray(merchant.products)) merchant.products = [];
+        PRODUCTS = merchant.products;
+        businessProducts[currentThemeId] = PRODUCTS;
+        var cats = ["Todos"];
+        PRODUCTS.forEach(function (p) { if (p.cat && cats.indexOf(p.cat) === -1) cats.push(p.cat); });
+        CATEGORIES = cats; activeCat = "Todos";
+        var sel = $("np-cat");
+        if (sel && cats.length > 1) sel.innerHTML = cats.slice(1).map(function (c) { return "<option>" + esc(c) + "</option>"; }).join("");
+        renderCats(); renderGrid(); renderAdmin(); renderStats(); renderCartbar(); updateBrandUI();
+      }
+      function restoreDemoCatalog() {
+        PRODUCTS = ORIGINAL_PRODUCTS;
+        businessProducts[currentThemeId] = PRODUCTS;
+        CATEGORIES = DEMO_CATS.slice(); activeCat = "Todos";
+        storeName = "Lualinz";
+        renderCats(); renderGrid(); renderAdmin(); renderStats(); renderCartbar();
+      }
+
+      function setEntryMode(mode) {
+        entryMode = mode;
+        var signup = mode === "signup";
+        document.querySelectorAll("[data-signup-only]").forEach(function (el) { el.style.display = signup ? "" : "none"; });
+        $("entry-title").textContent = signup ? "Criar minha loja" : "Entrar na minha conta";
+        $("entry-sub").textContent = signup
+          ? "Cadastre sua empresa em menos de um minuto e monte o catálogo da sua loja, do seu jeito."
+          : "Entre com o e-mail e a senha da conta criada neste aparelho.";
+        $("entry-submit").textContent = signup ? "Criar minha loja e entrar no painel" : "Entrar no meu painel";
+        $("btn-entry-switch").textContent = signup ? "Já tenho conta: entrar" : "Ainda não tenho conta: criar minha loja";
+        $("entry-pass").setAttribute("autocomplete", signup ? "new-password" : "current-password");
         $("entry-error").classList.remove("show");
+        ["entry-name","entry-wa","entry-email","entry-pass"].forEach(function (id) { $(id).classList.remove("invalid"); });
+      }
+      function entryError(msg, fieldId) {
+        var err = $("entry-error");
+        err.textContent = msg; err.classList.add("show");
+        ["entry-name","entry-wa","entry-email","entry-pass"].forEach(function (id) { $(id).classList.toggle("invalid", id === fieldId); });
+        if (fieldId) $(fieldId).focus();
+      }
+      function openEntry(mode) {
+        if (merchant && merchant.session) { enterPanel(); return; }
+        var hasAccount = !!(merchant && merchant.email);
+        setEntryMode(mode || (hasAccount ? "login" : "signup"));
+        if (hasAccount) $("entry-email").value = merchant.email;
+        $("entry-continue").hidden = true;
         var markImg = $("entry-mark-img"), markLetter = $("entry-mark-letter");
         if (merchant && merchant.logo) { markImg.src = merchant.logo; markImg.hidden = false; markLetter.hidden = true; }
-        else { markImg.hidden = true; markLetter.hidden = false; if (registered) markLetter.textContent = merchantInitial(); else markLetter.innerHTML = iconSvg("store"); }
+        else { markImg.hidden = true; markLetter.hidden = false; markLetter.innerHTML = iconSvg("store"); }
         switchView("entry");
-        if (!registered) setTimeout(function () { $("entry-name").focus(); }, 60);
       }
       function enterPanel() {
         switchView("owner");
@@ -4548,42 +4667,135 @@
         window.scrollTo({ top: 0, behavior: smoothBehavior() });
       }
       $("entry-form").addEventListener("submit", function () {
+        var email = $("entry-email").value.trim().toLowerCase();
+        var pass = $("entry-pass").value;
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { entryError("Confere o e-mail da conta: parece incompleto.", "entry-email"); return; }
+        if (pass.length < 6) { entryError("A senha precisa de pelo menos 6 caracteres.", "entry-pass"); return; }
+        var btn = $("entry-submit"); btn.disabled = true;
+        var done = function () { btn.disabled = false; };
+        if (entryMode === "login") {
+          if (!merchant || !merchant.email) { done(); entryError("Nenhuma conta neste aparelho ainda. Cria a tua loja primeiro, leva menos de um minuto.", "entry-email"); return; }
+          if (merchant.email !== email) { done(); entryError("Este aparelho tem a conta " + merchant.email + ". Confere o e-mail ou cria uma loja nova.", "entry-email"); return; }
+          hashPass(pass, merchant.salt || "").then(function (hash) {
+            done();
+            if (hash !== merchant.passHash) { entryError("Senha incorreta para esta conta. Tenta de novo.", "entry-pass"); return; }
+            merchant.session = true; saveMerchant();
+            applyMerchantBrand(); applyOwnCatalog(); enterPanel();
+            toast("Você entrou no painel da " + merchant.name + ".");
+          });
+          return;
+        }
         var name = $("entry-name").value.trim();
         var waDigits = $("entry-wa").value.replace(/\D/g, "");
-        var err = $("entry-error");
-        if (name.length < 2) {
-          err.textContent = "Escreve o nome da sua loja para continuar.";
-          err.classList.add("show"); $("entry-name").focus(); return;
+        if (name.length < 2) { done(); entryError("Escreve o nome da sua loja para continuar.", "entry-name"); return; }
+        if (waDigits.length < 10) { done(); entryError("Confere o WhatsApp da loja: precisa do DDD + número (ex.: (71) 99999-9999).", "entry-wa"); return; }
+        if (merchant && merchant.email && merchant.email !== email) {
+          done(); entryError("Este aparelho já tem a conta " + merchant.email + ". Entra nela ou exclui a conta no Perfil para criar outra.", "entry-email"); return;
         }
-        if (waDigits.length < 10) {
-          err.textContent = "Confere o WhatsApp da loja: precisa do DDD + número (ex.: (71) 99999-9999).";
-          err.classList.add("show"); $("entry-wa").focus(); return;
-        }
-        err.classList.remove("show");
-        var isNew = !(merchant && merchant.name);
-        merchant = merchant || {};
-        merchant.name = name;
-        merchant.whatsapp = formatWa(waDigits);
-        merchant.segment = $("entry-segment").value;
-        saveMerchant();
-        applyMerchantBrand();
-        enterPanel();
-        toast(isNew
-          ? "Loja criada ✓ Agora sobe a sua logo aqui em Minha loja, a capa do catálogo nasce com as cores dela."
-          : "Dados salvos ✓ Você está no painel da " + name + ".");
+        var salt = Math.random().toString(36).slice(2) + Date.now().toString(36);
+        hashPass(pass, salt).then(function (hash) {
+          done();
+          var keep = merchant || {};
+          merchant = {
+            name: name, whatsapp: formatWa(waDigits), segment: $("entry-segment").value,
+            email: email, salt: salt, passHash: hash, session: true,
+            bio: keep.bio || "", logo: keep.logo || null, colors: keep.colors || null,
+            cover: keep.cover || null, products: Array.isArray(keep.products) ? keep.products : []
+          };
+          saveMerchant();
+          applyMerchantBrand(); applyOwnCatalog(); enterPanel();
+          toast("Loja criada. Agora cadastra teu primeiro produto e deixa o catálogo do teu jeito.");
+        });
+      });
+      $("btn-entry-switch").addEventListener("click", function () { setEntryMode(entryMode === "signup" ? "login" : "signup"); });
+      $("btn-entry-demo").addEventListener("click", function () {
+        demoSession = true; restoreDemoCatalog(); enterPanel();
+        toast("Demonstração Lualinz aberta. Nada aqui é a tua conta.");
       });
       $("btn-entry-continue").addEventListener("click", enterPanel);
-      $("btn-entry-back").addEventListener("click", function () { switchView("client"); });
-      $("btn-merchant-signup").addEventListener("click", openEntry);
-      $("btn-merchant-login").addEventListener("click", function () {
-        if (merchant && merchant.name) enterPanel();
-        else openEntry();
+      $("btn-entry-back").addEventListener("click", function () { switchView("home"); });
+      $("btn-merchant-signup").addEventListener("click", function () { openEntry("signup"); });
+      $("btn-merchant-login").addEventListener("click", function () { openEntry("login"); });
+      $("btn-door-catalog").addEventListener("click", function () { switchView("client"); });
+      $("btn-door-merchant").addEventListener("click", function () { openEntry(); });
+      $("btn-logout").addEventListener("click", function () {
+        demoSession = false;
+        if (merchant) { merchant.session = false; saveMerchant(); }
+        restoreDemoCatalog();
+        applyTheme("bijuterias", true);
+        updateBrandUI();
+        switchView("home");
+        toast("Você saiu da conta. Teu catálogo continua salvo neste aparelho.");
+      });
+
+      /* Cor principal curada + capa própria (Minha loja) */
+      var COLOR_CHOICES = [
+        { name: "Vinho", brand: "#63284a", deep: "#47203a", soft: "#e8d5e0" },
+        { name: "Folha", brand: "#2c5a43", deep: "#1d3d2d", soft: "#d3e4da" },
+        { name: "Terracota", brand: "#9a4a2f", deep: "#6e3420", soft: "#f0ddd2" },
+        { name: "Azul petróleo", brand: "#1f4e5f", deep: "#14333f", soft: "#d2e2e8" },
+        { name: "Mostarda", brand: "#8a6414", deep: "#5f450d", soft: "#efe3c2" },
+        { name: "Grafite", brand: "#3a3a3c", deep: "#232324", soft: "#dedede" }
+      ];
+      (function renderColorChoices() {
+        var box = $("color-choices"); if (!box) return;
+        COLOR_CHOICES.forEach(function (c) {
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "color-choice"; b.style.background = c.brand;
+          b.title = c.name; b.setAttribute("aria-label", "Cor principal " + c.name);
+          b.setAttribute("aria-pressed", merchant && merchant.colors && merchant.colors.brand === c.brand ? "true" : "false");
+          b.addEventListener("click", function () {
+            merchant = merchant || {};
+            merchant.colors = { brand: c.brand, deep: c.deep, soft: c.soft };
+            saveMerchant(); applyMerchantBrand();
+            box.querySelectorAll(".color-choice").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+            toast("Cor " + c.name + " aplicada ao teu catálogo.");
+          });
+          box.appendChild(b);
+        });
+      })();
+      $("cover-input").addEventListener("change", function (e) {
+        var file = e.target.files && e.target.files[0]; e.target.value = "";
+        if (!file) return;
+        if (!/^image\//.test(file.type)) { toast("Escolhe um arquivo de imagem para a capa."); return; }
+        if (file.size > 8 * 1024 * 1024) { toast("Essa imagem é muito pesada (máx. 8 MB). Tenta uma menor."); return; }
+        var reader = new FileReader();
+        reader.onload = function () {
+          var img = new Image();
+          img.onload = function () {
+            var max = 1200, scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+            var cv = document.createElement("canvas");
+            cv.width = Math.max(1, Math.round(img.naturalWidth * scale));
+            cv.height = Math.max(1, Math.round(img.naturalHeight * scale));
+            cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+            merchant = merchant || {};
+            merchant.cover = cv.toDataURL("image/jpeg", .82);
+            saveMerchant(); applyMerchantBrand();
+            toast("Capa aplicada ao topo do teu catálogo.");
+          };
+          img.onerror = function () { toast("Não consegui abrir essa imagem. Tenta outro arquivo."); };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      $("cover-remove").addEventListener("click", function () {
+        if (!merchant) return;
+        merchant.cover = null; saveMerchant();
+        applyTheme(currentThemeId, true); applyMerchantBrand();
+        toast("Capa removida.");
       });
 
       /* ---------- Início ---------- */
       showPanelSection("onboarding");
       applyTheme("bijuterias", true);
       applyMerchantBrand();
+      if (merchant && merchant.session) applyOwnCatalog();
+      (function routeStart() {
+        var q = window.location.search || "";
+        if (/[?&]catalogo/.test(q) || window.location.hash === "#catalogo") switchView("client");
+        else if (/[?&]lojista/.test(q)) openEntry();
+        else switchView("home");
+      })();
       renderCaixa();
       refreshPayPreview();
       renderCats();
@@ -4648,6 +4860,7 @@
       if (delNo && delBox) delNo.addEventListener("click", function () { delBox.classList.add("hidden"); delBtn.classList.remove("hidden"); toast("Exclusão cancelada: sua conta e sua loja continuam como estão."); });
       var delYes = $("btn-delete-acct-yes");
       if (delYes) delYes.addEventListener("click", function () {
+        try { localStorage.removeItem("catalogo-mei-lojista-v1"); } catch (e) {}
         toast("Conta excluída: os dados locais desta conta e desta loja foram apagados. A demonstração vai reiniciar do zero…");
         setTimeout(function () { window.location.reload(); }, 1800);
       });
