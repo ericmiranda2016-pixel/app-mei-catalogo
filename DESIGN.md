@@ -34,8 +34,11 @@ vinho/folha usando tinta escura para manter o contraste.
 
 - Espaçamento: `--sp-1` 4px · `--sp-2` 8px · `--sp-3` 12px · `--sp-4` 16px ·
   `--sp-5` 24px · `--sp-6` 32px · `--sp-7` 48px.
-- Raios: `--r-card` 20px (cartões e capa) · `--r-ctrl` 16px (controles) ·
-  999px (chips, busca e CTAs).
+- Raios: `--r-card` 20px (cartões e capa) · `--r-ctrl` 16px (CTAs
+  principais) · 14px (busca, campos e CTAs de largura total) · 12px
+  (botões secundários, abas e segmentados). O raio totalmente
+  arredondado (999px) fica só onde é padrão de app: chips de categoria,
+  selos de status, barras de progresso e o interruptor.
 - Sombras: `--shadow-card`, `--shadow-card-hover`, `--shadow-pop` — sempre
   em camadas suaves, nunca brilho colorido.
 - Movimento: `--m-fast` 120ms (ações repetidas) · `--m-med` 220ms (folhas e
@@ -62,6 +65,21 @@ vinho/folha usando tinta escura para manter o contraste.
   e botão de limpar. Botões de envio mostram loading e travam duplo toque.
 - **Tour da cliente** na primeira visita: 3 passos (vitrine → sacola →
   WhatsApp), flutuante, dispensável e sem bloquear a navegação.
+
+## Sem cara de IA (limpeza de 12/12/2026)
+
+- **Ícones, não emojis**: a interface usa ícones SVG próprios de traço
+  (sprite no início do body, classe `.ic`, mesmo estilo dos ícones da
+  capa). Emoji só dentro do texto das mensagens que saem do app
+  (WhatsApp, Instagram e e-mail da lojista), onde gente de verdade usa.
+- **Texto de gente**: sem travessão nos textos visíveis. Título e rótulo
+  ganham dois-pontos, o resto ganha vírgula. O `—` que sobra é só o
+  placeholder de "sem dado" e os comentários de código.
+- **Cor sólida, não gradiente**: capa, banner, splash, plano atual,
+  caixa e cartão de informações usam o vinho/folha profundo sólido.
+  Gradiente só com função: véu de legibilidade sobre foto real, faixas
+  duras da barrinha da loja, textura de miçangas e o feixe dourado do
+  plano recomendado.
 
 ## Regras que não quebram
 
