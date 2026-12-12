@@ -81,6 +81,40 @@ vinho/folha usando tinta escura para manter o contraste.
   duras da barrinha da loja, textura de miçangas e o feixe dourado do
   plano recomendado.
 
+## Premiado (passo 4 do método, 12/12/2026)
+
+Regras destiladas das referências por pedaço
+(`segundo-cerebro/3-recursos/referencias-premiado/`). Premiado aqui não é
+pesado nem experimental: é o acabamento que faz a loja parecer maior sem
+custar velocidade nem clareza no celular da cliente.
+
+- **Tipografia com presença**: título grande em Bricolage, hierarquia
+  óbvia em um olhar, escala única sem tamanho solto. Se tudo grita, nada
+  é premiado.
+- **Respiro é o luxo**: espaçamento generoso entre seções na escala
+  `--sp-*`, foto real mandando na página, remoção antes de adição.
+  Produto visível na primeira tela continua obrigatório.
+- **Um momento de movimento assinado por página**: reveal discreto,
+  stagger fino ou o border beam do plano recomendado. Nunca animação em
+  tudo, nunca scroll hijacking, sempre desligado em
+  `prefers-reduced-motion`. Biblioteca de animação só entra com efeito
+  justificado e peso medido (Anime.js é a única candidata, MIT e leve).
+- **Rodapé é peça de design**: nome da loja grande em Bricolage, ação
+  principal repetida (WhatsApp) antes dos links, links essenciais
+  organizados. Nada de coluna de links que ninguém usa.
+- **404 com identidade**: página de erro com a cara da loja, frase humana
+  sem culpar a cliente, volta ao catálogo e contato como alternativa.
+  Leve, independente do app e fora do índice de busca (noindex).
+- **Menu decidido**: poucos itens, uma ação principal clara, estado atual
+  visível, alvo de toque de no mínimo 44px.
+- **Orçamento de peso**: cada efeito entra medido. Referência premiada
+  tende a ser desktop-first e pesada; nosso público é MEI no celular com
+  internet variável. Se atrasar a primeira tela, não entra.
+- **Licença limpa**: o repositório é público. Referência visual e
+  princípio sim; código de terceiros só com licença verificada e
+  compatível (fora: Aceternity pela licença própria, 21st.dev sem
+  verificar o autor, Reactbits pelo Commons Clause).
+
 ## Regras que não quebram
 
 - Separação cliente × lojista: a cliente vê só venda; gestão, plano e
@@ -90,19 +124,3 @@ vinho/folha usando tinta escura para manter o contraste.
   (Mercado Pago/Pix) → planos/caixa.
 - Celular primeiro: 360/390px sem overflow, produtos acima da dobra,
   alvos de toque de no mínimo 44px.
-
-## Conta do lojista separada do catálogo (12/12/2026)
-
-- **Porta inicial com duas entradas:** "Ver catálogo" (cliente, demonstração
-  Lualinz) e "Sou lojista" (conta). Link com `?catalogo` abre a vitrine
-  direto, para bio e QR code; `?lojista` abre a entrada da conta.
-- **Conta nesta fase é demonstração honesta:** criar conta e entrar com
-  e-mail e senha guardados só neste aparelho, senha como hash com sal,
-  nunca em texto claro. Conta real, de qualquer celular, é a Onda 2
-  (Supabase). Painel sem login cai na tela de entrada; sair da conta
-  volta à porta e a vitrine volta à demonstração.
-- **Catálogo do lojista:** produtos criados, editados e excluídos no
-  painel persistem no aparelho e são a vitrine pública dele, com pedido
-  no WhatsApp cadastrado. Cor principal sai da logo ou da paleta curada
-  de 6 cores; capa pode ser foto própria. Sem produtos, estado vazio
-  próprio ("Catálogo nascendo"), sem fingir vitrine cheia.
