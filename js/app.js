@@ -139,15 +139,15 @@
       };
       function meiInfo() {
         var m = AppState.mei;
-        if (m.kind === "cnpj-guided") return { identified: true, isMei: true, kind: m.kind, label: "MEI ativo — CNPJ " + m.doc + " aberto pela abertura guiada e conferido no app", short: "MEI ativo ✓ · CNPJ da abertura guiada" };
-        if (m.kind === "cnpj") return { identified: true, isMei: true, kind: m.kind, label: "MEI ativo — CNPJ " + m.doc + " cadastrado e conferido no app", short: "MEI ativo ✓" };
-        if (m.kind === "guided") return { identified: true, isMei: false, kind: m.kind, label: "CPF identificado — abertura de MEI guiada em andamento (CNPJ ainda não emitido)", short: "Abertura de MEI em andamento" };
-        if (m.kind === "pf") return { identified: true, isMei: false, kind: m.kind, label: "Pessoa física (só CPF" + (m.doc ? " " + m.doc : "") + ") — sem MEI ativo", short: "Pessoa física (só CPF)" };
-        return { identified: false, isMei: false, kind: "unknown", label: "Cadastro a identificar — CNPJ/CPF ainda não informado", short: "A identificar — CNPJ ou CPF" };
+        if (m.kind === "cnpj-guided") return { identified: true, isMei: true, kind: m.kind, label: "MEI ativo, CNPJ " + m.doc + " aberto pela abertura guiada e conferido no app", short: "MEI ativo ✓ · CNPJ da abertura guiada" };
+        if (m.kind === "cnpj") return { identified: true, isMei: true, kind: m.kind, label: "MEI ativo, CNPJ " + m.doc + " cadastrado e conferido no app", short: "MEI ativo ✓" };
+        if (m.kind === "guided") return { identified: true, isMei: false, kind: m.kind, label: "CPF identificado, abertura de MEI guiada em andamento (CNPJ ainda não emitido)", short: "Abertura de MEI em andamento" };
+        if (m.kind === "pf") return { identified: true, isMei: false, kind: m.kind, label: "Pessoa física (só CPF" + (m.doc ? " " + m.doc : "") + "), sem MEI ativo", short: "Pessoa física (só CPF)" };
+        return { identified: false, isMei: false, kind: "unknown", label: "Cadastro a identificar, CNPJ/CPF ainda não informado", short: "A identificar, CNPJ ou CPF" };
       }
       function diaZeroEligible() { return AppState.mei.kind === "cnpj-guided" && !!AppState.mei.guidedCnpj; }
       /* Mensagem única da trava do Dia Zero — usada na seleção e na ativação em Planos (e na escolha do onboarding). */
-      var DIA_ZERO_BLOCK_MSG = "Dia Zero só para CNPJ novo aberto pela abertura guiada — complete a abertura guiada do MEI primeiro";
+      var DIA_ZERO_BLOCK_MSG = "Dia Zero só para CNPJ novo aberto pela abertura guiada, complete a abertura guiada do MEI primeiro";
       function storeWaNumber() {
         var v = "";
         var a = document.getElementById("sf-wa"); if (a) v = String(a.value || "").replace(/\D/g, "");
@@ -167,12 +167,12 @@
         var det = document.getElementById("doc-mei-detail");
         if (det) {
           det.textContent = info.isMei
-            ? "CNPJ cadastrado e conferido no app. Quem já tem CNPJ não precisa da abertura guiada — o certificado fica na seção “Comece por aqui”."
+            ? "CNPJ cadastrado e conferido no app. Quem já tem CNPJ não precisa da abertura guiada, o certificado fica na seção “Comece por aqui”."
             : info.kind === "guided"
               ? "Você está na abertura guiada: o CNPJ ainda não saiu, então o app ainda não afirma MEI ativo. Quando o CNPJ nascer, cadastra ele em “Comece por aqui” e esta situação atualiza sozinha."
               : info.kind === "pf"
-                ? "Você segue como pessoa física, só com o CPF — sem MEI ativo por enquanto. DAS, limite de R$ 81 mil e DASN só passam a valer quando você formalizar; a abertura guiada continua em “Comece por aqui”."
-                : "Ainda não identificamos CNPJ nem CPF neste cadastro — por isso o app não afirma MEI ativo. Identifica na seção “Comece por aqui” e esta situação atualiza sozinha.";
+                ? "Você segue como pessoa física, só com o CPF, sem MEI ativo por enquanto. DAS, limite de R$ 81 mil e DASN só passam a valer quando você formalizar; a abertura guiada continua em “Comece por aqui”."
+                : "Ainda não identificamos CNPJ nem CPF neste cadastro, por isso o app não afirma MEI ativo. Identifica na seção “Comece por aqui” e esta situação atualiza sozinha.";
         }
       }
 
@@ -181,18 +181,18 @@
          pagamento e a API oficial do WhatsApp. No protótipo, eles são
          registrados aqui para o fluxo ficar observável no painel. */
       var autoLog = [
-        { icon: "💬", title: "Cobrança automática disparada", text: "Pedido #1041 de Beatriz L. (R$ 70,00): link de pagamento + Pix copia e cola enviados automaticamente no WhatsApp dela, logo que o pedido chegou. (Envio simulado no protótipo.)", when: "Hoje, 08:47" },
-        { icon: "⚡", title: "Pagamento confirmado automaticamente", text: "Pedido #1038 de Camila R. (R$ 85,00): ela pagou direto no link da loja; a plataforma confirmou e o pedido foi marcado como pago e colocado em preparação sozinho. (Webhook simulado no protótipo.)", when: "Ontem, 16:20" }
+        { icon: "chat", title: "Cobrança automática disparada", text: "Pedido #1041 de Beatriz L. (R$ 70,00): link de pagamento + Pix copia e cola enviados automaticamente no WhatsApp dela, logo que o pedido chegou. (Envio simulado no protótipo.)", when: "Hoje, 08:47" },
+        { icon: "bolt", title: "Pagamento confirmado automaticamente", text: "Pedido #1038 de Camila R. (R$ 85,00): ela pagou direto no link da loja; a plataforma confirmou e o pedido foi marcado como pago e colocado em preparação sozinho. (Webhook simulado no protótipo.)", when: "Ontem, 16:20" }
       ];
       function renderAutoLog() {
         var box = $("auto-log");
         if (!box) return;
         if (!autoLog.length) {
-          box.innerHTML = '<p class="log-empty">Nenhuma automação ainda. Fecha um pedido na Visão da cliente — pagando direto ou mandando pelo WhatsApp — e o evento aparece aqui.</p>';
+          box.innerHTML = '<p class="log-empty">Nenhuma automação ainda. Fecha um pedido na Visão da cliente, pagando direto ou mandando pelo WhatsApp, e o evento aparece aqui.</p>';
           return;
         }
         box.innerHTML = autoLog.map(function (e) {
-          return '<div class="log-item"><span class="log-ico" aria-hidden="true">' + e.icon + '</span><div><b>' + esc(e.title) + "</b><p>" + esc(e.text) + '</p><span class="log-when">' + esc(e.when) + "</span></div></div>";
+          return '<div class="log-item"><span class="log-ico" aria-hidden="true">' + iconSvg(e.icon) + '</span><div><b>' + esc(e.title) + "</b><p>" + esc(e.text) + '</p><span class="log-when">' + esc(e.when) + "</span></div></div>";
         }).join("");
       }
       function logEvent(icon, title, text) {
@@ -209,11 +209,11 @@
          com as vendas do painel e aceita lançamentos manuais na hora. */
       var DAS_RESERVA = 82.05;
       var caixaTx = [
-        { type: "in", desc: "Pedido #1042 — Mariana S. (sinal Pix)", value: 40.00, method: "Pix", when: "Hoje" },
-        { type: "in", desc: "Pix recebido — venda no balcão", value: 80.00, method: "Pix", when: "Hoje" },
-        { type: "in", desc: "Pedido #1038 — Camila R. pago no link", value: 85.00, method: "Link / cartão", when: "Ontem" },
-        { type: "in", desc: "Pix recebido — encomenda de aniversário", value: 160.00, method: "Pix", when: "Esta semana" },
-        { type: "in", desc: "Vendas do catálogo — link de pagamento", value: 275.00, method: "Link / cartão", when: "Esta semana" },
+        { type: "in", desc: "Pedido #1042, Mariana S. (sinal Pix)", value: 40.00, method: "Pix", when: "Hoje" },
+        { type: "in", desc: "Pix recebido, venda no balcão", value: 80.00, method: "Pix", when: "Hoje" },
+        { type: "in", desc: "Pedido #1038, Camila R. pago no link", value: 85.00, method: "Link / cartão", when: "Ontem" },
+        { type: "in", desc: "Pix recebido, encomenda de aniversário", value: 160.00, method: "Pix", when: "Esta semana" },
+        { type: "in", desc: "Vendas do catálogo, link de pagamento", value: 275.00, method: "Link / cartão", when: "Esta semana" },
         { type: "out", desc: "Compra de miçangas, cristais e fechos", value: 118.50, method: "Pix", when: "Esta semana" },
         { type: "out", desc: "Embalagens e caixinhas de presente", value: 42.00, method: "Pix", when: "Esta semana" },
         { type: "out", desc: "Reserva do DAS do MEI (vence dia 20)", value: 82.05, method: "Boleto", when: "Esta semana" }
@@ -263,7 +263,7 @@
         if (dasLancado) { disponivel = Math.max(0, tot.saldo); podeHoje = disponivel / dias; }
         $("gasto-hoje-value").textContent = fmt(podeHoje);
         $("gasto-hoje-explain").textContent = tot.saldo <= 0
-          ? "Saldo zerado ou negativo: hoje o ideal é não gastar nada do caixa — só o essencial do negócio."
+          ? "Saldo zerado ou negativo: hoje o ideal é não gastar nada do caixa, só o essencial do negócio."
           : (dasLancado
             ? "Seu saldo de " + fmt(tot.saldo) + " (DAS já reservado nas saídas) dividido pelos " + dias + " dias que faltam até fechar " + monthName + ", contando hoje. Gastando até aqui por dia, você fecha o mês no azul."
             : "Seu saldo de " + fmt(tot.saldo) + ", menos " + fmt(dasReservaAtual()) + " reservados para o DAS, dividido pelos " + dias + " dias que faltam até fechar " + monthName + ", contando hoje.");
@@ -323,19 +323,19 @@
           segment: "Hamburgueria artesanal", eyebrow: "Cardápio oficial",
           bio: "Smash burgers artesanais, fritas crocantes e milk-shakes. Peça pelo cardápio e receba em casa ou retire no balcão.",
           city: "Salvador · BA", cityShort: "Salvador, BA", hours: "Ter a dom · 18h às 23h", insta: "@burgerdapraca",
-          about: "Hamburgueria de bairro em Salvador: smash na chapa, pão brioche da casa e molho secreto. O cardápio digital mostra ingredientes, tempo de preparo e adicionais — o pedido já chega montado no WhatsApp da cozinha.",
+          about: "Hamburgueria de bairro em Salvador: smash na chapa, pão brioche da casa e molho secreto. O cardápio digital mostra ingredientes, tempo de preparo e adicionais, o pedido já chega montado no WhatsApp da cozinha.",
           search: "Buscar no cardápio…", catalogCta: "Ver cardápio", itemWord: "item",
           categories: ["Todos", "Lanches", "Combos", "Bebidas", "Sobremesas"], coverImg: "assets/tema-hamburgueria.webp",
           products: [
-            { id: "hb1", name: "Smash Duplo da Casa", cat: "Lanches", price: 32.90, img: "assets/hb-smash.webp", alt: "Ilustração do Smash Duplo da Casa: burger com dois smash, cheddar, cebola caramelizada e picles", desc: "Dois smash de 90g, queijo cheddar, cebola caramelizada, picles e molho da casa no pão brioche.", meta: "🍔 2 smash 90g · cheddar · 25 min", stock: 20, badge: "Mais pedido", active: true },
-            { id: "hb2", name: "Combo Praça Completo", cat: "Combos", price: 49.90, img: "assets/hb-combo.webp", alt: "Ilustração do Combo Praça Completo: burger, fritas e refrigerante lata na bandeja", desc: "Smash duplo + fritas rústicas + refrigerante lata. O combo que mais sai no fim de semana.", meta: "🍟 Burger + fritas + bebida · serve 1 pessoa", stock: 15, badge: "", active: true },
-            { id: "hb3", name: "Fritas Rústicas c/ Cheddar", cat: "Combos", price: 22.90, img: "assets/hb-fritas.webp", alt: "Ilustração das Fritas Rústicas com Cheddar: cesta de fritas com cheddar derretido e bacon", desc: "Fritas rústicas com cheddar cremoso e bacon crocante por cima.", meta: "🧀 Cheddar e bacon · 15 min", stock: 18, badge: "", active: true },
-            { id: "hb4", name: "Milk-shake de Chocolate", cat: "Sobremesas", price: 18.90, img: "assets/hb-shake.webp", alt: "Ilustração do Milk-shake de Chocolate: copo alto com chantilly", desc: "Milk-shake cremoso de chocolate com chantilly, 400 ml.", meta: "🥤 400 ml · feito na hora", stock: 12, badge: "Novo", active: true }
+            { id: "hb1", name: "Smash Duplo da Casa", cat: "Lanches", price: 32.90, img: "assets/hb-smash.webp", alt: "Ilustração do Smash Duplo da Casa: burger com dois smash, cheddar, cebola caramelizada e picles", desc: "Dois smash de 90g, queijo cheddar, cebola caramelizada, picles e molho da casa no pão brioche.", meta: "2 smash 90g · cheddar · 25 min", stock: 20, badge: "Mais pedido", active: true },
+            { id: "hb2", name: "Combo Praça Completo", cat: "Combos", price: 49.90, img: "assets/hb-combo.webp", alt: "Ilustração do Combo Praça Completo: burger, fritas e refrigerante lata na bandeja", desc: "Smash duplo + fritas rústicas + refrigerante lata. O combo que mais sai no fim de semana.", meta: "Burger + fritas + bebida · serve 1 pessoa", stock: 15, badge: "", active: true },
+            { id: "hb3", name: "Fritas Rústicas c/ Cheddar", cat: "Combos", price: 22.90, img: "assets/hb-fritas.webp", alt: "Ilustração das Fritas Rústicas com Cheddar: cesta de fritas com cheddar derretido e bacon", desc: "Fritas rústicas com cheddar cremoso e bacon crocante por cima.", meta: "Cheddar e bacon · 15 min", stock: 18, badge: "", active: true },
+            { id: "hb4", name: "Milk-shake de Chocolate", cat: "Sobremesas", price: 18.90, img: "assets/hb-shake.webp", alt: "Ilustração do Milk-shake de Chocolate: copo alto com chantilly", desc: "Milk-shake cremoso de chocolate com chantilly, 400 ml.", meta: "400 ml · feito na hora", stock: 12, badge: "Novo", active: true }
           ],
           quick: [["Entrega", "Delivery 30–45 min"], ["Retirada", "Balcão · 15 min"], ["Pagamento", "Pix, cartão e link de pagamento"], ["Taxa de entrega", "A partir de R$ 5,00"]],
           palette: { vinho: "#c1272d", deep: "#7f1d1d", gold: "#d97706", folha: "#c2410c", name: "Vermelho, mostarda e marrom" },
           layout: "lista", extraLabel: "Ingredientes e adicionais", extraPlaceholder: "Ex.: Sem cebola · adicional de bacon +R$ 6", stockLabel: "Disponível hoje (un.)",
-          changes: ["O catálogo vira cardápio, em lista — leitura rápida no celular", "Produto mostra ingredientes, adicionais e tempo de preparo", "Delivery e tempo de entrega ganham destaque no topo", "Cada item do cardápio com sua própria imagem", "CNPJ próprio: catálogo e sacola separados dos outros negócios"]
+          changes: ["O catálogo vira cardápio, em lista, leitura rápida no celular", "Produto mostra ingredientes, adicionais e tempo de preparo", "Delivery e tempo de entrega ganham destaque no topo", "Cada item do cardápio com sua própria imagem", "CNPJ próprio: catálogo e sacola separados dos outros negócios"]
         },
         moda: {
           label: "Moda e roupas", storeName: "Moda da Lu", slug: "moda-da-lu", avatar: "M",
@@ -347,10 +347,10 @@
           search: "Buscar peças…", catalogCta: "Ver coleção", itemWord: "peça",
           categories: ["Todos", "Vestidos", "Conjuntos", "Blusas", "Saias"], coverImg: "assets/tema-moda.webp",
           products: [
-            { id: "md1", name: "Vestido Floral Terracota", cat: "Vestidos", price: 119.90, img: "assets/md-vestido-floral.webp", alt: "Ilustração do Vestido Floral Terracota no cabide: midi floral com manga bufante curta", desc: "Vestido midi floral em viscose leve, manga bufante curta e cintura marcada.", meta: "👗 Tamanhos P, M, G · 2 cores", stock: 7, badge: "Coleção nova", active: true },
-            { id: "md2", name: "Blusa Verde Sálvia", cat: "Blusas", price: 69.90, img: "assets/md-blusa.webp", alt: "Ilustração da Blusa Verde Sálvia no cabide: manga bufante e botões frontais", desc: "Blusa em tecido leve com manga bufante e botões frontais. Combina com saia, short e calça.", meta: "👚 Tamanhos P ao GG · 3 cores", stock: 10, badge: "", active: true },
-            { id: "md3", name: "Conjunto Listrado Verão", cat: "Conjuntos", price: 139.90, img: "assets/md-conjunto-listrado.webp", alt: "Ilustração do Conjunto Listrado Verão: camisa e short listrados em verde e branco", desc: "Camisa listrada + short em tecido fresco. Conjunto pronto para o dia a dia e para a praia.", meta: "☀️ Tamanhos M e G · listrado verde", stock: 5, badge: "", active: true },
-            { id: "md4", name: "Vestido Longo Estampado", cat: "Vestidos", price: 149.90, img: "assets/md-vestido-longo.webp", alt: "Ilustração do Vestido Longo Estampado no cabide: transpassado com estampa de folhas", desc: "Vestido longo estampado com decote transpassado e fenda lateral discreta.", meta: "👗 Tamanhos P, M, G, GG", stock: 4, badge: "", active: true }
+            { id: "md1", name: "Vestido Floral Terracota", cat: "Vestidos", price: 119.90, img: "assets/md-vestido-floral.webp", alt: "Ilustração do Vestido Floral Terracota no cabide: midi floral com manga bufante curta", desc: "Vestido midi floral em viscose leve, manga bufante curta e cintura marcada.", meta: "Tamanhos P, M, G · 2 cores", stock: 7, badge: "Coleção nova", active: true },
+            { id: "md2", name: "Blusa Verde Sálvia", cat: "Blusas", price: 69.90, img: "assets/md-blusa.webp", alt: "Ilustração da Blusa Verde Sálvia no cabide: manga bufante e botões frontais", desc: "Blusa em tecido leve com manga bufante e botões frontais. Combina com saia, short e calça.", meta: "Tamanhos P ao GG · 3 cores", stock: 10, badge: "", active: true },
+            { id: "md3", name: "Conjunto Listrado Verão", cat: "Conjuntos", price: 139.90, img: "assets/md-conjunto-listrado.webp", alt: "Ilustração do Conjunto Listrado Verão: camisa e short listrados em verde e branco", desc: "Camisa listrada + short em tecido fresco. Conjunto pronto para o dia a dia e para a praia.", meta: "Tamanhos M e G · listrado verde", stock: 5, badge: "", active: true },
+            { id: "md4", name: "Vestido Longo Estampado", cat: "Vestidos", price: 149.90, img: "assets/md-vestido-longo.webp", alt: "Ilustração do Vestido Longo Estampado no cabide: transpassado com estampa de folhas", desc: "Vestido longo estampado com decote transpassado e fenda lateral discreta.", meta: "Tamanhos P, M, G, GG", stock: 4, badge: "", active: true }
           ],
           quick: [["Entrega", "Local e Correios"], ["Troca", "Troca de tamanho em 7 dias"], ["Pagamento", "Pix, cartão e link de pagamento"], ["Provador", "Vídeo da peça no WhatsApp"]],
           palette: { vinho: "#9a3b26", deep: "#6d2a1a", gold: "#b07d4f", folha: "#5a7d5a", name: "Terracota, sálvia e areia" },
@@ -367,10 +367,10 @@
           search: "Buscar modelo ou número…", catalogCta: "Ver modelos", itemWord: "modelo",
           categories: ["Todos", "Tênis", "Sandálias", "Sapatos", "Infantil"], coverImg: "assets/tema-calcados.webp",
           products: [
-            { id: "cl1", name: "Tênis Urbano Laranja", cat: "Tênis", price: 189.90, img: "assets/cl-tenis-laranja.webp", alt: "Ilustração do Tênis Urbano Laranja: tênis laranja de solado branco alto em prateleira azul-marinho", desc: "Tênis urbano leve com solado macio para o dia inteiro. Cabedal respirável.", meta: "👟 Nº 37 ao 43 · laranja e azul-marinho", stock: 9, badge: "Mais vendido", active: true },
-            { id: "cl2", name: "Tênis Casual Azul-Marinho", cat: "Tênis", price: 159.90, img: "assets/cl-tenis-azul.webp", alt: "Ilustração do Tênis Casual Azul-Marinho: tênis azul-marinho com faixa laranja em prateleira", desc: "Casual de uso diário, fácil de limpar e com palmilha confortável.", meta: "👟 Nº 34 ao 42 · azul-marinho", stock: 11, badge: "", active: true },
-            { id: "cl3", name: "Bota Cano Curto", cat: "Sapatos", price: 219.90, img: "assets/cl-bota.webp", alt: "Ilustração da Bota Cano Curto: bota azul-marinho de cadarço laranja em prateleira", desc: "Bota de cano curto com cadarço, solado tratorado leve e forro macio.", meta: "🥾 Nº 38 ao 43 · forma normal", stock: 6, badge: "", active: true },
-            { id: "cl4", name: "Mocassim Confort", cat: "Sapatos", price: 139.90, img: "assets/cl-mocassim.webp", alt: "Ilustração do Mocassim Confort: mocassim azul-marinho com fivela e sola laranja", desc: "Mocassim sem cadarço, calce fácil, para trabalho e passeio.", meta: "👞 Nº 37 ao 42 · azul-marinho", stock: 8, badge: "Novo", active: true }
+            { id: "cl1", name: "Tênis Urbano Laranja", cat: "Tênis", price: 189.90, img: "assets/cl-tenis-laranja.webp", alt: "Ilustração do Tênis Urbano Laranja: tênis laranja de solado branco alto em prateleira azul-marinho", desc: "Tênis urbano leve com solado macio para o dia inteiro. Cabedal respirável.", meta: "Nº 37 ao 43 · laranja e azul-marinho", stock: 9, badge: "Mais vendido", active: true },
+            { id: "cl2", name: "Tênis Casual Azul-Marinho", cat: "Tênis", price: 159.90, img: "assets/cl-tenis-azul.webp", alt: "Ilustração do Tênis Casual Azul-Marinho: tênis azul-marinho com faixa laranja em prateleira", desc: "Casual de uso diário, fácil de limpar e com palmilha confortável.", meta: "Nº 34 ao 42 · azul-marinho", stock: 11, badge: "", active: true },
+            { id: "cl3", name: "Bota Cano Curto", cat: "Sapatos", price: 219.90, img: "assets/cl-bota.webp", alt: "Ilustração da Bota Cano Curto: bota azul-marinho de cadarço laranja em prateleira", desc: "Bota de cano curto com cadarço, solado tratorado leve e forro macio.", meta: "Nº 38 ao 43 · forma normal", stock: 6, badge: "", active: true },
+            { id: "cl4", name: "Mocassim Confort", cat: "Sapatos", price: 139.90, img: "assets/cl-mocassim.webp", alt: "Ilustração do Mocassim Confort: mocassim azul-marinho com fivela e sola laranja", desc: "Mocassim sem cadarço, calce fácil, para trabalho e passeio.", meta: "Nº 37 ao 42 · azul-marinho", stock: 8, badge: "Novo", active: true }
           ],
           quick: [["Entrega", "Local e Correios"], ["Troca", "Troca de número em 7 dias"], ["Pagamento", "Pix, cartão e link de pagamento"], ["Numeração", "Do 34 ao 43"]],
           palette: { vinho: "#1e40af", deep: "#172554", gold: "#ea580c", folha: "#2563eb", name: "Azul-marinho e laranja" },
@@ -387,9 +387,9 @@
           search: "Buscar produto ou serviço…", catalogCta: "Ver produtos e serviços", itemWord: "item",
           categories: ["Todos", "Produtos", "Sobrancelha", "Unhas", "Pele"], coverImg: "assets/bl-capa.webp",
           products: [
-            { id: "bl1", name: "Kit Skincare Dia a Dia", cat: "Produtos", price: 89.90, img: "assets/bl-skincare.webp", alt: "Ilustração do Kit Skincare Dia a Dia: pote de creme, frasco pump e sérum conta-gotas em tons de rosa e dourado", desc: "Sabonete facial, hidratante e protetor solar em kit para a rotina diária.", meta: "✨ Kit com 3 itens · todos os tipos de pele", stock: 8, badge: "Queridinho", active: true },
-            { id: "bl2", name: "Design de Sobrancelha", cat: "Sobrancelha", price: 45.00, img: "assets/bl-sobrancelha.webp", alt: "Ilustração do Design de Sobrancelha: espelho redondo, pincel e pinça dourados", desc: "Design personalizado conforme o formato do rosto, com acabamento na pinça.", meta: "🕐 40 min · agendar no WhatsApp", stock: 6, badge: "", active: true },
-            { id: "bl3", name: "Esmaltação em Gel", cat: "Unhas", price: 70.00, img: "assets/bl-unhas.webp", alt: "Ilustração da Esmaltação em Gel: mãos com unhas rosas brilhantes ao lado de frascos de esmalte rosa", desc: "Esmaltação em gel com duração de até 3 semanas e cutilagem inclusa.", meta: "💅 1h · agendar no WhatsApp", stock: 5, badge: "", active: true }
+            { id: "bl1", name: "Kit Skincare Dia a Dia", cat: "Produtos", price: 89.90, img: "assets/bl-skincare.webp", alt: "Ilustração do Kit Skincare Dia a Dia: pote de creme, frasco pump e sérum conta-gotas em tons de rosa e dourado", desc: "Sabonete facial, hidratante e protetor solar em kit para a rotina diária.", meta: "Kit com 3 itens · todos os tipos de pele", stock: 8, badge: "Queridinho", active: true },
+            { id: "bl2", name: "Design de Sobrancelha", cat: "Sobrancelha", price: 45.00, img: "assets/bl-sobrancelha.webp", alt: "Ilustração do Design de Sobrancelha: espelho redondo, pincel e pinça dourados", desc: "Design personalizado conforme o formato do rosto, com acabamento na pinça.", meta: "40 min · agendar no WhatsApp", stock: 6, badge: "", active: true },
+            { id: "bl3", name: "Esmaltação em Gel", cat: "Unhas", price: 70.00, img: "assets/bl-unhas.webp", alt: "Ilustração da Esmaltação em Gel: mãos com unhas rosas brilhantes ao lado de frascos de esmalte rosa", desc: "Esmaltação em gel com duração de até 3 semanas e cutilagem inclusa.", meta: "1h · agendar no WhatsApp", stock: 5, badge: "", active: true }
           ],
           quick: [["Atendimento", "Com hora marcada"], ["Agendamento", "Direto no WhatsApp"], ["Pagamento", "Pix, cartão e link de pagamento"], ["Local", "Atendimento em Salvador"]],
           palette: { vinho: "#9d174d", deep: "#831843", gold: "#b8860b", folha: "#be185d", name: "Rosa, vinho-rosé e dourado" },
@@ -402,14 +402,14 @@
           segment: "Serviços e manutenção", eyebrow: "Orçamento rápido",
           bio: "Manutenção, instalações e pequenos reparos em Salvador. Escolha o serviço, veja o valor inicial e peça o orçamento no WhatsApp.",
           city: "Salvador · BA", cityShort: "Salvador, BA", hours: "Seg a sáb · 8h às 18h", insta: "@resolveja.ssa",
-          about: "Prestador de serviços em Salvador com catálogo de orçamentos: cada serviço mostra valor inicial, duração média e o que está incluso. O cliente chama no WhatsApp já sabendo o serviço que quer — menos conversa perdida, mais serviço fechado.",
+          about: "Prestador de serviços em Salvador com catálogo de orçamentos: cada serviço mostra valor inicial, duração média e o que está incluso. O cliente chama no WhatsApp já sabendo o serviço que quer, menos conversa perdida, mais serviço fechado.",
           search: "Buscar serviço…", catalogCta: "Ver serviços", itemWord: "serviço",
           categories: ["Todos", "Elétrica", "Hidráulica", "Montagem", "Limpeza"], coverImg: "assets/sv-capa.webp",
           products: [
-            { id: "sv1", name: "Instalação de Chuveiro", cat: "Elétrica", price: 120.00, img: "assets/sv-chuveiro.webp", alt: "Ilustração da Instalação de Chuveiro: técnico de camisa verde-petróleo instalando chuveiro elétrico com chave inglesa", desc: "Instalação ou troca de chuveiro elétrico com teste e garantia do serviço por 90 dias.", meta: "🕐 1h · valor inicial, orçamento no local", stock: 4, badge: "Mais chamado", active: true },
-            { id: "sv2", name: "Reparo de Vazamento", cat: "Hidráulica", price: 150.00, img: "assets/sv-vazamento.webp", alt: "Ilustração do Reparo de Vazamento: chave grifo vermelha apertando o sifão vazando embaixo da pia", desc: "Diagnóstico e reparo de vazamento em torneiras, descargas e sifões.", meta: "🕐 1h30 · visita de diagnóstico inclusa", stock: 4, badge: "", active: true },
-            { id: "sv3", name: "Montagem de Móvel", cat: "Montagem", price: 100.00, img: "assets/sv-montagem.webp", alt: "Ilustração da Montagem de Móvel: montador parafusando um guarda-roupa de madeira com ferramentas ao redor", desc: "Montagem de guarda-roupa, rack, mesa e estante — por móvel, com ferramentas próprias.", meta: "🕐 Por móvel · agendar no WhatsApp", stock: 6, badge: "", active: true },
-            { id: "sv4", name: "Revisão e Manutenção Preventiva", cat: "Montagem", price: 90.00, img: "assets/sv-ferramentas.webp", alt: "Ilustração da Revisão Preventiva: maleta de ferramentas aberta com furadeira, chaves e alicate organizados", desc: "Revisão geral da casa: apertos, ajustes, troca de resistência e checagem de tomadas e torneiras numa visita só.", meta: "🕐 2h · visita completa com checklist", stock: 3, badge: "Novo", active: true }
+            { id: "sv1", name: "Instalação de Chuveiro", cat: "Elétrica", price: 120.00, img: "assets/sv-chuveiro.webp", alt: "Ilustração da Instalação de Chuveiro: técnico de camisa verde-petróleo instalando chuveiro elétrico com chave inglesa", desc: "Instalação ou troca de chuveiro elétrico com teste e garantia do serviço por 90 dias.", meta: "1h · valor inicial, orçamento no local", stock: 4, badge: "Mais chamado", active: true },
+            { id: "sv2", name: "Reparo de Vazamento", cat: "Hidráulica", price: 150.00, img: "assets/sv-vazamento.webp", alt: "Ilustração do Reparo de Vazamento: chave grifo vermelha apertando o sifão vazando embaixo da pia", desc: "Diagnóstico e reparo de vazamento em torneiras, descargas e sifões.", meta: "1h30 · visita de diagnóstico inclusa", stock: 4, badge: "", active: true },
+            { id: "sv3", name: "Montagem de Móvel", cat: "Montagem", price: 100.00, img: "assets/sv-montagem.webp", alt: "Ilustração da Montagem de Móvel: montador parafusando um guarda-roupa de madeira com ferramentas ao redor", desc: "Montagem de guarda-roupa, rack, mesa e estante, por móvel, com ferramentas próprias.", meta: "Por móvel · agendar no WhatsApp", stock: 6, badge: "", active: true },
+            { id: "sv4", name: "Revisão e Manutenção Preventiva", cat: "Montagem", price: 90.00, img: "assets/sv-ferramentas.webp", alt: "Ilustração da Revisão Preventiva: maleta de ferramentas aberta com furadeira, chaves e alicate organizados", desc: "Revisão geral da casa: apertos, ajustes, troca de resistência e checagem de tomadas e torneiras numa visita só.", meta: "2h · visita completa com checklist", stock: 3, badge: "Novo", active: true }
           ],
           quick: [["Atendimento", "Salvador e região"], ["Orçamento", "Resposta no mesmo dia"], ["Pagamento", "Pix e link de pagamento"], ["Garantia", "90 dias no serviço"]],
           palette: { vinho: "#0f766e", deep: "#134e4a", gold: "#0284c7", folha: "#0f766e", name: "Verde-petróleo e azul" },
@@ -418,7 +418,7 @@
         }
       };
       (function () {
-        var metas = { uva: "💜 Cristais roxo e verde · fecho dourado", borboleta: "🦋 Cristais rosas e pérolas · dourado", perolas: "🤍 Pérolas e miçangas douradas", "verde-agua": "🌊 Cristais verde-água · degradê", pulseiras: "🎨 Coral, turquesa e mostarda", "brinco-flor": "🌸 Cristais branco e lilás · pérola" };
+        var metas = { uva: "Cristais roxo e verde · fecho dourado", borboleta: "Cristais rosas e pérolas · dourado", perolas: "Pérolas e miçangas douradas", "verde-agua": "Cristais verde-água · degradê", pulseiras: "Coral, turquesa e mostarda", "brinco-flor": "Cristais branco e lilás · pérola"};
         ORIGINAL_PRODUCTS.forEach(function (p) { if (metas[p.id]) p.meta = metas[p.id]; });
       })();
       /* ---------- Empreendimentos e perfis ----------
@@ -444,7 +444,7 @@
         var dual = prof.businesses.length > 1;
         var html = '<div class="pb-owner"><strong>' + esc(prof.doc) + " · " + esc(prof.owner) + "</strong><span>" +
           (dual
-            ? "Este perfil tem 2 empreendimentos deste MEI. A sacola é uma só para os dois — e o extrato sai separado por loja."
+            ? "Este perfil tem 2 empreendimentos deste MEI. A sacola é uma só para os dois, e o extrato sai separado por loja."
             : "Este perfil tem 1 empreendimento. A sacola fica salva neste negócio, mesmo saindo e voltando.") +
           "</span></div>";
         if (dual) {
@@ -467,7 +467,7 @@
               em que o mesmo MEI toca 2 lojas no mesmo perfil neste app.
          Estilo Cardápio (comida) e Agenda (serviço com horário) têm negócio
          único por perfil: a barra fica oculta e a loja abre direto. */
-      var THEME_ICONS = { bijuterias: "💍", hamburgueria: "🍔", moda: "👗", calcados: "👟", beleza: "💄", servicos: "🛠️" };
+      var THEME_ICONS = { bijuterias: "ring", hamburgueria: "burger", moda: "dress", calcados: "shoe", beleza: "lipstick", servicos: "wrench" };
       var THEME_STYLES = { bijuterias: "vitrine", moda: "vitrine", calcados: "vitrine", hamburgueria: "cardapio", beleza: "agenda", servicos: "agenda" };
       function themeStyleOf(id) { return THEME_STYLES[id] || "vitrine"; }
       function renderThemeStrip() {
@@ -481,7 +481,7 @@
         prof.businesses.forEach(function (bid) {
           html += '<button type="button" data-theme-btn="' + bid + '" aria-pressed="' + (bid === currentThemeId ? "true" : "false") + '"><span aria-hidden="true" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-right:7px;vertical-align:1px"></span>' + esc(THEMES[bid].storeName) + "</button>";
         });
-        html += '<span class="ts-note">Estilo Vitrine com 2 lojas do mesmo MEI — sacola compartilhada, extrato separado por loja.</span>';
+        html += '<span class="ts-note">Estilo Vitrine com 2 lojas do mesmo MEI, sacola compartilhada, extrato separado por loja.</span>';
         strip.innerHTML = html;
         strip.querySelectorAll("[data-theme-btn]").forEach(function (b) {
           b.addEventListener("click", function () { slugManual = false; applyTheme(b.getAttribute("data-theme-btn")); });
@@ -564,7 +564,7 @@
         $("about-title").textContent = "Sobre a " + t.storeName;
         $("about-text").textContent = t.about;
         var ac = $("about-contact"); if (ac) ac.textContent = "WhatsApp e Instagram " + t.insta + " · " + t.hours;
-        var fs = $("footer-store"); if (fs) fs.textContent = "Catálogo de demonstração da " + t.storeName + " — exemplo do tema " + t.label + " para o protótipo.";
+        var fs = $("footer-store"); if (fs) fs.textContent = "Catálogo de demonstração da " + t.storeName + ", exemplo do tema " + t.label + " para o protótipo.";
         t.quick.forEach(function (q, i) {
           var l = $("qi-" + (i + 1) + "-label"), v = $("qi-" + (i + 1));
           if (l) l.textContent = q[0];
@@ -574,7 +574,7 @@
         $("sf-name").value = t.storeName; $("sf-bio").value = t.bio; $("sf-city").value = t.city;
         $("sf-hours").value = t.hours; $("sf-insta").value = t.insta;
         var panelH = document.querySelector(".panel-head h2");
-        if (panelH) panelH.textContent = "Painel da lojista — " + t.storeName;
+        if (panelH) panelH.textContent = "Painel da lojista: " + t.storeName;
         if (!slugManual) $("slug-input").value = t.slug;
         updateCatalogLink();
         suggestPayLink("https://link.mercadopago.com.br/" + slugify($("slug-input").value));
@@ -615,11 +615,11 @@
         if (!silent) {
           var prof = PROFILES[currentProfileId];
           if (currentProfileId === prevProfile && prof && prof.businesses.length > 1) {
-            toast("Mesmo MEI, dois empreendimentos: a sacola continua a mesma — e o extrato sai separado por loja.");
+            toast("Mesmo MEI, dois empreendimentos: a sacola continua a mesma, e o extrato sai separado por loja.");
           } else if (currentProfileId !== prevProfile) {
             toast("Catálogo separado: outro negócio, outra sacola. A sacola anterior ficou salva no perfil dela.");
           } else {
-            toast(t.storeName + " na vitrine — tema automático de " + t.label.toLowerCase() + ".");
+            toast(t.storeName + " na vitrine, tema automático de " + t.label.toLowerCase() + ".");
           }
         }
       }
@@ -629,7 +629,7 @@
         grid.classList.remove("layout-lista", "layout-destaque");
         if (layout !== "grade") grid.classList.add("layout-" + layout);
         document.querySelectorAll("[data-layout-btn]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-layout-btn") === layout ? "true" : "false"); });
-        if (!silent) toast(layout === "lista" ? "Vitrine em lista — jeito cardápio." : layout === "destaque" ? "Vitrine com primeiro produto em destaque." : "Vitrine em grade.");
+        if (!silent) toast(layout === "lista" ? "Vitrine em lista: jeito cardápio." : layout === "destaque" ? "Vitrine com primeiro produto em destaque." : "Vitrine em grade.");
       }
 
       function payButtonHtml(total) {
@@ -645,18 +645,18 @@
       function paymentSectionHtml(total) {
         if (!payLink && !pixCode) return "";
         return '<div class="pay-section"><h3>Quer pagar agora, sem esperar?</h3>' +
-          "<p>Compra direta no link de pagamento da loja — ou manda o pedido no WhatsApp e acerta com a lojista, como preferir.</p>" +
+          "<p>Compra direta no link de pagamento da loja, ou manda o pedido no WhatsApp e acerta com a lojista, como preferir.</p>" +
           payButtonHtml(total) + pixBoxHtml() + "</div>";
       }
       /* Checkout: caminho do pagamento direto. O botão "Já paguei" faz o papel
          do webhook da plataforma: confirma e o pedido já nasce pago + preparando. */
       function checkoutPayHtml(total) {
         if (!payLink && !pixCode) return "";
-        return '<div class="pay-section"><h3>⚡ Ou paga agora, direto — sem conversar</h3>' +
-          "<p>Paga no link da loja ou no Pix copia e cola. Assim que o pagamento cai, o pedido é marcado <strong>pago e em preparação</strong> automaticamente — a lojista nem precisa tocar nele.</p>" +
+        return '<div class="pay-section"><h3><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg> Ou paga agora, direto, sem conversar</h3>' +
+          "<p>Paga no link da loja ou no Pix copia e cola. Assim que o pagamento cai, o pedido é marcado <strong>pago e em preparação</strong> automaticamente, a lojista nem precisa tocar nele.</p>" +
           payButtonHtml(total) + pixBoxHtml() +
-          '<button type="button" class="btn-paid" id="btn-paid-direct">Já paguei — confirmar pagamento</button>' +
-          '<p class="auto-note">🧪 No protótipo, este botão simula a confirmação automática. No app real, quem avisa o sistema é a própria plataforma de pagamento (webhook do Mercado Pago).</p></div>';
+          '<button type="button" class="btn-paid" id="btn-paid-direct">Já paguei: confirmar pagamento</button>' +
+          '<p class="auto-note"><svg class="ic" aria-hidden="true"><use href="#i-flask"/></svg> No protótipo, este botão simula a confirmação automática. No app real, quem avisa o sistema é a própria plataforma de pagamento (webhook do Mercado Pago).</p></div>';
       }
       function wirePayment(scope) {
         scope.querySelectorAll("[data-copy-pix]").forEach(function (b) {
@@ -717,10 +717,18 @@
       function cartTotal() {
         var t = 0; cartEntries().forEach(function (e) { t += e.product.price * e.qty; }); return t;
       }
+      /* Icone SVG proprio (sprite no inicio do body), no lugar de emoji */
+      function iconSvg(name) {
+        return '<svg class="ic" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+      }
+      function setIconText(el, name, text) {
+        el.innerHTML = iconSvg(name) + " ";
+        el.appendChild(document.createTextNode(text));
+      }
       var toastTimer = null;
-      function toast(msg, ms) {
+      function toast(msg, ms, icon) {
         var el = $("toast");
-        el.textContent = msg;
+        if (icon) setIconText(el, icon, msg); else el.textContent = msg;
         el.classList.add("show");
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () { el.classList.remove("show"); }, ms || 2400);
@@ -860,7 +868,7 @@
           var b = document.createElement("button");
           b.type = "button";
           b.className = "hl-card";
-          b.setAttribute("aria-label", group + ": " + p.name + " — ver detalhes");
+          b.setAttribute("aria-label", group + ": " + p.name + ", ver detalhes");
           b.innerHTML = '<img src="' + p.img + '" alt="" loading="lazy">' +
             '<span class="hl-info"><span class="hl-tag">' + group + '</span>' +
             '<span class="hl-name">' + esc(p.name) + '</span>' +
@@ -980,7 +988,7 @@
         groups.forEach(function (g) {
           lines.push("🏪 " + g.store);
           g.items.forEach(function (e) {
-            lines.push("• " + e.qty + "x " + e.product.name + " — " + fmt(e.product.price * e.qty));
+            lines.push("• " + e.qty + "x " + e.product.name + ", " + fmt(e.product.price * e.qty));
           });
           lines.push("Subtotal " + g.store + ": " + fmt(g.subtotal));
           lines.push("");
@@ -1004,7 +1012,7 @@
         }
         var groups = cartGroups();
         var itemsHtml = groups.map(function (g) {
-          var head = '<div class="cart-group-head"><b>🏪 ' + esc(g.store) + '</b><span>Subtotal: ' + fmt(g.subtotal) + "</span></div>";
+          var head = '<div class="cart-group-head"><b><svg class="ic" aria-hidden="true"><use href="#i-store"/></svg> ' + esc(g.store) + '</b><span>Subtotal: ' + fmt(g.subtotal) + "</span></div>";
           var rows = g.items.map(function (e) {
             var p = e.product, k = e.key;
             return '<div class="cart-item">' +
@@ -1025,7 +1033,7 @@
           '<div class="sheet-head"><h2>Meu pedido</h2>' +
           '<button type="button" class="btn-close" data-close aria-label="Fechar">✕</button></div>' +
           itemsHtml +
-          (groups.length > 1 ? '<p class="sheet-desc" style="margin-top:12px">Uma compra só, com o extrato separado por loja — cada empreendimento recebe a sua parte do pedido.</p>' : "") +
+          (groups.length > 1 ? '<p class="sheet-desc" style="margin-top:12px">Uma compra só, com o extrato separado por loja, cada empreendimento recebe a sua parte do pedido.</p>' : "") +
           '<div class="total-row"><span>Total geral</span><strong>' + fmt(cartTotal()) + "</strong></div>" +
           '<div class="field"><label for="f-name">Seu nome</label>' +
           '<input id="f-name" type="text" autocomplete="name" placeholder="Ex.: Mariana Silva"></div>' +
@@ -1037,7 +1045,7 @@
           '<select id="f-delivery"><option>Entrega local</option><option>Retirada</option></select></div>' +
           '<div class="wa-preview"><span class="wp-title">Mensagem que vai para o WhatsApp da loja</span><span id="wa-text"></span></div>' +
           '<div class="sheet-actions">' +
-            '<button type="button" class="btn btn-wa" id="btn-send-order">💬 Enviar pedido pelo WhatsApp</button>' +
+            '<button type="button" class="btn btn-wa" id="btn-send-order"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg> Enviar pedido pelo WhatsApp</button>' +
             '<button type="button" class="btn btn-line" id="btn-copy-msg">Copiar a mensagem</button>' +
           "</div>" +
           '<p class="pay-note-wa">Mandou pelo WhatsApp? Não precisa esperar a lojista responder: a <strong>cobrança chega sozinha</strong> para você, com o link de pagamento e o Pix copia e cola.</p>' +
@@ -1083,7 +1091,7 @@
         function validEmail() {
           var el = $("f-email"); var v = el.value.trim();
           var ok = !v || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
-          fieldMsg(el, v ? ok : null, ok ? "" : "Confere o e-mail — o formato é voce@email.com.");
+          fieldMsg(el, v ? ok : null, ok ? "" : "Confere o e-mail, o formato é voce@email.com.");
           return ok;
         }
         function revalidateOnInput(input, fn) {
@@ -1181,10 +1189,10 @@
         }
         orders.unshift(order);
         if (isDirect) {
-          logEvent("⚡", "Pagamento confirmado automaticamente", "Pedido #" + order.id + " de " + name + " (" + fmt(total) + "): a plataforma confirmou o pagamento e o pedido já entrou como pago + preparando no painel — sem a lojista tocar em nada. (Webhook simulado pelo botão \"Já paguei\".)");
-          addCaixaEntrada("Pedido #" + order.id + " — " + name + " pago direto", total, "Pix");
+          logEvent("bolt", "Pagamento confirmado automaticamente", "Pedido #" + order.id + " de " + name + " (" + fmt(total) + "): a plataforma confirmou o pagamento e o pedido já entrou como pago + preparando no painel, sem a lojista tocar em nada. (Webhook simulado pelo botão \"Já paguei\".)");
+          addCaixaEntrada("Pedido #" + order.id + ", " + name + " pago direto", total, "Pix");
         } else {
-          logEvent("💬", "Cobrança automática disparada", "Pedido #" + order.id + " de " + name + " (" + fmt(total) + ") chegou pelo WhatsApp: link de pagamento + Pix copia e cola enviados automaticamente para a cliente. (Envio simulado no protótipo.)");
+          logEvent("chat", "Cobrança automática disparada", "Pedido #" + order.id + " de " + name + " (" + fmt(total) + ") chegou pelo WhatsApp: link de pagamento + Pix copia e cola enviados automaticamente para a cliente. (Envio simulado no protótipo.)");
         }
         monthSales += total;
         cartEntries().forEach(function (e) { e.product.stock -= e.qty; });
@@ -1204,7 +1212,7 @@
           sheet.innerHTML =
             '<div class="center"><div class="success-icon" aria-hidden="true">✓</div>' +
             "<h2>Pagamento confirmado ✓</h2>" +
-            '<p class="sheet-desc">O pedido #' + order.id + " já entrou <strong>pago e em preparação</strong> — a confirmação foi automática, do jeito que o webhook da plataforma faz no app real. A lojista já está vendo no painel, sem precisar marcar nada.</p></div>" +
+            '<p class="sheet-desc">O pedido #' + order.id + " já entrou <strong>pago e em preparação</strong>, a confirmação foi automática, do jeito que o webhook da plataforma faz no app real. A lojista já está vendo no painel, sem precisar marcar nada.</p></div>" +
             '<div class="wa-preview"><span class="wp-title">Resumo do pedido</span>' + esc(msg) + "</div>" +
             '<p class="auto-note">Confere na <strong>Visão da lojista</strong>: o pedido aparece com o selo "pago ✓", na etapa Preparando, e o evento ficou registrado em "Cobrança automática".</p>' +
             '<div class="sheet-actions">' +
@@ -1215,12 +1223,12 @@
           sheet.innerHTML =
             '<div class="center"><div class="success-icon" aria-hidden="true">✓</div>' +
             "<h2>Pedido #" + order.id + " pronto no WhatsApp ✓</h2>" +
-            '<p class="sheet-desc">Abrimos o WhatsApp da loja com a mensagem montada — <strong>é só tocar em Enviar lá</strong> para o pedido chegar de verdade. Se a aba não abriu, usa o botão verde aqui embaixo. O pedido também já entrou no painel da lojista.</p></div>' +
-            '<div class="wa-preview"><span class="wp-title">Mensagem pronta — abre no WhatsApp da loja</span>' + esc(msg) + "</div>" +
-            '<div class="sheet-actions"><a class="btn btn-wa" href="' + waUrl + '" target="_blank" rel="noopener" style="justify-content:center">💬 Abrir o WhatsApp com a mensagem</a></div>' +
-            '<div class="wa-preview"><span class="wp-title">🤖 Cobrança automática que chega para você (simulação)</span>' + esc(autoChargeText(order)) + "</div>" +
-            '<p class="auto-note">No app real, essa cobrança sai sozinha pela API oficial do WhatsApp assim que o pedido chega. Quando você pagar por ela, o pedido vira <strong>pago + preparando</strong> automaticamente — igual ao caminho do pagamento direto.</p>' +
-            (payLink || pixCode ? '<div class="pay-section"><h3>Prefere pagar já, sem esperar a cobrança?</h3><p>Paga agora no link da loja e manda o comprovante no WhatsApp — a lojista já separa tua peça.</p>' + payButtonHtml(total) + pixBoxHtml() + "</div>" : "") +
+            '<p class="sheet-desc">Abrimos o WhatsApp da loja com a mensagem montada, <strong>é só tocar em Enviar lá</strong> para o pedido chegar de verdade. Se a aba não abriu, usa o botão verde aqui embaixo. O pedido também já entrou no painel da lojista.</p></div>' +
+            '<div class="wa-preview"><span class="wp-title">Mensagem pronta: abre no WhatsApp da loja</span>' + esc(msg) + "</div>" +
+            '<div class="sheet-actions"><a class="btn btn-wa" href="' + waUrl + '" target="_blank" rel="noopener" style="justify-content:center"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg> Abrir o WhatsApp com a mensagem</a></div>' +
+            '<div class="wa-preview"><span class="wp-title"><svg class="ic" aria-hidden="true"><use href="#i-robot"/></svg> Cobrança automática que chega para você (simulação)</span>' + esc(autoChargeText(order)) + "</div>" +
+            '<p class="auto-note">No app real, essa cobrança sai sozinha pela API oficial do WhatsApp assim que o pedido chega. Quando você pagar por ela, o pedido vira <strong>pago + preparando</strong> automaticamente, igual ao caminho do pagamento direto.</p>' +
+            (payLink || pixCode ? '<div class="pay-section"><h3>Prefere pagar já, sem esperar a cobrança?</h3><p>Paga agora no link da loja e manda o comprovante no WhatsApp, a lojista já separa tua peça.</p>' + payButtonHtml(total) + pixBoxHtml() + "</div>" : "") +
             '<div class="sheet-actions">' +
               '<button type="button" class="btn btn-vinho" id="btn-goto-owner">Ver no painel da lojista</button>' +
               '<button type="button" class="btn btn-line" data-close>Continuar comprando</button>' +
@@ -1304,7 +1312,7 @@
         return "Oi, " + o.customer + "! Aqui é da " + storeName + " 💜\nTeu pedido #" + o.id + " (" + fmt(orderTotal(o)) + ") está aguardando o pagamento para a gente separar tuas peças.\n\nPaga neste link: " + payLink + (pixCode ? "\nOu no Pix copia e cola:\n" + pixCode : "") + "\n\nPagou? Manda o comprovante aqui que eu já confirmo. Obrigada!";
       }
       function readyText(o) {
-        return "Oi, " + o.customer + "! Boa notícia: teu pedido #" + o.id + " da " + storeName + " está PRONTO para entrega 🎉\n" + (o.delivery === "Retirada" ? "Pode retirar quando quiser, no nosso horário de atendimento. Te espero!" : "Vamos combinar a entrega agora — me confirma o melhor horário?") + "\nTotal: " + fmt(orderTotal(o)) + (o.paid ? " (já pago ✓)" : "\nSe ainda não pagou, é só usar o link: " + payLink);
+        return "Oi, " + o.customer + "! Boa notícia: teu pedido #" + o.id + " da " + storeName + " está PRONTO para entrega 🎉\n" + (o.delivery === "Retirada" ? "Pode retirar quando quiser, no nosso horário de atendimento. Te espero!" : "Vamos combinar a entrega agora, me confirma o melhor horário?") + "\nTotal: " + fmt(orderTotal(o)) + (o.paid ? " (já pago ✓)" : "\nSe ainda não pagou, é só usar o link: " + payLink);
       }
       function timelineHtml(o) {
         var idx = STATUS_STEPS.indexOf(o.status);
@@ -1352,9 +1360,9 @@
             '<div class="client-total"><b>' + fmt(c.total) + "</b><span>Total gasto</span></div></div>" +
             '<div class="client-history">' + hist + "</div>" +
             '<div class="client-actions">' +
-            (pending ? '<a class="charge" target="_blank" rel="noopener" href="' + waLink(ct.phone, chargeText(pending)) + '">💰 Cobrar pedido #' + pending.id + "</a>" : "") +
-            (readyOrder ? '<a class="wa" target="_blank" rel="noopener" href="' + waLink(ct.phone, readyText(readyOrder)) + '">📦 Avisar que o #' + readyOrder.id + " está pronto</a>" : "") +
-            (ct.email ? '<a href="mailto:' + esc(ct.email) + "?subject=" + encodeURIComponent("Novidade da " + storeName + " para você 💜") + "&body=" + encodeURIComponent("Oi, " + c.name + "! Passando para contar as novidades da " + storeName + " — dá uma olhada no catálogo: " + CATALOG_LINK) + '">✉️ E-mail</a>' : "") +
+            (pending ? '<a class="charge" target="_blank" rel="noopener" href="' + waLink(ct.phone, chargeText(pending)) + '"><svg class="ic" aria-hidden="true"><use href="#i-money"/></svg> Cobrar pedido #' + pending.id + "</a>" : "") +
+            (readyOrder ? '<a class="wa" target="_blank" rel="noopener" href="' + waLink(ct.phone, readyText(readyOrder)) + '"><svg class="ic" aria-hidden="true"><use href="#i-package"/></svg> Avisar que o #' + readyOrder.id + " está pronto</a>" : "") +
+            (ct.email ? '<a href="mailto:' + esc(ct.email) + "?subject=" + encodeURIComponent("Novidade da " + storeName + " para você 💜") + "&body=" + encodeURIComponent("Oi, " + c.name + "! Passando para contar as novidades da " + storeName + ", dá uma olhada no catálogo: " + CATALOG_LINK) + '"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg> E-mail</a>' : "") +
             '<a target="_blank" rel="noopener" href="' + waLink(ct.phone, "Oi, " + c.name + "! Aqui é da " + storeName + " 💜 Passando para saber se você amou suas peças. Chegaram novidades no catálogo: " + CATALOG_LINK) + '">💬 WhatsApp</a>' +
             "</div>";
           listBox.appendChild(div);
@@ -1368,7 +1376,7 @@
         var subject = $("cp-subject").value.trim() || "Novidades da " + storeName;
         var body = $("cp-msg").value.trim() + "\n\nCatálogo: " + CATALOG_LINK;
         btn.setAttribute("href", "mailto:?bcc=" + emails.join(",") + "&subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body));
-        btn.textContent = "✉️ Enviar e-mail para " + (emails.length === 1 ? "1 cliente" : emails.length + " clientes");
+        setIconText(btn, "mail", "Enviar e-mail para " + (emails.length === 1 ? "1 cliente" : emails.length + " clientes"));
       }
 
       function renderOrders() {
@@ -1381,15 +1389,15 @@
           if (o.groups && o.groups.length) {
             groupsHtml = o.groups.map(function (g) {
               var lis = g.items.map(function (it) {
-                return "<li>" + it.qty + "x " + esc(it.name) + " — " + fmt(it.price * it.qty) + "</li>";
+                return "<li>" + it.qty + "x " + esc(it.name) + ", " + fmt(it.price * it.qty) + "</li>";
               }).join("");
-              return '<div class="o-group"><div class="og-head">🏪 ' + esc(g.store) + "<span>Subtotal: " + fmt(g.subtotal) + "</span></div><ul>" + lis + "</ul></div>";
+              return '<div class="o-group"><div class="og-head"><svg class="ic" aria-hidden="true"><use href="#i-store"/></svg> ' + esc(g.store) + "<span>Subtotal: " + fmt(g.subtotal) + "</span></div><ul>" + lis + "</ul></div>";
             }).join("");
           } else {
             var items = o.items.map(function (it) {
-              return "<li>" + it.qty + "x " + esc(it.name) + " — " + fmt(it.price * it.qty) + "</li>";
+              return "<li>" + it.qty + "x " + esc(it.name) + ", " + fmt(it.price * it.qty) + "</li>";
             }).join("");
-            groupsHtml = '<div class="o-group"><div class="og-head">🏪 ' + esc(o.store || "Lualinz") + "<span>Subtotal: " + fmt(orderTotal(o)) + "</span></div><ul>" + items + "</ul></div>";
+            groupsHtml = '<div class="o-group"><div class="og-head"><svg class="ic" aria-hidden="true"><use href="#i-store"/></svg> ' + esc(o.store || "Lualinz") + "<span>Subtotal: " + fmt(orderTotal(o)) + "</span></div><ul>" + items + "</ul></div>";
           }
           var next = STATUS_FLOW[o.status];
           div.innerHTML =
@@ -1398,14 +1406,14 @@
             '<span class="status ' + o.status + '">' + STATUS_LABEL[o.status] + "</span></div>" +
             groupsHtml +
             (o.origin ? '<div class="origin-line">' + (o.origin === "direct"
-              ? "⚡ Pagamento direto — a plataforma confirmou sozinha: já nasceu pago e em preparação"
-              : "💬 Veio pelo WhatsApp — cobrança automática com link + Pix disparada para a cliente") + "</div>" : "") +
+              ? "<svg class='ic' aria-hidden='true'><use href='#i-bolt'/></svg> Pagamento direto: a plataforma confirmou sozinha: já nasceu pago e em preparação"
+              : "<svg class='ic' aria-hidden='true'><use href='#i-chat'/></svg> Veio pelo WhatsApp, cobrança automática com link + Pix disparada para a cliente") + "</div>" : "") +
             '<div class="o-total">Total geral: ' + fmt(orderTotal(o)) + (o.paid ? ' · <span style="color:var(--wa-deep)">pago ✓</span>' : ' · <span style="color:var(--danger)">pagamento pendente</span>') + "</div>" +
             timelineHtml(o) +
             '<div class="o-actions">' +
             (next ? '<button type="button" class="primary" data-advance="' + o.id + '">Marcar como ' + STATUS_LABEL[next].toLowerCase() + "</button>" : "") +
-            (!o.paid ? '<a class="btn-mini charge" target="_blank" rel="noopener" href="' + waLink(contactOf(o.customer).phone, chargeText(o)) + '">💰 Cobrar no WhatsApp</a>' : "") +
-            (o.status === "pronto" ? '<a class="btn-mini wa" target="_blank" rel="noopener" href="' + waLink(contactOf(o.customer).phone, readyText(o)) + '">📦 Avisar que está pronto</a>' : "") +
+            (!o.paid ? '<a class="btn-mini charge" target="_blank" rel="noopener" href="' + waLink(contactOf(o.customer).phone, chargeText(o)) + '"><svg class="ic" aria-hidden="true"><use href="#i-money"/></svg> Cobrar no WhatsApp</a>' : "") +
+            (o.status === "pronto" ? '<a class="btn-mini wa" target="_blank" rel="noopener" href="' + waLink(contactOf(o.customer).phone, readyText(o)) + '"><svg class="ic" aria-hidden="true"><use href="#i-package"/></svg> Avisar que está pronto</a>' : "") +
             (!o.paid ? '<button type="button" data-paid="' + o.id + '">Marcar como pago</button>' : "") +
             (payLink ? '<button type="button" data-send-pay="' + o.id + '">Copiar cobrança com Pix</button>' : "") +
             "</div>";
@@ -1418,7 +1426,7 @@
             for (var i = 0; i < orders.length; i++) if (orders[i].id === id) o = orders[i];
             if (!o) return;
             var text = "Oi, " + o.customer + "! Para fechar o pedido #" + o.id + " (" + fmt(orderTotal(o)) + "), é só pagar neste link: " + payLink + (pixCode ? "\nOu no Pix copia e cola: " + pixCode : "");
-            copyText(text, "Mensagem de cobrança copiada — cola no WhatsApp da cliente.");
+            copyText(text, "Mensagem de cobrança copiada: cola no WhatsApp da cliente.");
           });
         });
         box.querySelectorAll("[data-advance]").forEach(function (b) {
@@ -1441,9 +1449,9 @@
             for (var i = 0; i < orders.length; i++) {
               if (orders[i].id === id) {
                 orders[i].paid = true;
-                addCaixaEntrada("Pedido #" + id + " — " + orders[i].customer + " marcado como pago", orderTotal(orders[i]), "Pix");
-                logEvent("✅", "Pagamento do pedido #" + id + " confirmado", "A lojista marcou como pago à mão — e a entrada já caiu no Caixa simples com Pix. Quando a cliente paga pelo link ou Pix da cobrança automática, essa confirmação chega sozinha pelo webhook da plataforma — sem clique nenhum.");
-                toast("Pedido #" + id + " marcado como pago ✓ — entrada lançada no caixa.");
+                addCaixaEntrada("Pedido #" + id + ", " + orders[i].customer + " marcado como pago", orderTotal(orders[i]), "Pix");
+                logEvent("check-circle", "Pagamento do pedido #" + id + " confirmado", "A lojista marcou como pago à mão, e a entrada já caiu no Caixa simples com Pix. Quando a cliente paga pelo link ou Pix da cobrança automática, essa confirmação chega sozinha pelo webhook da plataforma, sem clique nenhum.");
+                toast("Pedido #" + id + " marcado como pago ✓, entrada lançada no caixa.");
               }
             }
             renderOrders();
@@ -1570,7 +1578,7 @@
       /* ---------- Compartilhar o catálogo ---------- */
       function shareText() {
         var t = THEMES[currentThemeId];
-        return "✨ " + storeName + " — " + (t ? t.segment : "catálogo") + " em Salvador.\nVê o catálogo, escolhe e pede em 1 minuto: " + CATALOG_LINK;
+        return "✨ " + storeName + ", " + (t ? t.segment : "catálogo") + " em Salvador.\nVê o catálogo, escolhe e pede em 1 minuto: " + CATALOG_LINK;
       }
       function openShareSheet() {
         var sheet = $("sheet-share");
@@ -1581,16 +1589,16 @@
           '<div class="share-link-row" style="margin-top:14px"><div class="link-display"><span>' + esc(CATALOG_LINK) + '</span></div>' +
           '<button type="button" class="btn btn-vinho" id="sh-copy">Copiar link</button></div>' +
           '<div class="share-grid">' +
-            '<div class="share-opt"><span class="so-ico">📸</span><div><b>Bio do Instagram</b><p>Para colar no link da bio do perfil.</p><button type="button" id="sh-bio">Copiar link</button></div></div>' +
-            '<div class="share-opt"><span class="so-ico">⭕</span><div><b>Stories</b><p>Texto pronto para o adesivo de link do story.</p><button type="button" id="sh-story">Copiar texto do story</button></div></div>' +
-            '<div class="share-opt"><span class="so-ico">💬</span><div><b>WhatsApp</b><p>Mensagem pronta com o link do catálogo.</p><button type="button" id="sh-wa">Copiar mensagem</button></div></div>' +
-            '<div class="share-opt"><span class="so-ico">📣</span><div><b>Compartilhar…</b><p>Abre as opções do celular, se ele tiver.</p><button type="button" id="sh-native">Abrir opções</button></div></div>' +
+            '<div class="share-opt"><span class="so-ico"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg></span><div><b>Bio do Instagram</b><p>Para colar no link da bio do perfil.</p><button type="button" id="sh-bio">Copiar link</button></div></div>' +
+            '<div class="share-opt"><span class="so-ico"><svg class="ic" aria-hidden="true"><use href="#i-stories"/></svg></span><div><b>Stories</b><p>Texto pronto para o adesivo de link do story.</p><button type="button" id="sh-story">Copiar texto do story</button></div></div>' +
+            '<div class="share-opt"><span class="so-ico"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></span><div><b>WhatsApp</b><p>Mensagem pronta com o link do catálogo.</p><button type="button" id="sh-wa">Copiar mensagem</button></div></div>' +
+            '<div class="share-opt"><span class="so-ico"><svg class="ic" aria-hidden="true"><use href="#i-megaphone"/></svg></span><div><b>Compartilhar…</b><p>Abre as opções do celular, se ele tiver.</p><button type="button" id="sh-native">Abrir opções</button></div></div>' +
           "</div>";
         wireClose(sheet);
         $("sh-copy").addEventListener("click", function () { copyText(CATALOG_LINK, "Link do catálogo copiado."); });
-        $("sh-bio").addEventListener("click", function () { copyText(CATALOG_LINK, "Link copiado — cola na bio do Instagram."); });
-        $("sh-story").addEventListener("click", function () { copyText("🛍️ Catálogo novo no ar! Toca no link e pede a tua peça 👇\n" + CATALOG_LINK, "Texto do story copiado — cola no adesivo de link."); });
-        $("sh-wa").addEventListener("click", function () { copyText(shareText(), "Mensagem copiada — cola no WhatsApp."); });
+        $("sh-bio").addEventListener("click", function () { copyText(CATALOG_LINK, "Link copiado: cola na bio do Instagram."); });
+        $("sh-story").addEventListener("click", function () { copyText("🛍️ Catálogo novo no ar! Toca no link e pede a tua peça 👇\n" + CATALOG_LINK, "Texto do story copiado: cola no adesivo de link."); });
+        $("sh-wa").addEventListener("click", function () { copyText(shareText(), "Mensagem copiada: cola no WhatsApp."); });
         $("sh-native").addEventListener("click", function () {
           if (navigator.share) {
             navigator.share({ title: "Catálogo " + storeName, text: shareText(), url: CATALOG_LINK }).catch(function () {});
@@ -1606,7 +1614,7 @@
          WhatsApp da loja, pelo fluxo que já existe (waLink + storeWaNumber). */
       var dChip = $("delivery-chip");
       if (dChip) dChip.addEventListener("click", function () {
-        var txt = "Olá! Vim pelo catálogo da " + storeName + " e quero combinar a entrega em Salvador · BA — pode me passar a taxa e o prazo?";
+        var txt = "Olá! Vim pelo catálogo da " + storeName + " e quero combinar a entrega em Salvador · BA, pode me passar a taxa e o prazo?";
         try { window.open(waLink(storeWaNumber(), txt), "_blank"); } catch (e) {}
       });
 
@@ -1641,15 +1649,15 @@
       /* ---------- Etapa 1 no painel: compartilhar ---------- */
       $("btn-copy-catalog-link").addEventListener("click", function () { copyText(CATALOG_LINK, "Link do catálogo copiado."); });
       $("btn-copy-link-2").addEventListener("click", function () { copyText(CATALOG_LINK, "Link do catálogo copiado."); });
-      $("btn-copy-bio").addEventListener("click", function () { copyText(CATALOG_LINK, "Link copiado — cola na bio do Instagram."); });
-      $("btn-copy-story").addEventListener("click", function () { copyText("🛍️ Catálogo novo no ar! Toca no link e pede a tua peça 👇\n" + CATALOG_LINK, "Texto do story copiado — cola no adesivo de link do Instagram."); });
-      $("btn-copy-wa-share").addEventListener("click", function () { copyText(shareText(), "Mensagem copiada — cola no WhatsApp ou no Status."); });
+      $("btn-copy-bio").addEventListener("click", function () { copyText(CATALOG_LINK, "Link copiado: cola na bio do Instagram."); });
+      $("btn-copy-story").addEventListener("click", function () { copyText("🛍️ Catálogo novo no ar! Toca no link e pede a tua peça 👇\n" + CATALOG_LINK, "Texto do story copiado: cola no adesivo de link do Instagram."); });
+      $("btn-copy-wa-share").addEventListener("click", function () { copyText(shareText(), "Mensagem copiada: cola no WhatsApp ou no Status."); });
 
       /* ---------- Etapa 2 no painel: campanha de novidades ---------- */
       $("cp-subject").addEventListener("input", refreshCampaignLink);
       $("cp-msg").addEventListener("input", refreshCampaignLink);
       $("btn-campaign-wa").addEventListener("click", function () {
-        copyText($("cp-subject").value.trim() + "\n\n" + $("cp-msg").value.trim() + "\n\nCatálogo: " + CATALOG_LINK, "Mensagem da campanha copiada — cola no WhatsApp ou no Status.");
+        copyText($("cp-subject").value.trim() + "\n\n" + $("cp-msg").value.trim() + "\n\nCatálogo: " + CATALOG_LINK, "Mensagem da campanha copiada, cola no WhatsApp ou no Status.");
       });
 
       /* ---------- Etapa 1 no painel: cadastro rápido de produto ---------- */
@@ -1688,14 +1696,14 @@
         renderCats(); renderGrid(); renderAdmin(); renderStats();
         $("np-name").value = ""; $("np-price").value = ""; $("np-desc").value = ""; $("np-stock").value = "3"; $("np-extra").value = "";
         newPhotoData = null; $("np-photo").value = ""; $("np-preview").src = img;
-        toast(name + " publicado! Já está na vitrine — confere na Visão da cliente.");
+        toast(name + " publicado! Já está na vitrine: confere na Visão da cliente.");
       });
 
       /* ---------- Informações da loja: painel -> cabeçalho ---------- */
       function bindStoreField(inputId, displayId){
         var input=$(inputId), display=$(displayId);
         if(!input||!display) return;
-        input.addEventListener("input",function(){ display.textContent=input.value.trim()||display.textContent; if(inputId==="sf-name"){ var h=document.querySelector(".panel-head h2"); if(h) h.textContent="Área do lojista — "+input.value; } });
+        input.addEventListener("input",function(){ display.textContent=input.value.trim()||display.textContent; if(inputId==="sf-name"){ var h=document.querySelector(".panel-head h2"); if(h) h.textContent="Área do lojista: "+input.value; } });
       }
       bindStoreField("sf-name","store-name-display");
       bindStoreField("sf-bio","store-bio-display");
@@ -1720,7 +1728,7 @@
         suggestPayLink("https://link.mercadopago.com.br/" + slugify($("slug-input").value));
         refreshPayPreview(); renderOrders();
       });
-      $("btn-copy-slug").addEventListener("click", function () { copyText(CATALOG_LINK, "Link personalizado copiado — cola na bio e nos stories."); });
+      $("btn-copy-slug").addEventListener("click", function () { copyText(CATALOG_LINK, "Link personalizado copiado: cola na bio e nos stories."); });
       $("sf-name").addEventListener("input", function () {
         storeName = $("sf-name").value.trim() || storeName;
         if (!slugManual) { $("slug-input").value = slugify(storeName); updateCatalogLink(); }
@@ -1766,7 +1774,7 @@
         $("mei-pf-result").classList.toggle("hidden", guided);
         if (guided) {
           meiStatus("✓ CPF identificado · Abertura de MEI guiada selecionada", false);
-          toast("Abertura guiada aberta: segue o passo a passo — e tua loja não fica travada enquanto isso.");
+          toast("Abertura guiada aberta: segue o passo a passo, e tua loja não fica travada enquanto isso.");
         } else {
           $("mei-cpf-shown-pf").textContent = formatCpf(meiCpfDigits);
           meiStatus("✓ Pessoa física (só CPF) · Loja liberada", true);
@@ -1796,7 +1804,7 @@
         renderMeiDoc();
         $("mei-cnpj-result").classList.remove("hidden");
         meiStatus("✓ Identificado pelo CNPJ · Abertura guiada dispensada", true);
-        toast("CNPJ identificado ✓ — certificado emitido: nada de abertura guiada para você.");
+        toast("CNPJ identificado ✓: certificado emitido: nada de abertura guiada para você.");
       });
       $("btn-verify-cpf").addEventListener("click", function () {
         var d = digitsOnly($("mei-cpf-input").value);
@@ -1809,7 +1817,7 @@
         AppState.mei.doc = formatCpf(d);
         $("mei-cpf-choices").classList.remove("hidden");
         meiStatus("✓ CPF identificado · Escolha: MEI guiado ou pessoa física", false);
-        toast("CPF identificado ✓ — agora escolhe: abrir o MEI guiado ou seguir como pessoa física.");
+        toast("CPF identificado ✓: agora escolhe: abrir o MEI guiado ou seguir como pessoa física.");
       });
       $("mei-opt-guided").addEventListener("click", function () { chooseCpfPath("guided"); });
       $("mei-opt-pf").addEventListener("click", function () { chooseCpfPath("pf"); });
@@ -1830,32 +1838,32 @@
          Quem não acha a sua escreve a própria no campo aberto: o nome escrito
          vale como categoria, e o estilo vem da categoria pronta mais parecida. */
       var CAD_STYLES = {
-        vitrine: { name: "Vitrine — vende produto", cond: "Loja em grade, com estoque, tamanhos/numeração e troca em destaque. <strong>Barra de empreendimentos:</strong> só aparece neste estilo, e só quando o mesmo MEI tem 2 lojas no mesmo perfil — com 1 loja só, ela fica oculta." },
-        cardapio: { name: "Cardápio — comida e bebida", cond: "Cardápio em lista, com ingredientes, tempo de preparo e delivery em destaque. <strong>Barra de empreendimentos:</strong> fica oculta — negócio de comida é único por perfil e abre direto no cardápio." },
-        agenda: { name: "Agenda — serviço com horário", cond: "Serviços com vagas, duração e agendamento pelo WhatsApp. <strong>Barra de empreendimentos:</strong> fica oculta — negócio de serviço é único por perfil e abre direto na agenda." }
+        vitrine: { name: "Vitrine, vende produto", cond: "Loja em grade, com estoque, tamanhos/numeração e troca em destaque. <strong>Barra de empreendimentos:</strong> só aparece neste estilo, e só quando o mesmo MEI tem 2 lojas no mesmo perfil, com 1 loja só, ela fica oculta." },
+        cardapio: { name: "Cardápio, comida e bebida", cond: "Cardápio em lista, com ingredientes, tempo de preparo e delivery em destaque. <strong>Barra de empreendimentos:</strong> fica oculta: negócio de comida é único por perfil e abre direto no cardápio." },
+        agenda: { name: "Agenda, serviço com horário", cond: "Serviços com vagas, duração e agendamento pelo WhatsApp. <strong>Barra de empreendimentos:</strong> fica oculta: negócio de serviço é único por perfil e abre direto na agenda." }
       };
       var CAD_CATS = {
-        bijuterias: { label: "Bijuterias e artesanato", theme: "bijuterias", style: "vitrine", folder: "imagens/bijuterias-artesanato", base: null, seg: "Produto físico · pronta entrega e encomenda", activities: ["Artesã(o) de bijuterias — CNAE 3212-4/00", "Comércio varejista de bijuterias — CNAE 4789-0/01", "Comércio de artigos de artesanato — CNAE 4789-0/01"] },
-        alimentacao: { label: "Alimentação", theme: "hamburgueria", style: "cardapio", folder: "imagens/alimentacao", base: null, seg: "Comida · cardápio, delivery e tempo de preparo", activities: ["Lanchonete — CNAE 5611-2/03", "Fornecimento de alimentos preparados — CNAE 5620-1/04", "Comércio de doces, balas e semelhantes — CNAE 4721-1/04", "Padaria e confeitaria — CNAE 4721-1/02"] },
-        beleza: { label: "Beleza e estética", theme: "beleza", style: "agenda", folder: "imagens/beleza-estetica", base: null, seg: "Produto + serviço · agenda e hora marcada", activities: ["Cabeleireiro, manicure e pedicure — CNAE 9602-5/01", "Atividades de estética — CNAE 9602-5/02", "Comércio varejista de cosméticos — CNAE 4772-5/00"] },
-        moda: { label: "Moda e roupas", theme: "moda", style: "vitrine", folder: "imagens/moda-roupas", base: null, seg: "Produto físico · tamanhos, cores e troca", activities: ["Comércio varejista de vestuário e acessórios — CNAE 4781-4/00", "Confecção de peças do vestuário — CNAE 1412-6/01"] },
-        calcados: { label: "Calçados", theme: "calcados", style: "vitrine", folder: "imagens/calcados", base: null, seg: "Produto físico · numeração e troca de número", activities: ["Comércio varejista de calçados — CNAE 4782-2/01"] },
-        servicos: { label: "Serviços e manutenção", theme: "servicos", style: "agenda", folder: "imagens/servicos-manutencao", base: null, seg: "Serviço · orçamento, duração e agendamento", activities: ["Instalações elétricas — CNAE 4321-5/00", "Instalações hidráulicas e de gás — CNAE 4322-3/01", "Obras de acabamento e manutenção — CNAE 4330-4/99", "Reparação de artigos pessoais e domésticos — CNAE 9529-1/99"] },
-        pet: { label: "Pet", theme: "servicos", style: "agenda", folder: "imagens/pet", base: "Serviços (agenda de banho e tosa)", seg: "Serviço + produto · agenda e recorrência", activities: ["Higiene e embelezamento de animais (banho e tosa) — CNAE 9609-2/08", "Comércio varejista de animais e produtos pet — CNAE 4789-0/04"] },
-        mercado: { label: "Mercado e conveniência", theme: "hamburgueria", style: "vitrine", folder: "imagens/mercado-conveniencia", base: "Alimentação (lista rápida e delivery)", seg: "Produto físico · lista rápida e reposição", activities: ["Comércio varejista de mercadorias em geral (minimercado) — CNAE 4712-1/00", "Comércio varejista de bebidas — CNAE 4723-7/00"] },
-        doces: { label: "Doces, bolos e confeitaria", theme: "hamburgueria", style: "cardapio", folder: "imagens/doces-confeitaria", base: "Alimentação (cardápio e encomendas)", seg: "Comida · cardápio, encomenda com prazo e delivery", activities: ["Padaria e confeitaria — CNAE 4721-1/02", "Comércio de doces, balas e semelhantes — CNAE 4721-1/04", "Fornecimento de alimentos preparados (bolos e doces sob encomenda)"] },
-        bebidas: { label: "Bebidas, adega e distribuidora", theme: "hamburgueria", style: "cardapio", folder: "imagens/bebidas-adega", base: "Alimentação (lista rápida e delivery)", seg: "Comida e bebida · lista rápida, delivery e gelada na hora", activities: ["Comércio varejista de bebidas — CNAE 4723-7/00", "Comércio varejista de mercadorias em geral (minimercado) — CNAE 4712-1/00"] },
+        bijuterias: { label: "Bijuterias e artesanato", theme: "bijuterias", style: "vitrine", folder: "imagens/bijuterias-artesanato", base: null, seg: "Produto físico · pronta entrega e encomenda", activities: ["Artesã(o) de bijuterias, CNAE 3212-4/00", "Comércio varejista de bijuterias, CNAE 4789-0/01", "Comércio de artigos de artesanato, CNAE 4789-0/01"] },
+        alimentacao: { label: "Alimentação", theme: "hamburgueria", style: "cardapio", folder: "imagens/alimentacao", base: null, seg: "Comida · cardápio, delivery e tempo de preparo", activities: ["Lanchonete, CNAE 5611-2/03", "Fornecimento de alimentos preparados, CNAE 5620-1/04", "Comércio de doces, balas e semelhantes, CNAE 4721-1/04", "Padaria e confeitaria, CNAE 4721-1/02"] },
+        beleza: { label: "Beleza e estética", theme: "beleza", style: "agenda", folder: "imagens/beleza-estetica", base: null, seg: "Produto + serviço · agenda e hora marcada", activities: ["Cabeleireiro, manicure e pedicure, CNAE 9602-5/01", "Atividades de estética, CNAE 9602-5/02", "Comércio varejista de cosméticos, CNAE 4772-5/00"] },
+        moda: { label: "Moda e roupas", theme: "moda", style: "vitrine", folder: "imagens/moda-roupas", base: null, seg: "Produto físico · tamanhos, cores e troca", activities: ["Comércio varejista de vestuário e acessórios, CNAE 4781-4/00", "Confecção de peças do vestuário, CNAE 1412-6/01"] },
+        calcados: { label: "Calçados", theme: "calcados", style: "vitrine", folder: "imagens/calcados", base: null, seg: "Produto físico · numeração e troca de número", activities: ["Comércio varejista de calçados, CNAE 4782-2/01"] },
+        servicos: { label: "Serviços e manutenção", theme: "servicos", style: "agenda", folder: "imagens/servicos-manutencao", base: null, seg: "Serviço · orçamento, duração e agendamento", activities: ["Instalações elétricas, CNAE 4321-5/00", "Instalações hidráulicas e de gás, CNAE 4322-3/01", "Obras de acabamento e manutenção, CNAE 4330-4/99", "Reparação de artigos pessoais e domésticos, CNAE 9529-1/99"] },
+        pet: { label: "Pet", theme: "servicos", style: "agenda", folder: "imagens/pet", base: "Serviços (agenda de banho e tosa)", seg: "Serviço + produto · agenda e recorrência", activities: ["Higiene e embelezamento de animais (banho e tosa), CNAE 9609-2/08", "Comércio varejista de animais e produtos pet, CNAE 4789-0/04"] },
+        mercado: { label: "Mercado e conveniência", theme: "hamburgueria", style: "vitrine", folder: "imagens/mercado-conveniencia", base: "Alimentação (lista rápida e delivery)", seg: "Produto físico · lista rápida e reposição", activities: ["Comércio varejista de mercadorias em geral (minimercado), CNAE 4712-1/00", "Comércio varejista de bebidas, CNAE 4723-7/00"] },
+        doces: { label: "Doces, bolos e confeitaria", theme: "hamburgueria", style: "cardapio", folder: "imagens/doces-confeitaria", base: "Alimentação (cardápio e encomendas)", seg: "Comida · cardápio, encomenda com prazo e delivery", activities: ["Padaria e confeitaria, CNAE 4721-1/02", "Comércio de doces, balas e semelhantes, CNAE 4721-1/04", "Fornecimento de alimentos preparados (bolos e doces sob encomenda)"] },
+        bebidas: { label: "Bebidas, adega e distribuidora", theme: "hamburgueria", style: "cardapio", folder: "imagens/bebidas-adega", base: "Alimentação (lista rápida e delivery)", seg: "Comida e bebida · lista rápida, delivery e gelada na hora", activities: ["Comércio varejista de bebidas, CNAE 4723-7/00", "Comércio varejista de mercadorias em geral (minimercado), CNAE 4712-1/00"] },
         papelaria: { label: "Papelaria, presentes e lembrancinhas", theme: "bijuterias", style: "vitrine", folder: "imagens/papelaria-presentes", base: "Vitrine em grade (comércio de produtos)", seg: "Produto físico · pronta entrega e encomenda personalizada", activities: ["Comércio varejista de artigos de papelaria", "Comércio varejista de presentes, lembrancinhas e artigos personalizados", "Confirmar o CNAE exato no Portal do Empreendedor"] },
         casa: { label: "Casa, decoração e utilidades", theme: "moda", style: "vitrine", folder: "imagens/casa-decoracao", base: "Vitrine em grade (produtos para casa)", seg: "Produto físico · medidas, cores e troca", activities: ["Comércio varejista de artigos de uso doméstico e decoração", "Comércio varejista de móveis", "Confirmar o CNAE exato no Portal do Empreendedor"] },
         eletronicos: { label: "Eletrônicos e acessórios de celular", theme: "bijuterias", style: "vitrine", folder: "imagens/eletronicos-acessorios", base: "Vitrine em grade (comércio de produtos)", seg: "Produto físico · modelo, compatibilidade e garantia", activities: ["Comércio varejista de equipamentos e acessórios de telefonia e informática", "Manutenção e reparação de celulares e eletrônicos", "Confirmar o CNAE exato no Portal do Empreendedor"] },
         infantil: { label: "Infantil e bebê", theme: "moda", style: "vitrine", folder: "imagens/infantil-bebe", base: "Moda (tamanhos por idade e troca)", seg: "Produto físico · tamanho por idade, cores e troca", activities: ["Comércio varejista de vestuário infantil e acessórios", "Comércio varejista de brinquedos e artigos para bebê", "Confirmar o CNAE exato no Portal do Empreendedor"] },
         esporte: { label: "Esporte, fitness e suplementos", theme: "calcados", style: "vitrine", folder: "imagens/esporte-fitness", base: "Calçados (numeração e troca)", seg: "Produto físico · numeração, tamanhos e troca", activities: ["Comércio varejista de artigos esportivos", "Comércio varejista de suplementos e produtos naturais", "Confirmar o CNAE exato no Portal do Empreendedor"] },
-        naturais: { label: "Produtos naturais e da roça", theme: "hamburgueria", style: "vitrine", folder: "imagens/produtos-naturais", base: "Mercado (lista rápida e reposição)", seg: "Produto físico · lista rápida, peso/volume e reposição", activities: ["Comércio varejista de produtos alimentícios naturais (mel, café, hortifruti)", "Comércio varejista de mercadorias em geral (minimercado) — CNAE 4712-1/00", "Confirmar o CNAE exato no Portal do Empreendedor"] },
+        naturais: { label: "Produtos naturais e da roça", theme: "hamburgueria", style: "vitrine", folder: "imagens/produtos-naturais", base: "Mercado (lista rápida e reposição)", seg: "Produto físico · lista rápida, peso/volume e reposição", activities: ["Comércio varejista de produtos alimentícios naturais (mel, café, hortifruti)", "Comércio varejista de mercadorias em geral (minimercado), CNAE 4712-1/00", "Confirmar o CNAE exato no Portal do Empreendedor"] },
         saude: { label: "Saúde e bem-estar", theme: "beleza", style: "agenda", folder: "imagens/saude-bem-estar", base: "Beleza (agenda e hora marcada)", seg: "Serviço · agenda, sessões e pacotes", activities: ["Atividades de bem-estar e terapias (massagem, pilates, terapias integrativas)", "Atividades de estética e cuidados pessoais", "Confirmar o CNAE exato no Portal do Empreendedor"] },
         aulas: { label: "Aulas, cursos e reforço", theme: "servicos", style: "agenda", folder: "imagens/aulas-cursos", base: "Serviços (agenda e agendamento)", seg: "Serviço · agenda de aulas, turmas e mensalidade", activities: ["Ensino e treinamento (aulas particulares, reforço, idiomas, música)", "Cursos livres e capacitação", "Confirmar o CNAE exato no Portal do Empreendedor"] },
         eventos: { label: "Eventos, fotografia e festas", theme: "servicos", style: "agenda", folder: "imagens/eventos-fotografia", base: "Serviços (orçamento e agendamento)", seg: "Serviço · orçamento por evento e data reservada na agenda", activities: ["Fotografia e filmagem de eventos", "Organização e produção de festas e eventos", "Confirmar o CNAE exato no Portal do Empreendedor"] },
         automotivo: { label: "Automotivo", theme: "servicos", style: "agenda", folder: "imagens/automotivo", base: "Serviços (orçamento e agendamento)", seg: "Serviço · orçamento, ordem de serviço e agendamento", activities: ["Manutenção e reparação mecânica de veículos", "Lavagem e estética automotiva", "Confirmar o CNAE exato no Portal do Empreendedor"] },
-        outro: { label: "Outro — categoria escrita por você", theme: "bijuterias", style: "vitrine", folder: "imagens/outro-comercio", base: "Vitrine em grade (comércio geral)", seg: "Comércio geral · vitrine em grade", activities: ["Comércio varejista de artigos novos em geral — CNAE 4789-0/99", "Comércio varejista especializado — CNAE 4759-8/99"] }
+        outro: { label: "Outro, categoria escrita por você", theme: "bijuterias", style: "vitrine", folder: "imagens/outro-comercio", base: "Vitrine em grade (comércio geral)", seg: "Comércio geral · vitrine em grade", activities: ["Comércio varejista de artigos novos em geral, CNAE 4789-0/99", "Comércio varejista especializado, CNAE 4759-8/99"] }
       };
       function cadUpdateStyleNote() {
         var note = $("cad-style-note");
@@ -1865,7 +1873,7 @@
         var st = CAD_STYLES[c.style] || CAD_STYLES.vitrine;
         var custom = $("cad-category-custom") ? $("cad-category-custom").value.trim() : "";
         note.innerHTML = "<strong>Estilo desta categoria: " + esc(st.name) + ".</strong> " + st.cond +
-          (custom ? "<br><strong>Categoria aberta:</strong> você escreveu “" + esc(custom) + "” — é esse nome que vale como categoria da loja, funcionando no estilo da categoria pronta selecionada (" + esc(c.label) + ")." : "");
+          (custom ? "<br><strong>Categoria aberta:</strong> você escreveu “" + esc(custom) + "”, é esse nome que vale como categoria da loja, funcionando no estilo da categoria pronta selecionada (" + esc(c.label) + ")." : "");
       }
       function cadFillActivities() {
         var c = CAD_CATS[$("cad-category").value] || CAD_CATS.outro;
@@ -1897,7 +1905,7 @@
           sel.value = b.getAttribute("data-cat-quick");
           if (cadSearchEl) { cadSearchEl.value = ""; cadSearchEl.dispatchEvent(new Event("input")); }
           cadFillActivities();
-          toast("Categoria selecionada: " + (CAD_CATS[sel.value] ? CAD_CATS[sel.value].label : sel.value) + " — confere o estilo dela na nota abaixo da lista.");
+          toast("Categoria selecionada: " + (CAD_CATS[sel.value] ? CAD_CATS[sel.value].label : sel.value) + ", confere o estilo dela na nota abaixo da lista.");
         });
       });
       $("cad-channels").querySelectorAll("[data-channel]").forEach(function (b) {
@@ -1939,7 +1947,7 @@
         $("sf-name").value = name;
         var sfCat = $("sf-cat"); if (sfCat) sfCat.value = key;
         var panelH = document.querySelector(".panel-head h2");
-        if (panelH) panelH.textContent = "Painel da lojista — " + name;
+        if (panelH) panelH.textContent = "Painel da lojista: " + name;
         var city = $("cad-city").value.trim();
         if (city) { $("store-city-display").textContent = city; $("sf-city").value = city; }
         var insta = $("cad-insta").value.trim();
@@ -1951,24 +1959,24 @@
         var channels = [];
         $("cad-channels").querySelectorAll('[data-channel][aria-pressed="true"]').forEach(function (b) { channels.push(b.getAttribute("data-channel")); });
         var nImgs = t.products ? t.products.length : PRODUCTS.length;
-        var html = '<b class="cr-title">✅ Loja criada a partir do cadastro — ' + esc(name) + "</b>" +
-          "<p style='margin:6px 0 0;font-size:.93rem'>Nada foi escolhido “na mão” depois: cada peça abaixo foi <strong>produzida pela categoria informada</strong>. Confere na <strong>Visão da cliente</strong> — a loja já trocou.</p><ul>" +
-          "<li><strong>Categoria:</strong> " + esc(displayCat) + (customCat ? " (categoria aberta, escrita por você — estilo-base: " + esc(c.label) + " · " + esc((CAD_STYLES[c.style] || {}).name || "") + ")" : "") + " · <strong>Atividade:</strong> " + esc($("cad-activity").value) + "</li>" +
-          "<li><strong>Pasta de imagens:</strong> " + esc(displayFolder) + "/ — " + nImgs + " imagens da categoria, uma para cada " + esc(t.itemWord) + " (nada de imagem repetida nem de outra categoria)</li>" +
+        var html = '<b class="cr-title"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg> Loja criada a partir do cadastro: ' + esc(name) + "</b>" +
+          "<p style='margin:6px 0 0;font-size:.93rem'>Nada foi escolhido “na mão” depois: cada peça abaixo foi <strong>produzida pela categoria informada</strong>. Confere na <strong>Visão da cliente</strong>: a loja já trocou.</p><ul>" +
+          "<li><strong>Categoria:</strong> " + esc(displayCat) + (customCat ? " (categoria aberta, escrita por você, estilo-base: " + esc(c.label) + " · " + esc((CAD_STYLES[c.style] || {}).name || "") + ")" : "") + " · <strong>Atividade:</strong> " + esc($("cad-activity").value) + "</li>" +
+          "<li><strong>Pasta de imagens:</strong> " + esc(displayFolder) + "/, " + nImgs + " imagens da categoria, uma para cada " + esc(t.itemWord) + " (nada de imagem repetida nem de outra categoria)</li>" +
           "<li><strong>Tema aplicado:</strong> " + esc(t.label) + (c.base ? " (tema-base: " + esc(c.base) + ")" : "") + " · cores " + esc(t.palette.name.toLowerCase()) + " · vitrine em " + esc(t.layout) + "</li>" +
           "<li><strong>Categorias geradas:</strong> " + esc(t.categories.slice(1).join(" · ")) + "</li>" +
           "<li><strong>Campos do produto:</strong> " + esc(t.extraLabel) + " · " + esc(t.stockLabel) + "</li>" +
-          "<li><strong>Link da loja:</strong> " + esc(CATALOG_LINK.replace("https://", "")) + " — pronto para a bio do Instagram e o WhatsApp</li>" +
+          "<li><strong>Link da loja:</strong> " + esc(CATALOG_LINK.replace("https://", "")) + ", pronto para a bio do Instagram e o WhatsApp</li>" +
           "<li><strong>Filtro do MEI neste app:</strong> " + esc(c.seg) + " · vende " + esc($("cad-sells").value === "ambos" ? "produtos e serviços" : $("cad-sells").value) + (channels.length ? " · já vende por: " + esc(channels.join(", ")) : "") + "</li></ul>" +
           '<div class="cad-next"><strong>Próximos passos (o onboarding continua sozinho):</strong><ol>' +
           "<li>Conferir o primeiro " + esc(t.itemWord) + " na vitrine e ajustar preço e foto em Produtos</li>" +
-          "<li>Colar teu link de pagamento em Pagamento — a cobrança automática usa ele</li>" +
+          "<li>Colar teu link de pagamento em Pagamento, a cobrança automática usa ele</li>" +
           "<li>Copiar o link da loja em Compartilhar e colocar na bio do Instagram</li></ol></div>";
         var res = $("cad-result");
         res.innerHTML = html;
         res.classList.remove("hidden");
         meiStatus("✓ Loja criada pelo cadastro · " + displayCat, true);
-        toast("Loja criada: " + name + " entrou na categoria " + displayCat + " — pasta de imagens, categorias e link gerados do cadastro.");
+        toast("Loja criada: " + name + " entrou na categoria " + displayCat + ", pasta de imagens, categorias e link gerados do cadastro.");
         res.scrollIntoView({ behavior: smoothBehavior(), block: "nearest" });
       }
       $("btn-create-store").addEventListener("click", createStoreFromCadastro);
@@ -2050,7 +2058,7 @@
       document.querySelectorAll("[data-panel-nav]").forEach(function (b) {
         b.addEventListener("click", function () {
           var lbl = $("stb-current");
-          if (lbl) lbl.textContent = b.textContent.replace("🔒", "").trim();
+          if (lbl) lbl.textContent = b.textContent.trim();
           closeSide();
         });
       });
@@ -2059,7 +2067,7 @@
           showPanelSection(b.getAttribute("data-side-go"));
           var nav = document.querySelector('[data-panel-nav="' + b.getAttribute("data-side-go") + '"]');
           var lbl = $("stb-current");
-          if (lbl && nav) lbl.textContent = nav.textContent.replace("🔒", "").trim();
+          if (lbl && nav) lbl.textContent = nav.textContent.trim();
           closeSide();
           window.scrollTo({ top: 0, behavior: smoothBehavior() });
         });
@@ -2080,8 +2088,8 @@
       });
       $("btn-copy-doc").addEventListener("click", function () {
         var meiResumo = meiInfo();
-        var text = "📋 Resumo do meu MEI — " + storeName + "\n\n🏢 Cadastro: " + meiResumo.label + "\n🧾 DAS do mês: R$ 82,05 (comércio, 2026) — vence dia 20 · já reservado no caixa" + (meiResumo.isMei ? "" : " (passa a valer quando o MEI estiver ativo)") + "\n📊 Limite anual do MEI: R$ 54.320 de R$ 81.000 (67%) — dentro do limite\n📅 Para enviar: DAS todo mês até o dia 20 · DASN-SIMEI (declaração anual) até 31 de maio · Nota fiscal quando vender para outra empresa (PJ)";
-        copyText(text, "Resumo do MEI copiado — organizado e pronto para enviar.");
+        var text = "📋 Resumo do meu MEI: " + storeName + "\n\n🏢 Cadastro: " + meiResumo.label + "\n🧾 DAS do mês: R$ 82,05 (comércio, 2026), vence dia 20 · já reservado no caixa" + (meiResumo.isMei ? "" : " (passa a valer quando o MEI estiver ativo)") + "\n📊 Limite anual do MEI: R$ 54.320 de R$ 81.000 (67%), dentro do limite\n📅 Para enviar: DAS todo mês até o dia 20 · DASN-SIMEI (declaração anual) até 31 de maio · Nota fiscal quando vender para outra empresa (PJ)";
+        copyText(text, "Resumo do MEI copiado: organizado e pronto para enviar.");
       });
 
       /* ---------- Assistente de IA do MEI ----------
@@ -2096,7 +2104,7 @@
       var MEI_MATERIAIS = [
         { name: "Corrente extensora dourada", detail: "entra em quase todo conjunto", level: "acabando" },
         { name: "Fechos dourados (lagosta)", detail: "o fecho padrão das peças", level: "acabando" },
-        { name: "Miçangas douradas 4 mm", detail: "consumo alto — umas 50 g por mês", level: "repor este mês" },
+        { name: "Miçangas douradas 4 mm", detail: "consumo alto, umas 50 g por mês", level: "repor este mês" },
         { name: "Miçangas douradas 3 mm", detail: "acabamento das pulseiras", level: "ok por enquanto" }
       ];
       function dasJaReservado() {
@@ -2119,11 +2127,11 @@
         function has() { for (var i = 0; i < arguments.length; i++) { if (q.indexOf(arguments[i]) !== -1) return true; } return false; }
 
         if (/^(oi|ola|e ai|bom dia|boa tarde|boa noite)\b/.test(q.trim())) {
-          return "<p>Oi! 👋 Pergunta o que quiser do teu MEI: <strong>DAS</strong>, <strong>limite de R$ 81 mil</strong>, <strong>estoque</strong>, <strong>caixa</strong>, <strong>pedidos</strong> e <strong>clientes</strong>. Eu respondo com os números da " + esc(storeName) + ", ao vivo.</p>";
+          return "<p>Oi! Pergunta o que quiser do teu MEI: <strong>DAS</strong>, <strong>limite de R$ 81 mil</strong>, <strong>estoque</strong>, <strong>caixa</strong>, <strong>pedidos</strong> e <strong>clientes</strong>. Eu respondo com os números da " + esc(storeName) + ", ao vivo.</p>";
         }
         if (has("das")) {
           var lancado = dasJaReservado();
-          return "<p>Você vai pagar <strong>" + fmt(DAS_RESERVA) + "</strong> de DAS neste mês — é a guia mensal do MEI, com vencimento no <strong>dia 20</strong>.</p>" +
+          return "<p>Você vai pagar <strong>" + fmt(DAS_RESERVA) + "</strong> de DAS neste mês, é a guia mensal do MEI, com vencimento no <strong>dia 20</strong>.</p>" +
             (lancado
               ? "<p>Boa notícia: esse valor <strong>já está reservado</strong> nas saídas do seu caixa, então ele fica fora da conta do “quanto posso gastar hoje”. É só gerar a guia no Portal do Empreendedor e pagar até o dia 20.</p>"
               : "<p>Ele ainda <strong>não aparece reservado</strong> no seu caixa. Quer que eu reserve agora? Aí o “quanto posso gastar hoje” já desconta ele sozinho.</p>") +
@@ -2138,7 +2146,7 @@
           var meses = 12 - new Date().getMonth();
           var media = meses > 0 ? falta / meses : falta;
           return "<p>Faltam <strong>" + fmt(falta) + "</strong> para o limite anual do MEI.</p>" +
-            "<p>Você já faturou <strong>" + fmt(MEI_YEAR_USED) + "</strong> de " + fmt(MEI_LIMIT) + " no ano (" + pct + "% do teto). Para fechar o ano sem estourar, dá para vender em média <strong>" + fmt(media) + " por mês</strong> " + (meses === 1 ? "neste mês que falta" : "nos " + meses + " meses que faltam") + " — folga boa, sem pressa. Se passar do limite, o app te avisa antes: desenquadramento tem multa e muda tua categoria.</p>" +
+            "<p>Você já faturou <strong>" + fmt(MEI_YEAR_USED) + "</strong> de " + fmt(MEI_LIMIT) + " no ano (" + pct + "% do teto). Para fechar o ano sem estourar, dá para vender em média <strong>" + fmt(media) + " por mês</strong> " + (meses === 1 ? "neste mês que falta" : "nos " + meses + " meses que faltam") + ", folga boa, sem pressa. Se passar do limite, o app te avisa antes: desenquadramento tem multa e muda tua categoria.</p>" +
             '<div class="ai-actions"><button type="button" data-ai-action="abrir-mei-doc">Ver meu MEI/CNPJ no caixa</button></div>';
         }
         if (has("estoque", "repor", "acabando", "produzir", "reposicao")) {
@@ -2147,16 +2155,16 @@
           var html = "";
           if (low.length) {
             html += "<p>Para repor <strong>agora</strong> na " + esc(storeName) + ":</p><ul>" + low.map(function (p) {
-              return "<li><strong>" + esc(p.name) + "</strong> — " + (p.stock <= 0 ? "esgotado, vitrine pedindo pausa" : "só " + p.stock + (p.stock === 1 ? " unidade" : " unidades") + " em estoque") + "</li>";
+              return "<li><strong>" + esc(p.name) + "</strong>, " + (p.stock <= 0 ? "esgotado, vitrine pedindo pausa" : "só " + p.stock + (p.stock === 1 ? " unidade" : " unidades") + " em estoque") + "</li>";
             }).join("") + "</ul>";
           } else {
-            html += "<p>O estoque da " + esc(storeName) + " está tranquilo: nenhum produto ativo com 2 unidades ou menos. 👍</p>";
+            html += "<p>O estoque da " + esc(storeName) + " está tranquilo: nenhum produto ativo com 2 unidades ou menos.</p>";
           }
-          if (bs) html += "<p>E fica de olho no que mais sai: <strong>" + esc(bs.name) + "</strong> — " + bs.qty + " vendidos nos pedidos do painel. É ele que vale priorizar na reposição.</p>";
+          if (bs) html += "<p>E fica de olho no que mais sai: <strong>" + esc(bs.name) + "</strong>, " + bs.qty + " vendidos nos pedidos do painel. É ele que vale priorizar na reposição.</p>";
           if (currentThemeId === "bijuterias") {
             var mats = MEI_MATERIAIS.filter(function (m) { return m.level !== "ok por enquanto"; });
             html += "<p><strong>Materiais para ficar de olho</strong> (teu controle de insumos):</p><ul>" + mats.map(function (m) {
-              return "<li><strong>" + esc(m.name) + "</strong> — " + esc(m.level) + " · " + esc(m.detail) + "</li>";
+              return "<li><strong>" + esc(m.name) + "</strong>, " + esc(m.level) + " · " + esc(m.detail) + "</li>";
             }).join("") + "</ul>";
           }
           html += '<div class="ai-actions"><button type="button" data-ai-action="abrir-produtos">Ver e cadastrar produtos</button></div>';
@@ -2165,7 +2173,7 @@
         if (has("gastar", "gasto de hoje", "posso gastar", "pode gastar")) {
           var g = podeGastarHojeCalc();
           if (g.saldo <= 0) {
-            return "<p>Hoje o ideal é <strong>não gastar nada</strong> do caixa: o saldo do mês está em " + fmt(g.saldo) + ". Segura até entrar venda nova — eu te aviso quando o caixa respirar.</p>" +
+            return "<p>Hoje o ideal é <strong>não gastar nada</strong> do caixa: o saldo do mês está em " + fmt(g.saldo) + ". Segura até entrar venda nova: eu te aviso quando o caixa respirar.</p>" +
               '<div class="ai-actions"><button type="button" data-ai-action="abrir-caixa">Abrir o Caixa · Pix</button></div>';
           }
           return "<p>Hoje você pode gastar <strong>" + fmt(g.valor) + "</strong> sem comprometer o mês.</p>" +
@@ -2174,34 +2182,34 @@
         }
         if (has("encomenda", "agenda")) {
           var openAg = encomendas.filter(function (e) { return e.status !== "entregue"; }).slice().sort(function (a, b) { return a.due < b.due ? -1 : 1; });
-          if (!openAg.length) return "<p>Nenhuma encomenda em aberto na agenda — está tudo entregue. 🎉 Quando entrar encomenda nova, registra na Agenda que eu vigio os prazos por você.</p>" + '<div class="ai-actions"><button type="button" data-ai-action="abrir-agenda">Abrir a Agenda de encomendas</button></div>';
+          if (!openAg.length) return "<p>Nenhuma encomenda em aberto na agenda, está tudo entregue. <svg class='ic' aria-hidden='true'><use href='#i-party'/></svg> Quando entrar encomenda nova, registra na Agenda que eu vigio os prazos por você.</p>" + '<div class="ai-actions"><button type="button" data-ai-action="abrir-agenda">Abrir a Agenda de encomendas</button></div>';
           var nextAg = openAg[0];
           var lateAg = openAg.filter(function (e) { return agDaysLeft(e) < 0; });
           return "<p>Na tua <strong>agenda de encomendas</strong> tem <strong>" + openAg.length + (openAg.length === 1 ? " encomenda em aberto" : " encomendas em aberto") + "</strong>:</p><ul>" + openAg.map(function (e) {
-            return "<li><strong>" + esc(e.customer) + "</strong> — " + esc(e.item) + " · entrega <strong>" + agFmtDate(e.due) + "</strong> (" + agDueLabel(e) + ") · " + AGENDA_STATUS[e.status] + "</li>";
+            return "<li><strong>" + esc(e.customer) + "</strong>, " + esc(e.item) + " · entrega <strong>" + agFmtDate(e.due) + "</strong> (" + agDueLabel(e) + ") · " + AGENDA_STATUS[e.status] + "</li>";
           }).join("") + "</ul>" +
-            (lateAg.length ? "<p>⚠️ <strong>" + lateAg.length + (lateAg.length === 1 ? " está atrasada" : " estão atrasadas") + "</strong> — vale avisar a cliente hoje, antes que ela pergunte.</p>" : "<p>A próxima é a de <strong>" + esc(nextAg.customer) + "</strong> (" + agDueLabel(nextAg) + "). Os lembretes para as clientes já estão montados na Agenda — é só enviar.</p>") +
+            (lateAg.length ? "<p><svg class='ic' aria-hidden='true'><use href='#i-alert'/></svg> <strong>" + lateAg.length + (lateAg.length === 1 ? " está atrasada" : " estão atrasadas") + "</strong>, vale avisar a cliente hoje, antes que ela pergunte.</p>" : "<p>A próxima é a de <strong>" + esc(nextAg.customer) + "</strong> (" + agDueLabel(nextAg) + "). Os lembretes para as clientes já estão montados na Agenda, é só enviar.</p>") +
             '<div class="ai-actions"><button type="button" data-ai-action="abrir-agenda">Abrir a Agenda de encomendas</button></div>';
         }
         if (has("vence", "vencimento", "obrigac", "prazo", "enviar", "dasn", "declaracao anual")) {
           return "<p>O que está no calendário do teu MEI:</p><ul>" +
-            "<li><strong>DAS de " + fmt(DAS_RESERVA) + "</strong> — vence <strong>dia 20</strong> deste mês" + (dasJaReservado() ? " (já reservado no caixa ✓)" : "") + "</li>" +
-            "<li><strong>DASN-SIMEI</strong> — a declaração anual do MEI, até <strong>31 de maio</strong></li>" +
-            "<li><strong>Nota fiscal</strong> — só quando vender para outra empresa (PJ)</li></ul>" +
+            "<li><strong>DAS de " + fmt(DAS_RESERVA) + "</strong>, vence <strong>dia 20</strong> deste mês" + (dasJaReservado() ? " (já reservado no caixa ✓)" : "") + "</li>" +
+            "<li><strong>DASN-SIMEI</strong>: a declaração anual do MEI, até <strong>31 de maio</strong></li>" +
+            "<li><strong>Nota fiscal</strong>: só quando vender para outra empresa (PJ)</li></ul>" +
             "<p>Tudo isso também fica organizado no botão “Meu MEI/CNPJ”, dentro do Caixa.</p>" +
             '<div class="ai-actions"><button type="button" data-ai-action="abrir-mei-doc">Ver meu MEI/CNPJ</button></div>';
         }
         if (has("pedido")) {
           var open = orders.filter(function (o) { return o.status !== "entregue"; });
-          if (!open.length) return "<p>Nenhum pedido em aberto agora — está tudo entregue. 🎉</p>";
+          if (!open.length) return "<p>Nenhum pedido em aberto agora: está tudo entregue. <svg class='ic' aria-hidden='true'><use href='#i-party'/></svg></p>";
           return "<p>Você tem <strong>" + open.length + (open.length === 1 ? " pedido em aberto" : " pedidos em aberto") + "</strong>:</p><ul>" + open.map(function (o) {
-            return "<li><strong>#" + o.id + " · " + esc(o.customer) + "</strong> — " + STATUS_LABEL[o.status] + " · " + fmt(orderTotal(o)) + (o.paid ? " · pago ✓" : " · a cobrar") + "</li>";
+            return "<li><strong>#" + o.id + " · " + esc(o.customer) + "</strong>, " + STATUS_LABEL[o.status] + " · " + fmt(orderTotal(o)) + (o.paid ? " · pago ✓" : " · a cobrar") + "</li>";
           }).join("") + "</ul>" +
             '<div class="ai-actions"><button type="button" data-ai-action="ver-pedidos">Ver pedidos no painel</button></div>';
         }
         if (has("cliente", "quem mais compra", "melhor cliente")) {
           var cs = customersAgg();
-          if (!cs.length) return "<p>Ainda não há clientes no CRM — o primeiro pedido que chegar já cria a ficha sozinho.</p>";
+          if (!cs.length) return "<p>Ainda não há clientes no CRM: o primeiro pedido que chegar já cria a ficha sozinho.</p>";
           var top = cs[0];
           return "<p>Tua melhor cliente é <strong>" + esc(top.name) + "</strong>: " + top.orders.length + (top.orders.length === 1 ? " pedido" : " pedidos") + " e <strong>" + fmt(top.total) + "</strong> gastos na loja. No total, você tem <strong>" + cs.length + (cs.length === 1 ? " cliente" : " clientes") + "</strong> no CRM.</p>" +
             '<div class="ai-actions"><button type="button" data-ai-action="abrir-crm">Abrir o CRM</button></div>';
@@ -2211,77 +2219,77 @@
           var lowG = PRODUCTS.filter(function (p) { return p.active && p.stock <= 2; });
           var faltaG = MEI_LIMIT - MEI_YEAR_USED;
           return "<p>Aqui vai o retrato honesto da <strong>" + esc(storeName) + "</strong> agora:</p><ul>" +
-            "<li><strong>Caixa:</strong> saldo do mês de <strong>" + fmt(totG.saldo) + "</strong> — hoje dá para gastar <strong>" + fmt(podeGastarHojeCalc().valor) + "</strong> sem apertar.</li>" +
+            "<li><strong>Caixa:</strong> saldo do mês de <strong>" + fmt(totG.saldo) + "</strong>, hoje dá para gastar <strong>" + fmt(podeGastarHojeCalc().valor) + "</strong> sem apertar.</li>" +
             "<li><strong>Vendas:</strong> <strong>" + fmt(monthSales) + "</strong> no catálogo este mês, com <strong>" + openG.length + " pedido(s) em aberto</strong>.</li>" +
             "<li><strong>Estoque:</strong> " + (lowG.length ? "<strong>" + lowG.length + " produto(s) no limite</strong> pedindo reposição." : "tranquilo, nada no limite.") + "</li>" +
             "<li><strong>MEI:</strong> DAS de <strong>" + fmt(DAS_RESERVA) + "</strong> dia 20 " + (dasJaReservado() ? "(já reservado ✓)" : "(ainda não reservado)") + " · faltam <strong>" + fmt(faltaG) + "</strong> para o teto de R$ 81 mil.</li></ul>" +
-            "<p><strong>Veredito:</strong> a empresa está operando — o que separa ela de crescer organizada é fechar os pontos do plano aqui do lado, um por vez. Quer que eu monte teu foco da semana?</p>" +
+            "<p><strong>Veredito:</strong> a empresa está operando: o que separa ela de crescer organizada é fechar os pontos do plano aqui do lado, um por vez. Quer que eu monte teu foco da semana?</p>" +
             '<div class="ai-actions"><button type="button" data-ai-action="ctrl-focus">Montar meu foco da semana</button><button type="button" data-ai-action="abrir-caixa">Ver o caixa</button></div>';
         }
         if (has("focar", "foco", "prioridade", "esta semana", "o que fazer agora", "por onde comeco", "proximo passo")) {
           var lowF = PRODUCTS.filter(function (p) { return p.active && p.stock <= 2; });
           var unpaidF = orders.filter(function (o) { return !o.paid && o.status !== "entregue"; });
           var itemsF = [];
-          if (lowF.length) itemsF.push("<li><strong>Repor estoque:</strong> " + lowF.map(function (p) { return esc(p.name) + " (" + p.stock + " un.)"; }).join(", ") + " — é o que pode te fazer perder venda esta semana.</li>");
+          if (lowF.length) itemsF.push("<li><strong>Repor estoque:</strong> " + lowF.map(function (p) { return esc(p.name) + " (" + p.stock + " un.)"; }).join(", ") + ", é o que pode te fazer perder venda esta semana.</li>");
           if (unpaidF.length) itemsF.push("<li><strong>Cobrar " + unpaidF.length + " pedido(s) em aberto:</strong> " + unpaidF.map(function (o) { return "#" + o.id + " · " + esc(o.customer) + " · " + fmt(orderTotal(o)); }).join("; ") + ". Dinheiro parado em pedido é caixa que não gira.</li>");
           if (!dasJaReservado()) itemsF.push("<li><strong>Reservar o DAS de " + fmt(DAS_RESERVA) + "</strong> (vence dia 20) para ele sair da conta do seu gasto diário.</li>");
-          itemsF.push("<li><strong>Divulgar 1 vez com intenção:</strong> posta o produto mais vendido (" + esc((bestSeller() || { name: "seu carro-chefe" }).name) + ") nos stories com o link do catálogo — é a ação de venda mais barata que existe.</li>");
-          return "<p>Teu <strong>foco desta semana</strong>, na ordem — nada de lista infinita:</p><ol>" + itemsF.join("") + "</ol>" +
+          itemsF.push("<li><strong>Divulgar 1 vez com intenção:</strong> posta o produto mais vendido (" + esc((bestSeller() || { name: "seu carro-chefe" }).name) + ") nos stories com o link do catálogo, é a ação de venda mais barata que existe.</li>");
+          return "<p>Teu <strong>foco desta semana</strong>, na ordem, nada de lista infinita:</p><ol>" + itemsF.join("") + "</ol>" +
             "<p>Fecha esses e a próxima semana começa mais leve. Eu acompanho cada um: quando você resolver, o diagnóstico aqui em cima atualiza sozinho.</p>" +
             '<div class="ai-actions"><button type="button" data-ai-action="abrir-produtos">Cuidar do estoque</button><button type="button" data-ai-action="abrir-crm">Cobrar no CRM</button></div>';
         }
         if (has("passo a passo", "plano", "guiar", "roteiro", "caminho", "organizar minha empresa", "estruturar")) {
-          return "<p>Este é o <strong>passo a passo para guiar tua empresa</strong> — o mesmo plano que está no topo desta seção, na ordem certa:</p><ol>" +
-            "<li><strong>Loja no ar</strong> — nome, bio, horários e link personalizado. <em>(feito ✓)</em></li>" +
-            "<li><strong>Catálogo vendendo</strong> — produtos ativos com foto, preço e estoque real.</li>" +
-            "<li><strong>Pagamento sem fricção</strong> — link de pagamento + Pix configurados e cobrança automática ligada.</li>" +
-            "<li><strong>Caixa sob controle</strong> — toda entrada e saída lançada; você sabe quanto pode gastar hoje.</li>" +
-            "<li><strong>Estoque sem susto</strong> — reposição antes de acabar, guiada pelos avisos da IA.</li>" +
-            "<li><strong>Clientes que voltam</strong> — CRM em dia, cobrança educada e novidade para quem já comprou.</li></ol>" +
+          return "<p>Este é o <strong>passo a passo para guiar tua empresa</strong>, o mesmo plano que está no topo desta seção, na ordem certa:</p><ol>" +
+            "<li><strong>Loja no ar</strong>: nome, bio, horários e link personalizado. <em>(feito ✓)</em></li>" +
+            "<li><strong>Catálogo vendendo</strong>: produtos ativos com foto, preço e estoque real.</li>" +
+            "<li><strong>Pagamento sem fricção</strong>: link de pagamento + Pix configurados e cobrança automática ligada.</li>" +
+            "<li><strong>Caixa sob controle</strong>: toda entrada e saída lançada; você sabe quanto pode gastar hoje.</li>" +
+            "<li><strong>Estoque sem susto</strong>: reposição antes de acabar, guiada pelos avisos da IA.</li>" +
+            "<li><strong>Clientes que voltam</strong>: CRM em dia, cobrança educada e novidade para quem já comprou.</li></ol>" +
             "<p>Você não precisa fazer tudo hoje: <strong>um passo por semana</strong> e em um mês a empresa está guiada. Quer começar pelo passo que está aberto agora?</p>" +
             '<div class="ai-actions"><button type="button" data-ai-action="ctrl-focus">Ver meu foco da semana</button></div>';
         }
         if (has("melhorar", "vender mais", "crescer", "crescimento", "vendas fracas", "divulgar", "marketing", "mais clientes")) {
           var bsM = bestSeller();
           return "<p>Para <strong>vender mais sem bagunçar o caixa</strong>, com o que teus dados já mostram:</p><ul>" +
-            "<li><strong>Dobra a aposta no que já vende:</strong> " + (bsM ? "<strong>" + esc(bsM.name) + "</strong> é teu produto mais vendido (" + bsM.qty + " nos pedidos)" : "teu produto mais vendido") + " — ele merece story, destaque na vitrine e estoque garantido.</li>" +
+            "<li><strong>Dobra a aposta no que já vende:</strong> " + (bsM ? "<strong>" + esc(bsM.name) + "</strong> é teu produto mais vendido (" + bsM.qty + " nos pedidos)" : "teu produto mais vendido") + ", ele merece story, destaque na vitrine e estoque garantido.</li>" +
             "<li><strong>Não perde a venda por falta de estoque:</strong> produto com 2 unidades ou menos entra em reposição <em>antes</em> de esgotar.</li>" +
-            "<li><strong>Recupera quem já comprou:</strong> tua melhor cliente já gastou " + fmt((customersAgg()[0] || { total: 0 }).total) + " — uma mensagem de novidade para clientes antigas custa zero e converte mais que anúncio.</li>" +
-            "<li><strong>Facilita o pagamento:</strong> quem paga direto no link nem espera resposta — deixa o link do catálogo na bio e nos stories, sempre.</li></ul>" +
-            "<p>Melhoria boa é a que cabe na sua semana. Começa pela primeira — eu te lembro das outras.</p>" +
+            "<li><strong>Recupera quem já comprou:</strong> tua melhor cliente já gastou " + fmt((customersAgg()[0] || { total: 0 }).total) + ", uma mensagem de novidade para clientes antigas custa zero e converte mais que anúncio.</li>" +
+            "<li><strong>Facilita o pagamento:</strong> quem paga direto no link nem espera resposta, deixa o link do catálogo na bio e nos stories, sempre.</li></ul>" +
+            "<p>Melhoria boa é a que cabe na sua semana. Começa pela primeira: eu te lembro das outras.</p>" +
             '<div class="ai-actions"><button type="button" data-ai-action="abrir-crm">Falar com clientes no CRM</button><button type="button" data-ai-action="abrir-produtos">Ver produtos</button></div>';
         }
         if (has("ponto fraco", "pontos fracos", "problema", "risco", "preocup", "errando", "atencao no negocio", "fraco")) {
           var lowW = PRODUCTS.filter(function (p) { return p.active && p.stock <= 2; });
           var unpaidW = orders.filter(function (o) { return !o.paid && o.status !== "entregue"; });
           var totW = caixaTotals();
-          return "<p>Vou ser direta, como uma controladoria deve ser — os <strong>pontos que pedem atenção</strong> hoje:</p><ul>" +
-            (lowW.length ? "<li><strong>Estoque fino:</strong> " + lowW.length + " produto(s) com 2 unidades ou menos. Se o mais vendido esgotar, a venda vai para outra loja.</li>" : "<li><strong>Estoque:</strong> ok por enquanto. 👍</li>") +
-            (unpaidW.length ? "<li><strong>Dinheiro a receber:</strong> " + unpaidW.length + " pedido(s) sem pagamento confirmado somando <strong>" + fmt(unpaidW.reduce(function (s, o) { return s + orderTotal(o); }, 0)) + "</strong>. Cobrança educada e rápida resolve a maioria.</li>" : "<li><strong>Recebimentos:</strong> nenhum pedido em aberto sem pagamento. 👍</li>") +
-            "<li><strong>Concentração:</strong> teu caixa do mês (" + fmt(totW.saldo) + ") depende de manter o ritmo de vendas — por isso o “posso gastar hoje” existe: ele te protege de gastar a venda de amanhã.</li>" +
-            (dasJaReservado() ? "<li><strong>MEI:</strong> DAS reservado e limite com folga — parte burocrática sob controle. 👍</li>" : "<li><strong>MEI:</strong> o DAS ainda não está reservado no caixa — é o risco mais bobo (e o mais fácil de resolver).</li>") + "</ul>" +
+          return "<p>Vou ser direta, como uma controladoria deve ser, os <strong>pontos que pedem atenção</strong> hoje:</p><ul>" +
+            (lowW.length ? "<li><strong>Estoque fino:</strong> " + lowW.length + " produto(s) com 2 unidades ou menos. Se o mais vendido esgotar, a venda vai para outra loja.</li>" : "<li><strong>Estoque:</strong> ok por enquanto.</li>") +
+            (unpaidW.length ? "<li><strong>Dinheiro a receber:</strong> " + unpaidW.length + " pedido(s) sem pagamento confirmado somando <strong>" + fmt(unpaidW.reduce(function (s, o) { return s + orderTotal(o); }, 0)) + "</strong>. Cobrança educada e rápida resolve a maioria.</li>" : "<li><strong>Recebimentos:</strong> nenhum pedido em aberto sem pagamento.</li>") +
+            "<li><strong>Concentração:</strong> teu caixa do mês (" + fmt(totW.saldo) + ") depende de manter o ritmo de vendas, por isso o “posso gastar hoje” existe: ele te protege de gastar a venda de amanhã.</li>" +
+            (dasJaReservado() ? "<li><strong>MEI:</strong> DAS reservado e limite com folga, parte burocrática sob controle.</li>" : "<li><strong>MEI:</strong> o DAS ainda não está reservado no caixa, é o risco mais bobo (e o mais fácil de resolver).</li>") + "</ul>" +
             '<div class="ai-actions"><button type="button" data-ai-action="ctrl-focus">Transformar em plano da semana</button></div>';
         }
         if (has("whatsapp", "avisa sozinha", "avisar sozinha", "notific", "alerta", "proativ")) {
-          return "<p>Eu te aviso <strong>sozinha</strong> — sem você precisar perguntar — quando:</p><ul>" +
-            "<li>📦 um produto chega a <strong>2 unidades ou menos</strong> (ou um material acaba);</li>" +
-            "<li>🧾 o <strong>DAS está chegando</strong> (e de novo se vencer sem reserva no caixa);</li>" +
-            "<li>📊 você se aproxima do <strong>limite de R$ 81 mil</strong> do MEI;</li>" +
-            "<li>⏳ um <strong>pedido fica parado</strong> ou um pagamento fica pendente tempo demais;</li>" +
-            "<li>💰 o <strong>caixa aperta</strong> — saldo perto de zerar antes de fechar o mês.</li></ul>" +
-            "<p><strong>Aqui no painel</strong>, os avisos já estão vivos na caixa “A IA te avisa sozinha” desta seção. <strong>No WhatsApp</strong>, eles chegam como mensagem — mas aí entra a ressalva: só pela <strong>API oficial do WhatsApp (Meta)</strong>, com número dedicado, sua permissão (opt-in), modelos aprovados e custo por mensagem. A caixa amarela aqui embaixo explica tudo, sem letra miúda escondida.</p>";
+          return "<p>Eu te aviso <strong>sozinha</strong>: sem você precisar perguntar, quando:</p><ul>" +
+            "<li><svg class='ic' aria-hidden='true'><use href='#i-package'/></svg> um produto chega a <strong>2 unidades ou menos</strong> (ou um material acaba);</li>" +
+            "<li><svg class='ic' aria-hidden='true'><use href='#i-receipt'/></svg> o <strong>DAS está chegando</strong> (e de novo se vencer sem reserva no caixa);</li>" +
+            "<li><svg class='ic' aria-hidden='true'><use href='#i-chart'/></svg> você se aproxima do <strong>limite de R$ 81 mil</strong> do MEI;</li>" +
+            "<li><svg class='ic' aria-hidden='true'><use href='#i-hourglass'/></svg> um <strong>pedido fica parado</strong> ou um pagamento fica pendente tempo demais;</li>" +
+            "<li><svg class='ic' aria-hidden='true'><use href='#i-money'/></svg> o <strong>caixa aperta</strong>, saldo perto de zerar antes de fechar o mês.</li></ul>" +
+            "<p><strong>Aqui no painel</strong>, os avisos já estão vivos na caixa “A IA te avisa sozinha” desta seção. <strong>No WhatsApp</strong>, eles chegam como mensagem, mas aí entra a ressalva: só pela <strong>API oficial do WhatsApp (Meta)</strong>, com número dedicado, sua permissão (opt-in), modelos aprovados e custo por mensagem. A caixa amarela aqui embaixo explica tudo, sem letra miúda escondida.</p>";
         }
         if (has("vendi", "vendas", "faturei", "faturamento", "entrou", "vendendo")) {
           var tot = caixaTotals();
           return "<p>Neste mês entraram <strong>" + fmt(tot.in) + "</strong> no teu caixa, sendo <strong>" + fmt(tot.pix) + "</strong> em Pix recebido. As vendas do catálogo somam <strong>" + fmt(monthSales) + "</strong> até agora.</p>" +
-            "<p>Saldo do mês: <strong>" + fmt(tot.saldo) + "</strong> (entradas menos saídas) — e hoje dá para gastar <strong>" + fmt(podeGastarHojeCalc().valor) + "</strong> sem apertar o mês.</p>" +
+            "<p>Saldo do mês: <strong>" + fmt(tot.saldo) + "</strong> (entradas menos saídas), e hoje dá para gastar <strong>" + fmt(podeGastarHojeCalc().valor) + "</strong> sem apertar o mês.</p>" +
             '<div class="ai-actions"><button type="button" data-ai-action="abrir-caixa">Abrir o Caixa · Pix</button></div>';
         }
         if (has("ajuda", "o que voce sabe", "que perguntas", "o que voce faz", "pode fazer")) {
-          return "<p>Eu respondo com os dados da tua loja — é só perguntar:</p><ul><li>“Quanto vou pagar de <strong>DAS</strong>?”</li><li>“Quanto falta para o <strong>limite de R$ 81 mil</strong>?”</li><li>“O que <strong>repor no estoque</strong>?”</li><li>“Quanto <strong>posso gastar hoje</strong>?”</li><li>“Quanto <strong>vendi este mês</strong>?”</li><li>“Quais <strong>pedidos</strong> estão em aberto?”</li><li>“O que <strong>vence</strong> por perto?”</li><li>“Quem é minha <strong>melhor cliente</strong>?”</li></ul>";
+          return "<p>Eu respondo com os dados da tua loja, é só perguntar:</p><ul><li>“Quanto vou pagar de <strong>DAS</strong>?”</li><li>“Quanto falta para o <strong>limite de R$ 81 mil</strong>?”</li><li>“O que <strong>repor no estoque</strong>?”</li><li>“Quanto <strong>posso gastar hoje</strong>?”</li><li>“Quanto <strong>vendi este mês</strong>?”</li><li>“Quais <strong>pedidos</strong> estão em aberto?”</li><li>“O que <strong>vence</strong> por perto?”</li><li>“Quem é minha <strong>melhor cliente</strong>?”</li></ul>";
         }
-        return "<p>Essa eu <strong>ainda não sei responder</strong> com os dados da tua loja — e prefiro não inventar número. 🙈</p>" +
-          "<p>Hoje eu respondo bem sobre: <strong>DAS</strong>, <strong>limite de R$ 81 mil</strong>, <strong>estoque e reposição</strong>, <strong>quanto pode gastar hoje</strong>, <strong>vendas do mês</strong>, <strong>pedidos em aberto</strong>, <strong>vencimentos</strong> e <strong>clientes</strong>. Toca numa pergunta pronta aqui do lado — ou tenta perguntar de outro jeito.</p>";
+        return "<p>Essa eu <strong>ainda não sei responder</strong> com os dados da tua loja, e prefiro não inventar número.</p>" +
+          "<p>Hoje eu respondo bem sobre: <strong>DAS</strong>, <strong>limite de R$ 81 mil</strong>, <strong>estoque e reposição</strong>, <strong>quanto pode gastar hoje</strong>, <strong>vendas do mês</strong>, <strong>pedidos em aberto</strong>, <strong>vencimentos</strong> e <strong>clientes</strong>. Toca numa pergunta pronta aqui do lado, ou tenta perguntar de outro jeito.</p>";
       }
       var aiBusy = false;
       function wireAiActions(scope) {
@@ -2295,7 +2303,7 @@
               }
               btn.textContent = "DAS reservado no caixa ✓";
               btn.disabled = true;
-              toast("DAS de " + fmt(DAS_RESERVA) + " reservado no caixa — o “posso gastar hoje” já descontou.");
+              toast("DAS de " + fmt(DAS_RESERVA) + " reservado no caixa, o “posso gastar hoje” já descontou.");
             } else if (act === "abrir-caixa") {
               showPanelSection("caixa");
               var cs = $("caixa-section"); if (cs) cs.scrollIntoView({ behavior: smoothBehavior(), block: "start" });
@@ -2372,14 +2380,14 @@
         var unpaid = orders.filter(function (o) { return !o.paid && o.status !== "entregue"; });
         var tot = caixaTotals();
         var g = podeGastarHojeCalc();
-        if (low.length) items.push({ ico: "📦", tag: "urgente", tagLabel: "Urgente", title: "Estoque pedindo reposição", text: low.map(function (p) { return p.name + " (" + p.stock + " un.)"; }).join(", ") + ". Se esgotar, a próxima cliente compra em outro lugar." });
-        if (unpaid.length) items.push({ ico: "💰", tag: "atencao", tagLabel: "Atenção", title: "Dinheiro para receber: " + fmt(unpaid.reduce(function (s, o) { return s + orderTotal(o); }, 0)), text: unpaid.length + " pedido(s) sem pagamento confirmado. A cobrança automática já saiu — vale um toque educado no CRM." });
-        if (!dasJaReservado()) items.push({ ico: "🧾", tag: "atencao", tagLabel: "Atenção", title: "DAS de " + fmt(DAS_RESERVA) + " ainda não reservado", text: "Vence dia 20. Reserva no caixa e ele sai sozinho da conta do seu gasto de hoje." });
-        else items.push({ ico: "🧾", tag: "bom", tagLabel: "Sob controle", title: "DAS reservado ✓", text: "A guia de " + fmt(DAS_RESERVA) + " (dia 20) já está separada no caixa. Burocracia em dia." });
-        if (tot.saldo <= 0) items.push({ ico: "⚠️", tag: "urgente", tagLabel: "Urgente", title: "Caixa no limite", text: "Saldo do mês em " + fmt(tot.saldo) + ". Segura gasto novo até entrar venda — a IA te avisa quando respirar." });
-        else items.push({ ico: "💡", tag: "bom", tagLabel: "Sob controle", title: "Gasto de hoje: " + fmt(g.valor), text: "Saldo de " + fmt(tot.saldo) + " dividido pelos dias até fechar o mês. Dentro disso, o mês fecha no azul." });
+        if (low.length) items.push({ ico: "package", tag: "urgente", tagLabel: "Urgente", title: "Estoque pedindo reposição", text: low.map(function (p) { return p.name + " (" + p.stock + " un.)"; }).join(", ") + ". Se esgotar, a próxima cliente compra em outro lugar." });
+        if (unpaid.length) items.push({ ico: "money", tag: "atencao", tagLabel: "Atenção", title: "Dinheiro para receber: " + fmt(unpaid.reduce(function (s, o) { return s + orderTotal(o); }, 0)), text: unpaid.length + " pedido(s) sem pagamento confirmado. A cobrança automática já saiu: vale um toque educado no CRM." });
+        if (!dasJaReservado()) items.push({ ico: "receipt", tag: "atencao", tagLabel: "Atenção", title: "DAS de " + fmt(DAS_RESERVA) + " ainda não reservado", text: "Vence dia 20. Reserva no caixa e ele sai sozinho da conta do seu gasto de hoje." });
+        else items.push({ ico: "receipt", tag: "bom", tagLabel: "Sob controle", title: "DAS reservado ✓", text: "A guia de " + fmt(DAS_RESERVA) + " (dia 20) já está separada no caixa. Burocracia em dia." });
+        if (tot.saldo <= 0) items.push({ ico: "alert", tag: "urgente", tagLabel: "Urgente", title: "Caixa no limite", text: "Saldo do mês em " + fmt(tot.saldo) + ". Segura gasto novo até entrar venda: a IA te avisa quando respirar." });
+        else items.push({ ico: "bulb", tag: "bom", tagLabel: "Sob controle", title: "Gasto de hoje: " + fmt(g.valor), text: "Saldo de " + fmt(tot.saldo) + " dividido pelos dias até fechar o mês. Dentro disso, o mês fecha no azul." });
         var bs = bestSeller();
-        if (bs) items.push({ ico: "⭐", tag: "bom", tagLabel: "Oportunidade", title: "Carro-chefe: " + bs.name, text: bs.qty + " vendidos nos pedidos do painel. Garante estoque dele e divulga ele primeiro — é tua venda mais fácil." });
+        if (bs) items.push({ ico: "star", tag: "bom", tagLabel: "Oportunidade", title: "Carro-chefe: " + bs.name, text: bs.qty + " vendidos nos pedidos do painel. Garante estoque dele e divulga ele primeiro, é tua venda mais fácil." });
         return items.slice(0, 4);
       }
       function ctrlPlanSteps() {
@@ -2390,8 +2398,8 @@
           { title: "Loja no ar, com sua cara", desc: "Nome, bio, horários, tema do seu tipo de negócio e link personalizado.", done: true, cta: null },
           { title: "Catálogo vendendo", desc: activeCount + " produto(s) ativo(s) com foto, preço e estoque. Produto novo entra em 30 segundos.", done: activeCount >= 3, cta: "produtos", ctaLabel: "Adicionar produto" },
           { title: "Pagamento sem fricção", desc: "Link de pagamento + Pix configurados; quem paga direto já nasce pago e preparando, quem pede no WhatsApp recebe a cobrança sozinha.", done: !!payLink, cta: "pagamento", ctaLabel: "Conferir pagamento" },
-          { title: "Caixa sob controle todo dia", desc: tot.in > 0 ? "Entradas de " + fmt(tot.in) + " e saldo de " + fmt(tot.saldo) + " no mês — e você já sabe quanto pode gastar hoje." : "Lança a primeira movimentação e descobre quanto pode gastar hoje.", done: caixaTx.length > 0, cta: "caixa", ctaLabel: "Abrir o caixa" },
-          { title: "Estoque sem susto", desc: low.length ? low.length + " produto(s) no limite agora — repor antes de esgotar é a tarefa desta etapa." : "Nenhum produto no limite. A IA avisa quando chegar a 2 unidades.", done: low.length === 0, cta: "produtos", ctaLabel: "Ver estoque" },
+          { title: "Caixa sob controle todo dia", desc: tot.in > 0 ? "Entradas de " + fmt(tot.in) + " e saldo de " + fmt(tot.saldo) + " no mês, e você já sabe quanto pode gastar hoje." : "Lança a primeira movimentação e descobre quanto pode gastar hoje.", done: caixaTx.length > 0, cta: "caixa", ctaLabel: "Abrir o caixa" },
+          { title: "Estoque sem susto", desc: low.length ? low.length + " produto(s) no limite agora, repor antes de esgotar é a tarefa desta etapa." : "Nenhum produto no limite. A IA avisa quando chegar a 2 unidades.", done: low.length === 0, cta: "produtos", ctaLabel: "Ver estoque" },
           { title: "Clientes que voltam", desc: "CRM com histórico e total gasto, cobrança educada e novidade para quem já comprou.", done: orders.some(function (o) { return o.status === "entregue"; }), cta: "crm", ctaLabel: "Abrir o CRM" }
         ];
       }
@@ -2399,7 +2407,7 @@
         var focusBox = $("ctrl-focus");
         if (focusBox) {
           focusBox.innerHTML = ctrlFocusItems().map(function (f) {
-            return '<div class="focus-item"><span class="f-ico" aria-hidden="true">' + f.ico + '</span><div style="flex:1;min-width:0"><b>' + esc(f.title) + "</b><p>" + esc(f.text) + '</p></div><span class="f-tag ' + f.tag + '">' + f.tagLabel + "</span></div>";
+            return '<div class="focus-item"><span class="f-ico" aria-hidden="true">' + iconSvg(f.ico) + '</span><div style="flex:1;min-width:0"><b>' + esc(f.title) + "</b><p>" + esc(f.text) + '</p></div><span class="f-tag ' + f.tag + '">' + f.tagLabel + "</span></div>";
           }).join("");
         }
         var planBox = $("ctrl-plan");
@@ -2420,14 +2428,14 @@
         if (notifBox) {
           var notifs = [];
           var lowN = PRODUCTS.filter(function (p) { return p.active && p.stock <= 2; });
-          lowN.forEach(function (p) { notifs.push({ ico: "📦", title: "Estoque baixo: " + p.name, text: "Só " + p.stock + " unidade(s). A IA avisaria no seu WhatsApp agora: “quer que eu pause o anúncio ou você vai produzir mais?”", when: "Proativo · estoque" }); });
-          notifs.push({ ico: "🧾", title: "DAS vence dia 20 — " + fmt(DAS_RESERVA), text: dasJaReservado() ? "Já está reservado no seu caixa ✓. O aviso chegaria só como lembrete de gerar a guia." : "Ainda não está reservado no caixa. O aviso chegaria com o botão para reservar na hora.", when: "Proativo · MEI" });
+          lowN.forEach(function (p) { notifs.push({ ico: "package", title: "Estoque baixo: " + p.name, text: "Só " + p.stock + " unidade(s). A IA avisaria no seu WhatsApp agora: “quer que eu pause o anúncio ou você vai produzir mais?”", when: "Proativo · estoque" }); });
+          notifs.push({ ico: "receipt", title: "DAS vence dia 20, " + fmt(DAS_RESERVA), text: dasJaReservado() ? "Já está reservado no seu caixa ✓. O aviso chegaria só como lembrete de gerar a guia." : "Ainda não está reservado no caixa. O aviso chegaria com o botão para reservar na hora.", when: "Proativo · MEI" });
           var stuck = orders.filter(function (o) { return o.status === "novo" && !o.paid; });
-          stuck.forEach(function (o) { notifs.push({ ico: "⏳", title: "Pedido #" + o.id + " esperando pagamento", text: "De " + o.customer + " (" + fmt(orderTotal(o)) + "). A cobrança automática já foi disparada — se passar de 1 dia, a IA sugere o toque educado.", when: "Proativo · pedidos" }); });
+          stuck.forEach(function (o) { notifs.push({ ico: "hourglass", title: "Pedido #" + o.id + " esperando pagamento", text: "De " + o.customer + " (" + fmt(orderTotal(o)) + "). A cobrança automática já foi disparada: se passar de 1 dia, a IA sugere o toque educado.", when: "Proativo · pedidos" }); });
           var faltaPct = Math.round(MEI_YEAR_USED / MEI_LIMIT * 100);
-          notifs.push({ ico: "📊", title: "Limite do MEI em " + faltaPct + "%", text: "Faltam " + fmt(MEI_LIMIT - MEI_YEAR_USED) + " para R$ 81 mil. Sem susto por enquanto — a IA avisa de novo ao passar de 80% e de 90%.", when: "Proativo · MEI" });
+          notifs.push({ ico: "chart", title: "Limite do MEI em " + faltaPct + "%", text: "Faltam " + fmt(MEI_LIMIT - MEI_YEAR_USED) + " para R$ 81 mil. Sem susto por enquanto: a IA avisa de novo ao passar de 80% e de 90%.", when: "Proativo · MEI" });
           notifBox.innerHTML = notifs.slice(0, 4).map(function (n) {
-            return '<div class="notif-item proativa"><span class="n-ico" aria-hidden="true">' + n.ico + '</span><div style="flex:1;min-width:0"><b>' + esc(n.title) + "</b><p>" + esc(n.text) + '</p><span class="n-when">' + esc(n.when) + "</span></div></div>";
+            return '<div class="notif-item proativa"><span class="n-ico" aria-hidden="true">' + iconSvg(n.ico) + '</span><div style="flex:1;min-width:0"><b>' + esc(n.title) + "</b><p>" + esc(n.text) + '</p><span class="n-when">' + esc(n.when) + "</span></div></div>";
           }).join("");
         }
         var waStore = $("wa-sim-store"); if (waStore) waStore.textContent = storeName;
@@ -2488,13 +2496,13 @@
         if (dasPaid) {
           if (pill) { pill.textContent = "Pago ✓"; pill.className = "st-pill ok"; }
           if (hist) { hist.textContent = "Pago ✓"; hist.className = "st-pill ok"; }
-          if (note) note.innerHTML = "✓ DAS deste mês <strong>pago</strong> — a saída já está lançada no caixa e o mês segue limpo.";
+          if (note) note.innerHTML = "✓ DAS deste mês <strong>pago</strong>: a saída já está lançada no caixa e o mês segue limpo.";
         } else {
           if (pill) { pill.textContent = "A vencer · dia 20"; pill.className = "st-pill warn"; }
           if (hist) { hist.textContent = "A vencer"; hist.className = "st-pill warn"; }
           if (note) note.innerHTML = dasJaReservado()
-            ? "✓ Já está <strong>reservado nas saídas do caixa</strong> — por isso ele não entra na conta do “quanto posso gastar hoje”."
-            : "Ele ainda <strong>não está reservado</strong> no caixa — reserva com um toque no botão da IA executora, aqui do lado.";
+            ? "✓ Já está <strong>reservado nas saídas do caixa</strong>, por isso ele não entra na conta do “quanto posso gastar hoje”."
+            : "Ele ainda <strong>não está reservado</strong> no caixa, reserva com um toque no botão da IA executora, aqui do lado.";
         }
         var gm = $("das-guia-month");
         if (gm) gm.textContent = new Date().toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
@@ -2506,8 +2514,8 @@
         if (!dasJaReservado()) caixaTx.unshift({ type: "out", desc: "DAS do MEI pago (guia do mês)", value: d.total, method: "Pix", when: "Hoje" });
         renderCaixa();
         renderDas();
-        logEvent("🧾", "DAS do mês pago", "Guia de " + fmt(d.total) + " paga e baixada automaticamente — status atualizado na Fiscal, no caixa e no histórico. (" + (source === "ia" ? "Ação proposta pela IA executora e confirmada por você." : "Confirmação manual no protótipo; no app real, a baixa vem da confirmação do pagamento.") + ")");
-        toast("DAS de " + fmt(d.total) + " marcado como pago ✓ — baixa lançada no caixa.");
+        logEvent("receipt", "DAS do mês pago", "Guia de " + fmt(d.total) + " paga e baixada automaticamente, status atualizado na Fiscal, no caixa e no histórico. (" + (source === "ia" ? "Ação proposta pela IA executora e confirmada por você." : "Confirmação manual no protótipo; no app real, a baixa vem da confirmação do pagamento.") + ")");
+        toast("DAS de " + fmt(d.total) + " marcado como pago ✓, baixa lançada no caixa.");
       }
       var dasSel = $("das-activity");
       if (dasSel) dasSel.addEventListener("change", function () { renderDas(); renderCaixa(); });
@@ -2515,12 +2523,12 @@
       if (btnDasGuia) btnDasGuia.addEventListener("click", function () {
         dasGuiaShown = true;
         $("das-guia-box").classList.remove("hidden");
-        toast("Guia do DAS gerada — Pix e código de barras prontos para pagar.");
+        toast("Guia do DAS gerada: Pix e código de barras prontos para pagar.");
       });
       var btnDasPaid = $("btn-das-paid");
       if (btnDasPaid) btnDasPaid.addEventListener("click", function () { markDasPaid("manual"); });
       var btnDasCopyPix = $("btn-das-copy-pix");
-      if (btnDasCopyPix) btnDasCopyPix.addEventListener("click", function () { copyText($("das-guia-pix").textContent, "Pix da guia do DAS copiado — cola no app do banco."); });
+      if (btnDasCopyPix) btnDasCopyPix.addEventListener("click", function () { copyText($("das-guia-pix").textContent, "Pix da guia do DAS copiado: cola no app do banco."); });
       var btnDasCopyBar = $("btn-das-copy-barcode");
       if (btnDasCopyBar) btnDasCopyBar.addEventListener("click", function () { copyText("23793.38128 60007.827136 95000.063305 9 99870000008205", "Código de barras da guia copiado."); });
       var btnIaDas = $("btn-ia-das");
@@ -2531,27 +2539,27 @@
           renderCaixa();
           toast("IA executora: DAS de " + fmt(d.total) + " reservado no caixa ✓");
         } else {
-          toast("IA executora: o DAS já estava reservado — gerando a guia para você.");
+          toast("IA executora: o DAS já estava reservado, gerando a guia para você.");
         }
         dasGuiaShown = true;
         $("das-guia-box").classList.remove("hidden");
         renderDas();
-        logEvent("🤖", "IA executora agiu no fiscal", "A controladoria reservou o DAS de " + fmt(d.total) + " no caixa e gerou a guia — tudo proposto por ela e confirmado pelo seu toque, sem trocar de app.");
+        logEvent("robot", "IA executora agiu no fiscal", "A controladoria reservou o DAS de " + fmt(d.total) + " no caixa e gerou a guia, tudo proposto por ela e confirmado pelo seu toque, sem trocar de app.");
       });
       var btnDasn = $("btn-dasn");
       if (btnDasn) btnDasn.addEventListener("click", function () {
         $("dasn-box").classList.remove("hidden");
-        toast("DASN-SIMEI montada das suas vendas — confere os valores e envia.");
+        toast("DASN-SIMEI montada das suas vendas: confere os valores e envia.");
       });
       var btnDasnCopy = $("btn-dasn-copy");
       if (btnDasnCopy) btnDasnCopy.addEventListener("click", function () {
-        copyText("📅 DASN-SIMEI — " + storeName + "\nReceita bruta total do ano: R$ 54.320,00\nReceita de comércio (com nota): R$ 21.400,00\nReceita sem nota: R$ 32.920,00\nTeve empregado no ano? Não\nPrazo de envio: 31 de maio", "Resumo da DASN copiado — organizado e pronto para conferir.");
+        copyText("📅 DASN-SIMEI: " + storeName + "\nReceita bruta total do ano: R$ 54.320,00\nReceita de comércio (com nota): R$ 21.400,00\nReceita sem nota: R$ 32.920,00\nTeve empregado no ano? Não\nPrazo de envio: 31 de maio", "Resumo da DASN copiado, organizado e pronto para conferir.");
       });
       var btnRel = $("btn-relatorio");
       if (btnRel) btnRel.addEventListener("click", function () {
         var tot = caixaTotals();
         var el = $("relatorio-result");
-        if (el) el.innerHTML = "📊 <strong>Relatório do mês gerado do seu caixa:</strong> entradas de <strong>" + fmt(tot.in) + "</strong> · Pix recebido <strong>" + fmt(tot.pix) + "</strong> · vendas do catálogo <strong>" + fmt(monthSales) + "</strong>. Separação com/sem nota vem das notas emitidas na seção Notas fiscais. No app real, ele sai em PDF e alimenta a DASN sozinho.";
+        if (el) el.innerHTML = "<svg class='ic' aria-hidden='true'><use href='#i-chart'/></svg> <strong>Relatório do mês gerado do seu caixa:</strong> entradas de <strong>" + fmt(tot.in) + "</strong> · Pix recebido <strong>" + fmt(tot.pix) + "</strong> · vendas do catálogo <strong>" + fmt(monthSales) + "</strong>. Separação com/sem nota vem das notas emitidas na seção Notas fiscais. No app real, ele sai em PDF e alimenta a DASN sozinho.";
         toast("Relatório mensal gerado a partir do caixa ✓");
       });
       var btnTeto = $("btn-teto-sim");
@@ -2565,11 +2573,11 @@
         if (mensal <= 0) { el.textContent = "Coloca um valor de venda mensal para simular."; return; }
         var meses = falta / mensal;
         if (meses >= 12) {
-          el.innerHTML = "🧮 Vendendo <strong>" + fmt(mensal) + "/mês</strong>, você <strong>não atinge o teto neste ano</strong> — sobra folga. A IA avisa de novo ao passar de 80% e 90%.";
+          el.innerHTML = "<svg class='ic' aria-hidden='true'><use href='#i-calc'/></svg> Vendendo <strong>" + fmt(mensal) + "/mês</strong>, você <strong>não atinge o teto neste ano</strong>, sobra folga. A IA avisa de novo ao passar de 80% e 90%.";
         } else {
           var d = new Date(); d.setMonth(d.getMonth() + Math.ceil(meses));
           var quando = d.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
-          el.innerHTML = "🧮 Vendendo <strong>" + fmt(mensal) + "/mês</strong> (" + fmt(base) + " de hoje + " + fmt(extra) + " a mais), você atinge os R$ 81 mil em <strong>~" + Math.ceil(meses) + " meses</strong> — por volta de <strong>" + quando + "</strong>. É aí que o app abre o plano de migração para ME, antes de qualquer multa.";
+          el.innerHTML = "<svg class='ic' aria-hidden='true'><use href='#i-calc'/></svg> Vendendo <strong>" + fmt(mensal) + "/mês</strong> (" + fmt(base) + " de hoje + " + fmt(extra) + " a mais), você atinge os R$ 81 mil em <strong>~" + Math.ceil(meses) + " meses</strong>, por volta de <strong>" + quando + "</strong>. É aí que o app abre o plano de migração para ME, antes de qualquer multa.";
         }
       });
 
@@ -2580,19 +2588,19 @@
         var box = $("nota-list");
         if (!box) return;
         if (!notasEmitidas.length) {
-          box.innerHTML = '<p style="margin:0;font-size:.92rem;color:var(--ink-soft)">Nenhuma nota emitida ainda nesta demonstração — emite a primeira no formulário ou pela conversa.</p>';
+          box.innerHTML = '<p style="margin:0;font-size:.92rem;color:var(--ink-soft)">Nenhuma nota emitida ainda nesta demonstração: emite a primeira no formulário ou pela conversa.</p>';
           return;
         }
         box.innerHTML = notasEmitidas.map(function (n) {
-          return '<div class="nota-item"><span style="font-size:1.2rem" aria-hidden="true">📄</span><div style="flex:1;min-width:180px"><b>NFS-e nº ' + n.num + " · " + esc(n.cliente) + '</b><span>' + esc(n.servico) + " · " + fmt(n.valor) + " · via " + esc(n.via) + ' · PDF guardado ✓</span></div><span class="st-pill ok">Emitida</span></div>';
+          return '<div class="nota-item"><span style="font-size:1.2rem" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg></span><div style="flex:1;min-width:180px"><b>NFS-e nº ' + n.num + " · " + esc(n.cliente) + '</b><span>' + esc(n.servico) + " · " + fmt(n.valor) + " · via " + esc(n.via) + ' · PDF guardado ✓</span></div><span class="st-pill ok">Emitida</span></div>';
         }).join("");
       }
       function emitNota(cliente, servico, valor, via) {
         notaSeq++;
         notasEmitidas.unshift({ num: notaSeq, cliente: cliente || "Cliente avulso", servico: servico, valor: valor, via: via });
         renderNotas();
-        logEvent("📄", "NFS-e nº " + notaSeq + " emitida", "Nota de " + fmt(valor) + " para " + (cliente || "cliente avulso") + " emitida " + via + " — número e PDF guardados na seção Notas fiscais. (Emissão simulada no protótipo.)");
-        toast("NFS-e nº " + notaSeq + " emitida ✓ — " + fmt(valor) + " para " + (cliente || "cliente avulso") + ".");
+        logEvent("file", "NFS-e nº " + notaSeq + " emitida", "Nota de " + fmt(valor) + " para " + (cliente || "cliente avulso") + " emitida " + via + ", número e PDF guardados na seção Notas fiscais. (Emissão simulada no protótipo.)");
+        toast("NFS-e nº " + notaSeq + " emitida ✓, " + fmt(valor) + " para " + (cliente || "cliente avulso") + ".");
       }
       var btnEmitNota = $("btn-emit-nota");
       if (btnEmitNota) btnEmitNota.addEventListener("click", function () {
@@ -2604,7 +2612,7 @@
       var notaWaDraft = null;
       function notaWaMontar(texto) {
         var t = String(texto || "").trim();
-        if (!t) { toast("Escreve o pedido da nota — ou toca num exemplo."); return; }
+        if (!t) { toast("Escreve o pedido da nota, ou toca num exemplo."); return; }
         var mVal = t.match(/R\$\s*([\d.,]+)/i);
         var valor = mVal ? parseFloat(mVal[1].replace(/\./g, "").replace(",", ".")) : 150.00;
         if (!valor || isNaN(valor)) valor = 150.00;
@@ -2629,7 +2637,7 @@
       });
       var btnNotaAuto = $("btn-nota-auto");
       if (btnNotaAuto) btnNotaAuto.addEventListener("click", function () {
-        emitNota("Camila R.", "Venda do catálogo — pedido #1038", 85.00, "automática (pagamento recebido)");
+        emitNota("Camila R.", "Venda do catálogo: pedido #1038", 85.00, "automática (pagamento recebido)");
       });
 
       /* ----- Financeiro completo: DRE, projeção, conciliação e pró-labore ----- */
@@ -2646,12 +2654,12 @@
             '<div class="dre-row"><span>(−) Custos e despesas lançados</span><span>' + fmt(custos) + "</span></div>" +
             '<div class="dre-row"><span>(−) DAS do MEI</span><span>' + fmt(dasOut) + "</span></div>" +
             '<div class="dre-row total"><span>Resultado do mês</span><span style="color:' + (resultado >= 0 ? "var(--folha)" : "var(--danger)") + '">' + fmt(resultado) + "</span></div>" +
-            '<p style="margin:8px 0 0;font-size:.88rem;color:var(--ink-soft)">DRE montado dos lançamentos do Caixa · Pix — lança ou recebe algo e ele se refaz sozinho.</p>';
+            '<p style="margin:8px 0 0;font-size:.88rem;color:var(--ink-soft)">DRE montado dos lançamentos do Caixa · Pix, lança ou recebe algo e ele se refaz sozinho.</p>';
           var fp = $("fluxo-proj");
           if (fp) {
             var aReceber = orders.filter(function (o) { return !o.paid && o.status !== "entregue"; }).reduce(function (s, o) { return s + orderTotal(o); }, 0);
             var projetado = tot.saldo + aReceber;
-            fp.innerHTML = "Saldo de hoje: <strong>" + fmt(tot.saldo) + "</strong> · a receber de pedidos em aberto: <strong>" + fmt(aReceber) + "</strong> · DAS já considerado nas saídas. <strong>Projeção de fechamento: " + fmt(projetado) + "</strong> — " + (projetado >= 0 ? "mês fecha no azul se os pedidos em aberto pagarem. 👍" : "atenção: mesmo recebendo tudo, o mês fecha negativo — a IA sugere segurar gasto novo e cobrar os pedidos em aberto primeiro.");
+            fp.innerHTML = "Saldo de hoje: <strong>" + fmt(tot.saldo) + "</strong> · a receber de pedidos em aberto: <strong>" + fmt(aReceber) + "</strong> · DAS já considerado nas saídas. <strong>Projeção de fechamento: " + fmt(projetado) + "</strong>, " + (projetado >= 0 ? "mês fecha no azul se os pedidos em aberto pagarem." : "atenção: mesmo recebendo tudo, o mês fecha negativo, a IA sugere segurar gasto novo e cobrar os pedidos em aberto primeiro.");
           }
         }
         renderConciliacao();
@@ -2659,13 +2667,13 @@
       var concItems = [
         { id: "c1", label: "Pix recebido · R$ 80,00", sug: "casa com a venda no balcão já lançada no caixa", done: false },
         { id: "c2", label: "Pix enviado · R$ 118,50", sug: "casa com “Compra de miçangas, cristais e fechos” (fornecedor)", done: false },
-        { id: "c3", label: "Tarifa bancária · R$ 12,90", sug: "sem par no caixa — a IA sugere lançar como saída “Tarifas”", done: false }
+        { id: "c3", label: "Tarifa bancária · R$ 12,90", sug: "sem par no caixa, a IA sugere lançar como saída “Tarifas”", done: false }
       ];
       function renderConciliacao() {
         var box = $("conc-list");
         if (!box) return;
         box.innerHTML = concItems.map(function (c) {
-          return '<div class="focus-item" style="margin-bottom:9px"><span class="f-ico" aria-hidden="true">' + (c.done ? "✅" : "🔗") + '</span><div style="flex:1;min-width:0"><b>' + esc(c.label) + '</b><p>' + (c.done ? "Conciliado ✓ — par confirmado por você." : "Sugestão da IA: " + esc(c.sug) + ".") + "</p></div>" + (c.done ? "" : '<button type="button" class="p-cta" data-conc="' + c.id + '" style="border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;min-height:36px;font-weight:700;font-size:.86rem">Confirmar</button>') + "</div>";
+          return '<div class="focus-item" style="margin-bottom:9px"><span class="f-ico" aria-hidden="true">' + (c.done ? iconSvg("check-circle") : iconSvg("link")) + '</span><div style="flex:1;min-width:0"><b>' + esc(c.label) + '</b><p>' + (c.done ? "Conciliado ✓: par confirmado por você." : "Sugestão da IA: " + esc(c.sug) + ".") + "</p></div>" + (c.done ? "" : '<button type="button" class="p-cta" data-conc="' + c.id + '" style="border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:6px 12px;min-height:36px;font-weight:700;font-size:.86rem">Confirmar</button>') + "</div>";
         }).join("");
         box.querySelectorAll("[data-conc]").forEach(function (b) {
           b.addEventListener("click", function () {
@@ -2678,14 +2686,14 @@
       function updateConcNote() {
         var left = concItems.filter(function (c) { return !c.done; }).length;
         var el = $("conc-note");
-        if (el) el.textContent = left === 0 ? "Tudo conciliado ✓ — extrato e caixa contam a mesma história." : left + (left === 1 ? " linha do extrato esperando" : " linhas do extrato esperando") + " a sua confirmação.";
+        if (el) el.textContent = left === 0 ? "Tudo conciliado ✓: extrato e caixa contam a mesma história." : left + (left === 1 ? " linha do extrato esperando" : " linhas do extrato esperando") + " a sua confirmação.";
       }
       var btnConcAll = $("btn-conc-all");
       if (btnConcAll) btnConcAll.addEventListener("click", function () {
         concItems.forEach(function (c) { c.done = true; });
         renderConciliacao();
         updateConcNote();
-        toast("Conciliação confirmada ✓ — extrato e caixa batendo.");
+        toast("Conciliação confirmada ✓: extrato e caixa batendo.");
       });
       var btnPl = $("btn-prolabore");
       if (btnPl) btnPl.addEventListener("click", function () {
@@ -2695,7 +2703,7 @@
         var reserva = Math.max(0, (fat - cus - d)) * 0.10;
         var pl = Math.max(0, fat - cus - d - reserva);
         var el = $("pl-result");
-        if (el) el.innerHTML = "👤 Seu pró-labore sugerido: <strong>" + fmt(pl) + "</strong> — de " + fmt(fat) + " faturados, saem " + fmt(cus) + " de custos, " + fmt(d) + " de DAS e " + fmt(reserva) + " ficam de reserva do negócio. É esse valor que você transfere para a sua conta pessoal, sem culpa e sem misturar as contas.";
+        if (el) el.innerHTML = "<svg class='ic' aria-hidden='true'><use href='#i-user'/></svg> Seu pró-labore sugerido: <strong>" + fmt(pl) + "</strong>, de " + fmt(fat) + " faturados, saem " + fmt(cus) + " de custos, " + fmt(d) + " de DAS e " + fmt(reserva) + " ficam de reserva do negócio. É esse valor que você transfere para a sua conta pessoal, sem culpa e sem misturar as contas.";
       });
 
       /* ----- Vantagem: estoque, PDV e orçamentos ----- */
@@ -2707,7 +2715,7 @@
               var status = !p.active ? '<span class="st-pill warn">Pausado</span>' : (p.stock <= 0 ? '<span class="st-pill bad">Esgotado</span>' : (p.stock <= 2 ? '<span class="st-pill warn">Abaixo do mínimo</span>' : '<span class="st-pill ok">Ok</span>'));
               return "<tr><td>" + esc(p.name) + '</td><td class="num">' + p.stock + "</td><td>" + status + "</td></tr>";
             }).join("") + "</tbody></table>" +
-            '<p style="margin:8px 0 0;font-size:.88rem;color:var(--ink-soft)">Mínimo padrão: 3 unidades. Vendeu no catálogo ou no PDV, baixa sozinho — e a IA avisa antes de zerar.</p>';
+            '<p style="margin:8px 0 0;font-size:.88rem;color:var(--ink-soft)">Mínimo padrão: 3 unidades. Vendeu no catálogo ou no PDV, baixa sozinho, e a IA avisa antes de zerar.</p>';
         }
         var pdv = $("pdv-grid");
         if (pdv) {
@@ -2719,10 +2727,10 @@
               var p = productById(b.getAttribute("data-pdv"));
               if (!p || p.stock <= 0) return;
               p.stock -= 1;
-              addCaixaEntrada("PDV balcão — " + p.name, p.price, "Pix");
+              addCaixaEntrada("PDV balcão: " + p.name, p.price, "Pix");
               renderGrid(); renderAdmin(); renderStats();
               renderEstoquePDV();
-              toast("PDV: " + p.name + " vendido por " + fmt(p.price) + " — entrada no caixa e estoque baixado ✓");
+              toast("PDV: " + p.name + " vendido por " + fmt(p.price) + ", entrada no caixa e estoque baixado ✓");
             });
           });
         }
@@ -2735,12 +2743,12 @@
         var cliente = $("orc-cliente").value.trim() || "Cliente";
         var desc = $("orc-desc").value.trim() || "Serviço/orçamento combinado";
         orcDraft = { cliente: cliente, valor: valor, desc: desc };
-        $("orc-text").textContent = "Oi, " + cliente + "! Aqui é da " + storeName + " 💜 Teu orçamento: " + desc + " — " + fmt(valor) + ". Vale por 7 dias. É só responder ACEITO aqui que eu já gero teu pedido com o link de pagamento. Obrigada!";
+        $("orc-text").textContent = "Oi, " + cliente + "! Aqui é da " + storeName + " 💜 Teu orçamento: " + desc + ", " + fmt(valor) + ". Vale por 7 dias. É só responder ACEITO aqui que eu já gero teu pedido com o link de pagamento. Obrigada!";
         $("orc-box").classList.remove("hidden");
       });
       var btnOrcCopy = $("btn-orc-copy");
       if (btnOrcCopy) btnOrcCopy.addEventListener("click", function () {
-        if ($("orc-text").textContent) copyText($("orc-text").textContent, "Orçamento copiado — cola no WhatsApp da cliente.");
+        if ($("orc-text").textContent) copyText($("orc-text").textContent, "Orçamento copiado: cola no WhatsApp da cliente.");
       });
       var btnOrcAccept = $("btn-orc-accept");
       if (btnOrcAccept) btnOrcAccept.addEventListener("click", function () {
@@ -2752,9 +2760,9 @@
           status: "novo", paid: false, origin: "whatsapp"
         };
         orders.unshift(order);
-        logEvent("📝", "Orçamento aceito virou pedido #" + order.id, orcDraft.cliente + " aceitou o orçamento de " + fmt(orcDraft.valor) + " — pedido criado com a cobrança automática disparada (link + Pix), igual ao caminho do WhatsApp.");
+        logEvent("memo", "Orçamento aceito virou pedido #" + order.id, orcDraft.cliente + " aceitou o orçamento de " + fmt(orcDraft.valor) + ", pedido criado com a cobrança automática disparada (link + Pix), igual ao caminho do WhatsApp.");
         renderOrders();
-        toast("Aceito ✓ — o orçamento virou o pedido #" + order.id + " e a cobrança automática já saiu. Confere em Resumo & pedidos.");
+        toast("Aceito ✓: o orçamento virou o pedido #" + order.id + " e a cobrança automática já saiu. Confere em Resumo & pedidos.");
         orcDraft = null;
         $("orc-box").classList.add("hidden");
       });
@@ -2778,17 +2786,17 @@
       var obPublished = false;
       var obMissingSig = "";
       var OB_PLANS = {
-        gratis: { name: "Começo — Grátis", price: "R$ 0" },
+        gratis: { name: "Começo, Grátis", price: "R$ 0" },
         completo: { name: "MEI Completo", price: "R$ 14,90/mês" },
-        diazero: { name: "Dia Zero — CNPJ novo", price: "6 meses grátis do Completo" }
+        diazero: { name: "Dia Zero, CNPJ novo", price: "6 meses grátis do Completo" }
       };
       var OB_GO_SECTION = { cadastro: "mei", mei: "mei", loja: "loja", produtos: "produtos", pagamento: "pagamento", compartilhar: "compartilhar" };
       function obMeiText() {
         var info = meiInfo();
         if (!info.identified) return "";
-        if (info.kind === "cnpj" || info.kind === "cnpj-guided") return "CNPJ identificado — certificado emitido, abertura guiada dispensada";
-        if (info.kind === "pf") return "Pessoa física (só CPF) — loja liberada sem abrir MEI agora";
-        return "CPF identificado — abertura de MEI guiada em andamento";
+        if (info.kind === "cnpj" || info.kind === "cnpj-guided") return "CNPJ identificado: certificado emitido, abertura guiada dispensada";
+        if (info.kind === "pf") return "Pessoa física (só CPF), loja liberada sem abrir MEI agora";
+        return "CPF identificado: abertura de MEI guiada em andamento";
       }
       function obState() {
         var active = PRODUCTS.filter(function (p) { return p.active; }).length;
@@ -2800,20 +2808,20 @@
           { key: "cadastro", title: "Cadastro do negócio", done: !$("cad-result").classList.contains("hidden"),
             detail: !$("cad-result").classList.contains("hidden") ? "Loja criada pelo cadastro: " + storeName + " · " + themeLabel + " · link " + CATALOG_LINK.replace("https://", "") : "Falta criar a loja a partir do cadastro (nome + categoria).",
             miss: "Criar a loja a partir do nome + categoria" },
-          { key: "mei", title: "MEI — CNPJ ou CPF", done: !!meiTxt,
+          { key: "mei", title: "MEI, CNPJ ou CPF", done: !!meiTxt,
             detail: meiTxt ? meiTxt + "." : "Falta identificar: CNPJ (dispensa o guiado) ou CPF (guiado ou pessoa física).",
             miss: "Identificar com CNPJ ou CPF" },
           { key: "loja", title: "Sua loja", done: lojaOk,
             detail: lojaOk ? $("sf-name").value.trim() + " · " + $("sf-city").value.trim() + " · " + $("sf-hours").value.trim() : "Falta preencher nome, cidade e horário em Minha loja.",
             miss: "Preencher nome, cidade e horário da loja" },
           { key: "produtos", title: "Catálogo", done: active >= 1,
-            detail: active >= 1 ? active + (active === 1 ? " produto ativo" : " produtos ativos") + " na vitrine — já dá para vender." : "Nenhum produto ativo — publica o primeiro em Produtos.",
+            detail: active >= 1 ? active + (active === 1 ? " produto ativo" : " produtos ativos") + " na vitrine, já dá para vender." : "Nenhum produto ativo, publica o primeiro em Produtos.",
             miss: "Publicar ao menos 1 produto ativo" },
           { key: "pagamento", title: "Pagamento", done: !!payLinkVal,
             detail: payLinkVal ? "Link de pagamento ativo: " + payLinkVal : "Falta colar teu link de pagamento (Mercado Pago ou outro).",
             miss: "Colar o link de pagamento" },
           { key: "plano", title: "Plano", done: !!obPlan,
-            detail: obPlan ? "Plano escolhido: " + OB_PLANS[obPlan].name + " — " + OB_PLANS[obPlan].price + "." : "Falta escolher um plano — dá para começar no Grátis.",
+            detail: obPlan ? "Plano escolhido: " + OB_PLANS[obPlan].name + ", " + OB_PLANS[obPlan].price + "." : "Falta escolher um plano, dá para começar no Grátis.",
             miss: "Escolher Grátis, Completo ou Dia Zero" },
           { key: "publicar", title: "Publicar", done: obPublished,
             detail: obPublished ? "Loja publicada e link pronto para compartilhar." : "Libera quando as etapas 1 a 6 estiverem concluídas.",
@@ -2842,15 +2850,15 @@
           if (num) num.textContent = s.done ? "✓" : String(idx + 1);
         });
         $("ob-next").textContent = current === -1
-          ? "Jornada completa: tua loja está publicada, sem nenhuma ponta solta. 🎉"
-          : "Próxima etapa: " + (current + 1) + ". " + steps[current].title + " — o cartão dela está destacado aqui embaixo.";
+          ? "Jornada completa: tua loja está publicada, sem nenhuma ponta solta."
+          : "Próxima etapa: " + (current + 1) + ". " + steps[current].title + ", o cartão dela está destacado aqui embaixo.";
         var missing = steps.filter(function (s) { return !s.done; });
         var sig = missing.map(function (s) { return s.key; }).join(",");
         if (sig !== obMissingSig) {
           obMissingSig = sig;
           var mEl = $("ob-missing-list");
           if (!missing.length) {
-            mEl.innerHTML = '<p class="ob-all-done">✓ Nada falta — todas as etapas estão concluídas.</p>';
+            mEl.innerHTML = '<p class="ob-all-done">✓ Nada falta: todas as etapas estão concluídas.</p>';
           } else {
             mEl.innerHTML = missing.map(function (s) {
               var n = steps.indexOf(s) + 1;
@@ -2864,9 +2872,9 @@
         pub.textContent = obPublished ? "✓ Loja publicada" : "Publicar minha loja";
         var faltam = steps.slice(0, 6).filter(function (s) { return !s.done; }).length;
         $("ob-publish-hint").textContent = obPublished
-          ? "Publicada — o link já está pronto para compartilhar."
+          ? "Publicada: o link já está pronto para compartilhar."
           : ready ? "Tudo conferido nas etapas 1 a 6: publicar deixa a loja no ar agora."
-          : "O botão libera quando as etapas 1 a 6 estiverem concluídas — ainda faltam " + faltam + (faltam === 1 ? " etapa." : " etapas.");
+          : "O botão libera quando as etapas 1 a 6 estiverem concluídas, ainda faltam " + faltam + (faltam === 1 ? " etapa." : " etapas.");
         var sum = $("ob-summary");
         if (doneCount === 7) {
           sum.classList.remove("hidden");
@@ -2896,7 +2904,7 @@
         b.addEventListener("click", function () {
           var plan = b.getAttribute("data-ob-plan");
           /* Mesma trava do Dia Zero de Planos: sem CNPJ da abertura guiada, a escolha não é registrada */
-          if (plan === "diazero" && !diaZeroEligible()) { toast("🎁 " + DIA_ZERO_BLOCK_MSG + "."); return; }
+          if (plan === "diazero" && !diaZeroEligible()) { toast(DIA_ZERO_BLOCK_MSG + ".", null, "gift"); return; }
           obPlan = plan;
           AppState.planSelected = obPlan;
           document.querySelectorAll("[data-ob-plan]").forEach(function (x) {
@@ -2911,18 +2919,18 @@
       });
       $("btn-ob-publish").addEventListener("click", function () {
         var steps = obState();
-        if (!steps.slice(0, 6).every(function (s) { return s.done; })) { toast("Ainda falta etapa antes de publicar — confere a lista “O que falta” aqui no onboarding."); return; }
+        if (!steps.slice(0, 6).every(function (s) { return s.done; })) { toast("Ainda falta etapa antes de publicar: confere a lista “O que falta” aqui no onboarding."); return; }
         obPublished = true;
         $("ob-pub-link").textContent = CATALOG_LINK.replace("https://", "");
         $("ob-published").classList.remove("hidden");
-        toast("🎉 Loja publicada! " + storeName + " está no ar em " + CATALOG_LINK.replace("https://", "") + " — link pronto para a bio e o WhatsApp.");
+        toast("Loja publicada! " + storeName + " está no ar em " + CATALOG_LINK.replace("https://", "") + ", link pronto para a bio e o WhatsApp.", null, "party");
         updateOnboarding();
         $("ob-published").scrollIntoView({ behavior: smoothBehavior(), block: "center" });
       });
-      $("btn-ob-copy").addEventListener("click", function () { copyText(CATALOG_LINK, "Link da loja copiado — cola na bio e nos stories."); });
-      $("btn-ob-wa").addEventListener("click", function () { copyText(shareText(), "Convite copiado — cola no WhatsApp ou no Status."); });
+      $("btn-ob-copy").addEventListener("click", function () { copyText(CATALOG_LINK, "Link da loja copiado: cola na bio e nos stories."); });
+      $("btn-ob-wa").addEventListener("click", function () { copyText(shareText(), "Convite copiado: cola no WhatsApp ou no Status."); });
       $("btn-ob-view").addEventListener("click", function () { switchView("client"); window.scrollTo({ top: 0, behavior: smoothBehavior() }); });
-      $("btn-ob-sum-copy").addEventListener("click", function () { copyText(CATALOG_LINK, "Link da loja copiado — cola na bio e nos stories."); });
+      $("btn-ob-sum-copy").addEventListener("click", function () { copyText(CATALOG_LINK, "Link da loja copiado: cola na bio e nos stories."); });
       $("btn-ob-sum-view").addEventListener("click", function () { switchView("client"); window.scrollTo({ top: 0, behavior: smoothBehavior() }); });
       ["sf-name", "sf-city", "sf-hours", "pf-link"].forEach(function (id) {
         var el = $(id);
@@ -2956,7 +2964,7 @@
         $("perfil-row-link").textContent = CATALOG_LINK.replace("https://", "");
         $("perfil-row-insta").textContent = insta;
         $("perfil-row-wa").textContent = wa;
-        $("perfil-row-mei").textContent = meiTxt ? meiTxt : "A identificar — CNPJ ou CPF";
+        $("perfil-row-mei").textContent = meiTxt ? meiTxt : "A identificar, CNPJ ou CPF";
         var perfilPlan = AppState.planActive || AppState.planSelected || obPlan;
         $("perfil-row-plan").textContent = perfilPlan ? OB_PLANS[perfilPlan].name + " · " + OB_PLANS[perfilPlan].price + (AppState.planActive ? " (ativo)" : " (escolhido, falta ativar)") : "Nenhum plano escolhido ainda";
         $("perfil-status").innerHTML = "<i></i> " + (obPublished ? "Loja publicada" : "Loja aberta");
@@ -2973,11 +2981,11 @@
         b.addEventListener("click", function () {
           var on = b.getAttribute("aria-pressed") !== "true";
           b.setAttribute("aria-pressed", on ? "true" : "false");
-          toast(on ? "Aviso ligado." : "Aviso desligado — você pode ligar de novo aqui no Perfil.");
+          toast(on ? "Aviso ligado." : "Aviso desligado, você pode ligar de novo aqui no Perfil.");
         });
       });
       var perfilCopyBtn = $("btn-perfil-copy");
-      if (perfilCopyBtn) perfilCopyBtn.addEventListener("click", function () { copyText(CATALOG_LINK, "Link da loja copiado — cola na bio e nos stories."); });
+      if (perfilCopyBtn) perfilCopyBtn.addEventListener("click", function () { copyText(CATALOG_LINK, "Link da loja copiado: cola na bio e nos stories."); });
       var perfilViewBtn = $("btn-perfil-view");
       if (perfilViewBtn) perfilViewBtn.addEventListener("click", function () { switchView("client"); window.scrollTo({ top: 0, behavior: smoothBehavior() }); });
       setInterval(renderPerfil, 1000);
@@ -3034,11 +3042,11 @@
         if (e.status === "pronta") {
           meio = "Ela já está PRONTA 🎉 " + (e.delivery === "Retirada" ? "Pode retirar quando quiser, no nosso horário de atendimento." : "Me confirma o melhor horário para eu entregar?");
         } else if (agDaysLeft(e) < 0) {
-          meio = "Ela atrasou um pouquinho na produção — me desculpa! Estou terminando com todo o cuidado e te aviso assim que estiver pronta, ainda hoje.";
+          meio = "Ela atrasou um pouquinho na produção: me desculpa! Estou terminando com todo o cuidado e te aviso assim que estiver pronta, ainda hoje.";
         } else if (agDaysLeft(e) === 0) {
           meio = "Hoje é o dia da entrega 🎉 " + (e.delivery === "Retirada" ? "Sua peça fica pronta para retirar no nosso horário de atendimento." : "Me confirma o melhor horário para eu entregar?");
         } else {
-          meio = "Está em produção e fica pronta a tempo — te aviso assim que estiver pronta.";
+          meio = "Está em produção e fica pronta a tempo, te aviso assim que estiver pronta.";
         }
         return "Oi, " + e.customer + "! Aqui é da " + storeName + " 💜 Passando sobre a tua encomenda: " + e.item + ".\n📅 Data combinada: " + agFmtDate(e.due) + ".\n" + meio + "\nTotal: " + fmt(e.total) + (resta > 0 ? " · falta " + fmt(resta) + " na entrega" : " · já está tudo pago ✓") + "\nObrigada pela confiança!";
       }
@@ -3067,7 +3075,7 @@
         });
         listBox.innerHTML = "";
         if (!sorted.length) {
-          listBox.innerHTML = '<p class="log-empty">Nenhuma encomenda na agenda ainda — registra a primeira no formulário abaixo.</p>';
+          listBox.innerHTML = '<p class="log-empty">Nenhuma encomenda na agenda ainda, registra a primeira no formulário abaixo.</p>';
         }
         sorted.forEach(function (e) {
           var phone = contactOf(e.customer).phone;
@@ -3078,23 +3086,23 @@
             '<div class="order-top"><span class="o-id">Encomenda #' + e.id + "</span>" +
             '<span class="o-when">' + esc(e.customer) + " · " + esc(e.delivery) + "</span>" +
             '<span class="status ' + e.status + '">' + AGENDA_STATUS[e.status] + "</span></div>" +
-            "<ul><li>" + e.qty + "x " + esc(e.item) + " — " + fmt(e.total) + "</li></ul>" +
+            "<ul><li>" + e.qty + "x " + esc(e.item) + ", " + fmt(e.total) + "</li></ul>" +
             '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px">' +
-            '<span class="due-pill ' + agDueCls(e) + '">📅 Entrega: ' + agFmtDate(e.due) + " · " + agDueLabel(e) + "</span>" +
+            '<span class="due-pill ' + agDueCls(e) + '"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg> Entrega: ' + agFmtDate(e.due) + " · " + agDueLabel(e) + "</span>" +
             (e.sinalPct > 0
-              ? '<span class="due-pill">' + (e.sinalPago ? (agResta(e) > 0 ? "💰 Sinal de " + fmt(agSinalValor(e)) + " pago ✓ · falta " + fmt(agResta(e)) + " na entrega" : "💰 Pago por completo ✓") : "💰 Sinal de " + fmt(agSinalValor(e)) + " a cobrar") + "</span>"
-              : '<span class="due-pill">💰 Sem sinal · ' + fmt(e.total) + " na entrega</span>") +
+              ? '<span class="due-pill">' + (e.sinalPago ? (agResta(e) > 0 ? "<svg class='ic' aria-hidden='true'><use href='#i-money'/></svg> Sinal de " + fmt(agSinalValor(e)) + " pago ✓ · falta " + fmt(agResta(e)) + " na entrega" : "<svg class='ic' aria-hidden='true'><use href='#i-money'/></svg> Pago por completo ✓") : "<svg class='ic' aria-hidden='true'><use href='#i-money'/></svg> Sinal de " + fmt(agSinalValor(e)) + " a cobrar") + "</span>"
+              : '<span class="due-pill"><svg class="ic" aria-hidden="true"><use href="#i-money"/></svg> Sem sinal · ' + fmt(e.total) + " na entrega</span>") +
             "</div>" +
             '<div class="o-actions">' +
             (next ? '<button type="button" class="primary" data-ag-advance="' + e.id + '">Marcar como ' + AGENDA_STATUS[next].toLowerCase() + "</button>" : "") +
             (e.status !== "entregue"
               ? (phone
-                ? '<a class="btn-mini wa" target="_blank" rel="noopener" href="' + waLink(phone, agReminderText(e)) + '">🔔 Lembrar a cliente</a>'
-                : '<button type="button" data-ag-copy="' + e.id + '">🔔 Copiar lembrete</button>')
+                ? '<a class="btn-mini wa" target="_blank" rel="noopener" href="' + waLink(phone, agReminderText(e)) + '"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg> Lembrar a cliente</a>'
+                : '<button type="button" data-ag-copy="' + e.id + '"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg> Copiar lembrete</button>')
               : "") +
             (!e.sinalPago && e.sinalPct > 0 && e.status !== "entregue"
               ? (phone
-                ? '<a class="btn-mini charge" target="_blank" rel="noopener" href="' + waLink(phone, agSinalText(e)) + '">💰 Cobrar sinal</a>'
+                ? '<a class="btn-mini charge" target="_blank" rel="noopener" href="' + waLink(phone, agSinalText(e)) + '"><svg class="ic" aria-hidden="true"><use href="#i-money"/></svg> Cobrar sinal</a>'
                 : '<button type="button" data-ag-paid="' + e.id + '">Marcar sinal como pago</button>')
               : "") +
             (e.sinalPago === false && e.sinalPct > 0 && phone && e.status !== "entregue"
@@ -3110,7 +3118,7 @@
                 encomendas[i].status = AGENDA_FLOW[encomendas[i].status];
                 toast(encomendas[i].status === "pronta"
                   ? "Encomenda #" + id + " pronta! Usa o botão “Lembrar a cliente” para avisar no WhatsApp."
-                  : "Encomenda #" + id + " entregue ✓ — saiu da agenda de pendências.");
+                  : "Encomenda #" + id + " entregue ✓, saiu da agenda de pendências.");
               }
             }
             renderAgenda();
@@ -3122,8 +3130,8 @@
             for (var i = 0; i < encomendas.length; i++) {
               if (encomendas[i].id === id) {
                 encomendas[i].sinalPago = true;
-                addCaixaEntrada("Sinal da encomenda #" + id + " — " + encomendas[i].customer, agSinalValor(encomendas[i]), "Pix");
-                toast("Sinal da encomenda #" + id + " marcado como pago ✓ — entrada lançada no caixa.");
+                addCaixaEntrada("Sinal da encomenda #" + id + ", " + encomendas[i].customer, agSinalValor(encomendas[i]), "Pix");
+                toast("Sinal da encomenda #" + id + " marcado como pago ✓, entrada lançada no caixa.");
               }
             }
             renderAgenda();
@@ -3132,7 +3140,7 @@
         listBox.querySelectorAll("[data-ag-copy]").forEach(function (b) {
           b.addEventListener("click", function () {
             var id = parseInt(b.getAttribute("data-ag-copy"), 10);
-            for (var i = 0; i < encomendas.length; i++) if (encomendas[i].id === id) copyText(agReminderText(encomendas[i]), "Lembrete copiado — cola no WhatsApp da cliente.");
+            for (var i = 0; i < encomendas.length; i++) if (encomendas[i].id === id) copyText(agReminderText(encomendas[i]), "Lembrete copiado: cola no WhatsApp da cliente.");
           });
         });
 
@@ -3141,15 +3149,15 @@
           var openSorted = open.slice().sort(function (a, b) { return a.due < b.due ? -1 : 1; });
           openSorted.forEach(function (e) {
             var d = agDaysLeft(e);
-            if (!e.sinalPago && e.sinalPct > 0) rows.push({ when: "Na hora de fechar", text: "💰 <strong>" + esc(e.customer) + "</strong> — cobrar o sinal de " + fmt(agSinalValor(e)) + " antes de produzir (" + esc(e.item) + ")." });
-            if (d < 0) rows.push({ when: "Hoje — atrasada", text: "🔴 <strong>" + esc(e.customer) + "</strong> — encomenda atrasada: avisar com novo prazo antes que ela pergunte." });
-            else if (d === 0) rows.push({ when: "Hoje — dia da entrega", text: "📦 <strong>" + esc(e.customer) + "</strong> — hoje é a entrega de " + esc(e.item) + ": confirmar horário e o restante de " + fmt(agResta(e)) + "." });
-            else if (d === 1) rows.push({ when: "Hoje — véspera", text: "🔔 <strong>" + esc(e.customer) + "</strong> — amanhã é a entrega: lembrar a cliente e confirmar " + (e.delivery === "Retirada" ? "a retirada" : "o endereço e o horário") + "." });
-            else if (d === 2) rows.push({ when: "Faltam 2 dias", text: "🛠️ <strong>" + esc(e.customer) + "</strong> — conferir produção e materiais de " + esc(e.item) + " para não atrasar." });
+            if (!e.sinalPago && e.sinalPct > 0) rows.push({ when: "Na hora de fechar", text: "<svg class='ic' aria-hidden='true'><use href='#i-money'/></svg> <strong>" + esc(e.customer) + "</strong>, cobrar o sinal de " + fmt(agSinalValor(e)) + " antes de produzir (" + esc(e.item) + ")." });
+            if (d < 0) rows.push({ when: "Hoje, atrasada", text: "<svg class='ic' aria-hidden='true'><use href='#i-dot-red'/></svg> <strong>" + esc(e.customer) + "</strong>, encomenda atrasada: avisar com novo prazo antes que ela pergunte." });
+            else if (d === 0) rows.push({ when: "Hoje, dia da entrega", text: "<svg class='ic' aria-hidden='true'><use href='#i-package'/></svg> <strong>" + esc(e.customer) + "</strong>, hoje é a entrega de " + esc(e.item) + ": confirmar horário e o restante de " + fmt(agResta(e)) + "." });
+            else if (d === 1) rows.push({ when: "Hoje, véspera", text: "<svg class='ic' aria-hidden='true'><use href='#i-bell'/></svg> <strong>" + esc(e.customer) + "</strong>, amanhã é a entrega: lembrar a cliente e confirmar " + (e.delivery === "Retirada" ? "a retirada" : "o endereço e o horário") + "." });
+            else if (d === 2) rows.push({ when: "Faltam 2 dias", text: "<svg class='ic' aria-hidden='true'><use href='#i-wrench'/></svg> <strong>" + esc(e.customer) + "</strong>, conferir produção e materiais de " + esc(e.item) + " para não atrasar." });
           });
           remBox.innerHTML = rows.length
             ? rows.slice(0, 5).map(function (r) { return "<div><b>" + r.when + "</b><span>" + r.text + "</span></div>"; }).join("")
-            : '<p class="log-empty" style="margin:0">Nenhum lembrete pendente agora — a agenda está em dia. 🎉</p>';
+            : '<p class="log-empty" style="margin:0">Nenhum lembrete pendente agora, a agenda está em dia. <svg class="ic" aria-hidden="true"><use href="#i-party"/></svg></p>';
         }
 
         /* Formulário: produtos e clientes conhecidos */
@@ -3157,7 +3165,7 @@
         if (prodSel && !prodSel.options.length) {
           PRODUCTS.filter(function (p) { return p.active; }).forEach(function (p) {
             var opt = document.createElement("option");
-            opt.value = p.id; opt.textContent = p.name + " — " + fmt(p.price);
+            opt.value = p.id; opt.textContent = p.name + ", " + fmt(p.price);
             prodSel.appendChild(opt);
           });
         }
@@ -3190,18 +3198,18 @@
         encomendas.unshift(e);
         renderAgenda();
         var phone = contactOf(customer).phone;
-        var confirmText = "Oi, " + customer + "! Aqui é da " + storeName + " 💜 Tua encomenda está confirmada e agendada:\n🧾 " + qty + "x " + prod.name + " — " + fmt(e.total) + "\n📅 Data de entrega combinada: " + agFmtDate(due) + " (" + e.delivery.toLowerCase() + ")\n" + (e.sinalPct > 0 ? (e.sinalPago ? "💰 Sinal de " + fmt(agSinalValor(e)) + " recebido ✓ — falta " + fmt(agResta(e)) + " na entrega." : "💰 Para começar a produção, o sinal é de " + fmt(agSinalValor(e)) + " — te mando a cobrança aqui mesmo.") : "💰 O pagamento é na entrega: " + fmt(e.total) + ".") + "\nTe aviso quando estiver pronta. Obrigada pela confiança!";
+        var confirmText = "Oi, " + customer + "! Aqui é da " + storeName + " 💜 Tua encomenda está confirmada e agendada:\n🧾 " + qty + "x " + prod.name + ", " + fmt(e.total) + "\n📅 Data de entrega combinada: " + agFmtDate(due) + " (" + e.delivery.toLowerCase() + ")\n" + (e.sinalPct > 0 ? (e.sinalPago ? "💰 Sinal de " + fmt(agSinalValor(e)) + " recebido ✓, falta " + fmt(agResta(e)) + " na entrega." : "💰 Para começar a produção, o sinal é de " + fmt(agSinalValor(e)) + ", te mando a cobrança aqui mesmo.") : "💰 O pagamento é na entrega: " + fmt(e.total) + ".") + "\nTe aviso quando estiver pronta. Obrigada pela confiança!";
         var box = $("ag-confirm");
         box.classList.remove("hidden");
-        box.innerHTML = "<b class='cr-title'>✅ Encomenda #" + e.id + " agendada para " + agFmtDate(due) + "</b>" +
+        box.innerHTML = "<b class='cr-title'><svg class='ic' aria-hidden='true'><use href='#i-check-circle'/></svg> Encomenda #" + e.id + " agendada para " + agFmtDate(due) + "</b>" +
           "<ul><li><strong>Cliente:</strong> " + esc(customer) + " · <strong>Peça:</strong> " + qty + "x " + esc(prod.name) + " · <strong>Total:</strong> " + fmt(e.total) + "</li>" +
-          "<li><strong>Prazo:</strong> " + agDueLabel(e) + " — os lembretes (véspera, pronta e dia da entrega) já entraram na régua da agenda.</li>" +
-          (e.sinalPct > 0 ? "<li><strong>Sinal:</strong> " + fmt(agSinalValor(e)) + (e.sinalPago ? " já pago ✓" : " a cobrar — botão “Cobrar sinal” no cartão da encomenda") + ".</li>" : "<li><strong>Sinal:</strong> sem sinal — paga tudo na entrega.</li>") + "</ul>" +
+          "<li><strong>Prazo:</strong> " + agDueLabel(e) + ", os lembretes (véspera, pronta e dia da entrega) já entraram na régua da agenda.</li>" +
+          (e.sinalPct > 0 ? "<li><strong>Sinal:</strong> " + fmt(agSinalValor(e)) + (e.sinalPago ? " já pago ✓" : " a cobrar, botão “Cobrar sinal” no cartão da encomenda") + ".</li>" : "<li><strong>Sinal:</strong> sem sinal, paga tudo na entrega.</li>") + "</ul>" +
           '<div class="ob-actions">' +
-          (phone ? '<a class="btn btn-wa" target="_blank" rel="noopener" href="' + waLink(phone, confirmText) + '">💬 Enviar confirmação no WhatsApp</a>' : "") +
+          (phone ? '<a class="btn btn-wa" target="_blank" rel="noopener" href="' + waLink(phone, confirmText) + '"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg> Enviar confirmação no WhatsApp</a>' : "") +
           '<button type="button" class="btn btn-line" id="btn-ag-copy-confirm" style="color:var(--ink)">Copiar confirmação</button></div>';
         var copyBtn = $("btn-ag-copy-confirm");
-        if (copyBtn) copyBtn.addEventListener("click", function () { copyText(confirmText, "Confirmação copiada — cola no WhatsApp da cliente."); });
+        if (copyBtn) copyBtn.addEventListener("click", function () { copyText(confirmText, "Confirmação copiada: cola no WhatsApp da cliente."); });
         toast("Encomenda #" + e.id + " agendada para " + agFmtDate(due) + " ✓");
         box.scrollIntoView({ behavior: smoothBehavior(), block: "nearest" });
       });
@@ -3218,7 +3226,7 @@
         var d = agDaysLeft(e);
         var div = document.createElement("div");
         div.className = "notif-item proativa";
-        div.innerHTML = '<span class="n-ico" aria-hidden="true">📅</span><div style="flex:1;min-width:0"><b>' + (d < 0 ? "Encomenda atrasada: " : "Próxima entrega: ") + esc(e.item) + "</b><p>De " + esc(e.customer) + " — entrega " + agFmtDate(e.due) + " (" + agDueLabel(e) + "), " + AGENDA_STATUS[e.status].toLowerCase() + ". A IA avisaria a cliente " + (d < 0 ? "hoje, com o novo prazo." : d === 0 ? "hoje, confirmando o horário." : "na véspera, pela Agenda de encomendas.") + '</p><span class="n-when">Proativo · agenda</span></div>';
+        div.innerHTML = '<span class="n-ico" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></span><div style="flex:1;min-width:0"><b>' + (d < 0 ? "Encomenda atrasada: " : "Próxima entrega: ") + esc(e.item) + "</b><p>De " + esc(e.customer) + ", entrega " + agFmtDate(e.due) + " (" + agDueLabel(e) + "), " + AGENDA_STATUS[e.status].toLowerCase() + ". A IA avisaria a cliente " + (d < 0 ? "hoje, com o novo prazo." : d === 0 ? "hoje, confirmando o horário." : "na véspera, pela Agenda de encomendas.") + '</p><span class="n-when">Proativo · agenda</span></div>';
         box.appendChild(div);
       };
 
@@ -3231,73 +3239,73 @@
          Cobrança automática (logEvent). Nada é salvo fora desta sessão. */
       var INTEGRATIONS = [
         {
-          id: "mercadopago", icon: "💳", name: "Mercado Pago — pagamentos",
+          id: "mercadopago", icon: "card", name: "Mercado Pago, pagamentos",
           provider: "Seu link de pagamento + aviso automático (webhook)",
           desc: "É por ele que a cliente paga: link de pagamento e Pix na vitrine, e o aviso que marca o pedido como pago sozinho quando o dinheiro cai.",
           unlocks: ["Botão “Pagar agora” em todo pedido, com o seu link", "Pedido pago direto já nasce pago + preparando", "Cobrança automática com link + Pix para quem pede no WhatsApp"],
           steps: [
-            { t: "Colar seu link de pagamento", d: "Feito na seção Pagamento — é o link que já aparece no botão “Pagar agora” de cada pedido." },
-            { t: "Entrar na sua conta do Mercado Pago e autorizar o app", d: "Na tela oficial do Mercado Pago, você autoriza o app a receber o aviso de pagamento. Sua senha fica lá — nunca aqui." },
+            { t: "Colar seu link de pagamento", d: "Feito na seção Pagamento, é o link que já aparece no botão “Pagar agora” de cada pedido." },
+            { t: "Entrar na sua conta do Mercado Pago e autorizar o app", d: "Na tela oficial do Mercado Pago, você autoriza o app a receber o aviso de pagamento. Sua senha fica lá: nunca aqui." },
             { t: "Ligar o aviso automático de pagamento (webhook)", d: "É esse aviso que faz o pedido virar “pago + preparando” sozinho, sem você marcar nada." },
             { t: "Fazer um pagamento de teste", d: "Um pagamento simbólico confirma que o aviso chegou e o pedido mudou de status sozinho. Chegou? Conexão pronta." }
           ],
-          note: "O dinheiro continua caindo na sua conta do Mercado Pago, do mesmo jeito que já cai pelo seu link — a integração só adiciona o aviso automático.",
+          note: "O dinheiro continua caindo na sua conta do Mercado Pago, do mesmo jeito que já cai pelo seu link, a integração só adiciona o aviso automático.",
           section: "pagamento", sectionLabel: "Ver em Pagamento"
         },
         {
-          id: "pgmei", icon: "🧾", name: "PGMEI — DAS do MEI",
+          id: "pgmei", icon: "receipt", name: "PGMEI, DAS do MEI",
           provider: "Simples Nacional · Portal do Empreendedor (gov.br)",
           desc: "É a fonte oficial da guia mensal do MEI. Conectado, o app busca a guia do DAS, confere o pagamento e monta a declaração anual sem você entrar no portal todo mês.",
-          unlocks: ["Guia do DAS gerada todo mês na seção Fiscal, com Pix e código de barras", "Status do DAS conferido sozinho — pago, a vencer ou atrasado", "DASN-SIMEI montada das suas vendas, em 2 cliques"],
+          unlocks: ["Guia do DAS gerada todo mês na seção Fiscal, com Pix e código de barras", "Status do DAS conferido sozinho, pago, a vencer ou atrasado", "DASN-SIMEI montada das suas vendas, em 2 cliques"],
           steps: [
             { t: "Confirmar o CNPJ do MEI", d: "É o CNPJ que você identificou em “Comece por aqui”. Sem CNPJ de MEI, o PGMEI não tem guia para buscar." },
-            { t: "Autorizar com sua conta gov.br (prata ou ouro)", d: "A autorização acontece na tela oficial do gov.br — o app nunca pede sua senha do governo." },
+            { t: "Autorizar com sua conta gov.br (prata ou ouro)", d: "A autorização acontece na tela oficial do gov.br, o app nunca pede sua senha do governo." },
             { t: "Permitir a consulta da guia e do status do DAS", d: "Somente leitura: o app consulta a guia do mês e se ela foi paga. Ele não paga nada sem o seu toque." },
             { t: "Conferir atividade e vencimento", d: "Sua atividade define o valor (comércio R$ 82,05 · serviços R$ 86,05 · ambos R$ 87,05 em 2026) e o vencimento é sempre dia 20. Conferiu? A Fiscal passa a trabalhar conectada." }
           ],
-          note: "Pagar a guia continua sendo decisão sua, com um toque — a integração busca, confere e avisa; ela não debita nada sozinha.",
+          note: "Pagar a guia continua sendo decisão sua, com um toque, a integração busca, confere e avisa; ela não debita nada sozinha.",
           section: "fiscal", sectionLabel: "Ver em Fiscal · DAS & ano"
         },
         {
-          id: "emissor", icon: "📄", name: "Emissor Nacional — NFS-e",
+          id: "emissor", icon: "file", name: "Emissor Nacional, NFS-e",
           provider: "Emissor Nacional de NFS-e (gov.br)",
           desc: "É o emissor oficial da nota fiscal de serviço do MEI. Conectado, a nota sai daqui de dentro: pelo formulário, pela conversa e automática quando o pagamento cai.",
-          unlocks: ["NFS-e emitida na seção Notas fiscais, sem abrir o portal da prefeitura", "Nota montada pela conversa, em linguagem natural — você só confirma", "Nota automática quando um pagamento com nota marcada cai"],
+          unlocks: ["NFS-e emitida na seção Notas fiscais, sem abrir o portal da prefeitura", "Nota montada pela conversa, em linguagem natural, você só confirma", "Nota automática quando um pagamento com nota marcada cai"],
           steps: [
-            { t: "Confirmar o CNPJ habilitado para NFS-e", d: "O MEI emite NFS-e pelo Emissor Nacional desde set/2023 — e, para a NFS-e do MEI, sem certificado digital." },
+            { t: "Confirmar o CNPJ habilitado para NFS-e", d: "O MEI emite NFS-e pelo Emissor Nacional desde set/2023, e, para a NFS-e do MEI, sem certificado digital." },
             { t: "Autorizar com sua conta gov.br", d: "Mesma autorização segura do PGMEI, na tela oficial do governo." },
-            { t: "Informar município e serviço principal", d: "É o código do serviço que você mais presta — ele já vem preenchido nas próximas notas e você troca quando precisar." },
+            { t: "Informar município e serviço principal", d: "É o código do serviço que você mais presta, ele já vem preenchido nas próximas notas e você troca quando precisar." },
             { t: "Emitir uma nota de teste e conferir", d: "Uma nota de demonstração confirma número, PDF e o guardado automático na seção Notas fiscais. Conferiu? Pode emitir de verdade." }
           ],
-          note: "Produto físico (NF-e/NFC-e) entra numa fase seguinte e aí sim pede certificado digital A1 — a nota de serviço, que é a do dia a dia do MEI, não pede.",
+          note: "Produto físico (NF-e/NFC-e) entra numa fase seguinte e aí sim pede certificado digital A1, a nota de serviço, que é a do dia a dia do MEI, não pede.",
           section: "notas", sectionLabel: "Ver em Notas fiscais"
         },
         {
-          id: "openfinance", icon: "🏦", name: "Open Finance — seu banco",
+          id: "openfinance", icon: "bank", name: "Open Finance, seu banco",
           provider: "Consentimento no app do seu banco · somente leitura",
           desc: "É o seu banco conversando com o caixa com a sua permissão. Conectado, o extrato entra sozinho e a IA sugere o par de cada linha na conciliação.",
-          unlocks: ["Extrato importado sem baixar arquivo — a conciliação do Financeiro completo trabalha sozinha", "Pix recebido cai no caixa conferido com o pedido certo", "Fluxo projetado com os lançamentos reais do banco, não só os digitados"],
+          unlocks: ["Extrato importado sem baixar arquivo, a conciliação do Financeiro completo trabalha sozinha", "Pix recebido cai no caixa conferido com o pedido certo", "Fluxo projetado com os lançamentos reais do banco, não só os digitados"],
           steps: [
-            { t: "Escolher o banco e a conta do negócio", d: "De preferência a conta que recebe os Pix da loja — é ela que a conciliação vai conferir." },
+            { t: "Escolher o banco e a conta do negócio", d: "De preferência a conta que recebe os Pix da loja, é ela que a conciliação vai conferir." },
             { t: "Autorizar dentro do app do seu banco", d: "Você é levada ao app oficial do banco e confirma lá. O app do catálogo nunca vê sua senha do banco." },
-            { t: "Definir o prazo do consentimento", d: "O padrão do Open Finance é até 12 meses, somente leitura. Venceu, você renova com um toque — ou revoga quando quiser." },
+            { t: "Definir o prazo do consentimento", d: "O padrão do Open Finance é até 12 meses, somente leitura. Venceu, você renova com um toque, ou revoga quando quiser." },
             { t: "Conferir o primeiro extrato importado", d: "As primeiras linhas aparecem na conciliação do Financeiro completo com a sugestão da IA. Bateu? Conexão pronta." }
           ],
-          note: "Somente leitura, sempre: a integração enxerga o extrato para conciliar — ela não movimenta, não paga e não transfere nada.",
+          note: "Somente leitura, sempre: a integração enxerga o extrato para conciliar, ela não movimenta, não paga e não transfere nada.",
           section: "financas", sectionLabel: "Ver em Financeiro completo"
         },
         {
-          id: "whatsapp", icon: "💬", name: "WhatsApp — API oficial da Meta",
+          id: "whatsapp", icon: "chat", name: "WhatsApp, API oficial da Meta",
           provider: "WhatsApp Business Platform · número dedicado verificado",
           desc: "É o canal onde tudo chega à cliente e a você: cobrança automática, lembretes da agenda, nota pela conversa e a Controladoria IA respondendo na conversa.",
           unlocks: ["Cobrança automática disparada quando o pedido chega pelo WhatsApp", "Lembretes da Agenda de encomendas e avisos da Controladoria enviados sozinhos", "Nota pela conversa e a IA respondendo com os números da loja"],
           steps: [
-            { t: "Separar um número dedicado e a conta Meta Business", d: "A API oficial usa um número próprio do sistema, verificado pela Meta — não é o seu WhatsApp pessoal nem o app comum." },
+            { t: "Separar um número dedicado e a conta Meta Business", d: "A API oficial usa um número próprio do sistema, verificado pela Meta, não é o seu WhatsApp pessoal nem o app comum." },
             { t: "Verificar o número na Meta", d: "A Meta confirma que o número é do seu negócio. É essa verificação que libera o envio automático." },
-            { t: "Dar a sua permissão (opt-in) para receber os avisos", d: "Você aceita receber no seu número os avisos da IA e as confirmações — sem opt-in, a Meta não deixa enviar." },
-            { t: "Aprovar os modelos de mensagem", d: "Cobrança, lembrete de encomenda, aviso de DAS: cada aviso proativo usa um modelo aprovado pela Meta — e tem custo por mensagem, que entra no preço do plano." }
+            { t: "Dar a sua permissão (opt-in) para receber os avisos", d: "Você aceita receber no seu número os avisos da IA e as confirmações, sem opt-in, a Meta não deixa enviar." },
+            { t: "Aprovar os modelos de mensagem", d: "Cobrança, lembrete de encomenda, aviso de DAS: cada aviso proativo usa um modelo aprovado pela Meta, e tem custo por mensagem, que entra no preço do plano." }
           ],
-          note: "Fora da janela de 24 horas da conversa, só modelo aprovado envia — é regra da Meta, e é por isso que os modelos são o último passo, não um detalhe.",
+          note: "Fora da janela de 24 horas da conversa, só modelo aprovado envia, é regra da Meta, e é por isso que os modelos são o último passo, não um detalhe.",
           section: "cobranca", sectionLabel: "Ver em Cobrança automática"
         }
       ];
@@ -3330,8 +3338,8 @@
         if (nextEl) {
           var nextInt = INTEGRATIONS.filter(function (it) { return !intState[it.id].connected; })[0];
           nextEl.textContent = nextInt
-            ? "Próxima conexão sugerida: " + nextInt.name + " — " + (intDoneCount(nextInt) ? "faltam " + (nextInt.steps.length - intDoneCount(nextInt)) + " passo(s) no cartão dela, aqui embaixo." : "começa pelo passo 1 no cartão dela, aqui embaixo.")
-            : "Tudo conectado 🎉 — DAS, nota, banco, pagamento e WhatsApp trabalhando juntos, sem nenhuma ponta solta.";
+            ? "Próxima conexão sugerida: " + nextInt.name + ", " + (intDoneCount(nextInt) ? "faltam " + (nextInt.steps.length - intDoneCount(nextInt)) + " passo(s) no cartão dela, aqui embaixo." : "começa pelo passo 1 no cartão dela, aqui embaixo.")
+            : "Tudo conectado, DAS, nota, banco, pagamento e WhatsApp trabalhando juntos, sem nenhuma ponta solta.";
         }
         grid.innerHTML = "";
         INTEGRATIONS.forEach(function (it) {
@@ -3348,18 +3356,18 @@
             return '<li><button type="button" class="int-step ' + cls + '" data-int-step="' + it.id + ":" + i + '"' + (done || st.connected || i !== nextStep ? " disabled" : "") + '><span class="n" aria-hidden="true">' + (done || st.connected ? "✓" : String(i + 1)) + '</span><span class="s-main"><b>' + esc(s.t) + "</b><span>" + esc(s.d) + '</span></span><span class="s-cta">' + cta + "</span></button></li>";
           }).join("");
           card.innerHTML =
-            '<div class="int-head"><span class="i-ico" aria-hidden="true">' + it.icon + '</span><div class="i-main"><b>' + esc(it.name) + "</b><span>" + esc(it.provider) + '</span></div><span class="st-pill ' + status.cls + '">' + status.label + "</span></div>" +
+            '<div class="int-head"><span class="i-ico" aria-hidden="true">' + iconSvg(it.icon) + '</span><div class="i-main"><b>' + esc(it.name) + "</b><span>" + esc(it.provider) + '</span></div><span class="st-pill ' + status.cls + '">' + status.label + "</span></div>" +
             '<p class="int-desc">' + esc(it.desc) + "</p>" +
-            '<div class="int-unlocks"><b>🔓 O que ela libera no app</b><ul>' + it.unlocks.map(function (u) { return "<li>" + esc(u) + "</li>"; }).join("") + "</ul></div>" +
+            '<div class="int-unlocks"><b><svg class="ic" aria-hidden="true"><use href="#i-unlock"/></svg> O que ela libera no app</b><ul>' + it.unlocks.map(function (u) { return "<li>" + esc(u) + "</li>"; }).join("") + "</ul></div>" +
             '<ol class="int-steps">' + stepsHtml + "</ol>" +
             (st.connected
-              ? '<p style="margin:0;font-size:.92rem"><strong>✓ Conectada</strong> — já está valendo nas seções que dependem dela.</p>'
-              : '<p style="margin:0;font-size:.92rem;color:var(--ink-soft)">Faz um passo por vez, na ordem — o próximo passo liberado está destacado. Concluiu todos, ela conecta sozinha.</p>') +
+              ? '<p style="margin:0;font-size:.92rem"><strong>✓ Conectada</strong>: já está valendo nas seções que dependem dela.</p>'
+              : '<p style="margin:0;font-size:.92rem;color:var(--ink-soft)">Faz um passo por vez, na ordem, o próximo passo liberado está destacado. Concluiu todos, ela conecta sozinha.</p>') +
             '<div class="int-actions">' +
               '<button type="button" class="btn btn-vinho" data-int-go="' + it.id + '" style="min-height:44px">' + esc(it.sectionLabel) + "</button>" +
               (st.connected || intDoneCount(it) > 0 ? '<button type="button" class="btn btn-line" data-int-reset="' + it.id + '" style="min-height:44px;color:var(--ink)">' + (st.connected ? "Desconectar" : "Recomeçar os passos") + "</button>" : "") +
             "</div>" +
-            '<p class="int-note">🧪 ' + esc(it.note) + "</p>";
+            '<p class="int-note"><svg class="ic" aria-hidden="true"><use href="#i-flask"/></svg> ' + esc(it.note) + "</p>";
           grid.appendChild(card);
         });
         grid.querySelectorAll("[data-int-step]").forEach(function (b) {
@@ -3371,10 +3379,10 @@
             intState[it.id].done[idx] = true;
             if (intState[it.id].done.every(Boolean)) {
               intState[it.id].connected = true;
-              logEvent("🔌", "Integração conectada: " + it.name, "Passo a passo de conexão concluído — " + it.unlocks[0].charAt(0).toLowerCase() + it.unlocks[0].slice(1) + ". (Conexão simulada no protótipo; no app real, a autorização acontece na tela oficial do serviço.)");
-              toast("🔌 " + it.name + " conectada ✓ — o que ela libera já está valendo no painel.");
+              logEvent("plug", "Integração conectada: " + it.name, "Passo a passo de conexão concluído: " + it.unlocks[0].charAt(0).toLowerCase() + it.unlocks[0].slice(1) + ". (Conexão simulada no protótipo; no app real, a autorização acontece na tela oficial do serviço.)");
+              toast(it.name + " conectada ✓, o que ela libera já está valendo no painel.", null, "plug");
             } else {
-              toast("Passo " + (idx + 1) + " de " + it.steps.length + " feito ✓ — " + it.name + ": próximo passo liberado.");
+              toast("Passo " + (idx + 1) + " de " + it.steps.length + " feito ✓, " + it.name + ": próximo passo liberado.");
             }
             renderIntegrations();
           });
@@ -3391,8 +3399,8 @@
             if (!it) return;
             var wasConnected = intState[it.id].connected;
             intState[it.id] = { done: it.steps.map(function () { return false; }), connected: false };
-            if (wasConnected) logEvent("🔌", "Integração desconectada: " + it.name, "A conexão foi desligada pela lojista — o que dependia dela volta a ser manual até conectar de novo. O histórico não foi apagado. (Simulação no protótipo.)");
-            toast(wasConnected ? it.name + " desconectada — o que dependia dela volta a ser manual." : "Passos de " + it.name + " reiniciados.");
+            if (wasConnected) logEvent("plug", "Integração desconectada: " + it.name, "A conexão foi desligada pela lojista: o que dependia dela volta a ser manual até conectar de novo. O histórico não foi apagado. (Simulação no protótipo.)");
+            toast(wasConnected ? it.name + " desconectada, o que dependia dela volta a ser manual." : "Passos de " + it.name + " reiniciados.");
             renderIntegrations();
           });
         });
@@ -3417,16 +3425,16 @@
       }
       function igCaption(p, kind, extra) {
         if (kind === "story") {
-          return "✨ " + (extra || "NOVIDADE") + " ✨\n" + p.name + " — " + fmt(p.price) + "\n👆 Toca no link e pede pelo catálogo\n" + igInsta();
+          return "✨ " + (extra || "NOVIDADE") + " ✨\n" + p.name + ", " + fmt(p.price) + "\n👆 Toca no link e pede pelo catálogo\n" + igInsta();
         }
-        return "✨ " + (extra || "NOVIDADE NA LOJA") + " ✨\n\n" + p.name + " — " + fmt(p.price) + "\n" + (p.desc || "") + "\n\nFeito à mão, peça por peça 💜\n🛒 Pede pelo catálogo: " + CATALOG_LINK + "\n📸 Segue a loja: " + igInsta() + "\n\n" + igTags(p);
+        return "✨ " + (extra || "NOVIDADE NA LOJA") + " ✨\n\n" + p.name + ", " + fmt(p.price) + "\n" + (p.desc || "") + "\n\nFeito à mão, peça por peça 💜\n🛒 Pede pelo catálogo: " + CATALOG_LINK + "\n📸 Segue a loja: " + igInsta() + "\n\n" + igTags(p);
       }
       var igSettings = { novo: true, preco: true, reposicao: false, promo: false };
       var igPublishedCount = 0;
       var igQueue = [];
       var igHistory = [
-        { title: "Post no feed — Conjunto Borboleta Rosa", when: "Ontem, 19h02", detail: "Publicado sozinho pelo gatilho “produto em destaque”." },
-        { title: "Story — Trio de Pulseiras Coloridas com link do catálogo", when: "Ontem, 19h05", detail: "Story com adesivo de link para a peça." }
+        { title: "Post no feed, Conjunto Borboleta Rosa", when: "Ontem, 19h02", detail: "Publicado sozinho pelo gatilho “produto em destaque”." },
+        { title: "Story, Trio de Pulseiras Coloridas com link do catálogo", when: "Ontem, 19h05", detail: "Story com adesivo de link para a peça." }
       ];
       var igSeq = 1;
       function igEnqueue(p, kind, trigger, caption) {
@@ -3444,49 +3452,49 @@
           "<div><b>" + igHistory.length + "</b><span>Últimas publicações</span></div>";
         var next = $("ig-next");
         if (next) next.innerHTML = igQueue.length
-          ? "⏰ <strong>Próxima publicação automática:</strong> “" + esc(igQueue[igQueue.length - 1].name) + "” (" + (igQueue[igQueue.length - 1].kind === "story" ? "story" : "post no feed") + ") — hoje às 19h, se você não publicar ou descartar antes."
-          : "✅ <strong>Fila vazia:</strong> publica um produto novo em Produtos ou monta uma divulgação manual aqui embaixo — ela entra na fila na hora.";
+          ? "<svg class='ic' aria-hidden='true'><use href='#i-clock'/></svg> <strong>Próxima publicação automática:</strong> “" + esc(igQueue[igQueue.length - 1].name) + "” (" + (igQueue[igQueue.length - 1].kind === "story" ? "story" : "post no feed") + "), hoje às 19h, se você não publicar ou descartar antes."
+          : "<svg class='ic' aria-hidden='true'><use href='#i-check-circle'/></svg> <strong>Fila vazia:</strong> publica um produto novo em Produtos ou monta uma divulgação manual aqui embaixo, ela entra na fila na hora.";
         var q = $("ig-queue");
         if (q) {
           q.innerHTML = igQueue.length ? igQueue.map(function (it) {
-            return '<article class="ig-card"><div class="ig-card-top"><span class="st-pill ' + (it.kind === "story" ? "warn" : "ok") + '">' + (it.kind === "story" ? "Story" : "Post no feed") + '</span><b>' + esc(it.name) + " — " + fmt(it.price) + '</b><span class="st-pill warn">' + esc(it.trigger) + '</span></div>' +
+            return '<article class="ig-card"><div class="ig-card-top"><span class="st-pill ' + (it.kind === "story" ? "warn" : "ok") + '">' + (it.kind === "story" ? "Story" : "Post no feed") + '</span><b>' + esc(it.name) + ", " + fmt(it.price) + '</b><span class="st-pill warn">' + esc(it.trigger) + '</span></div>' +
               '<div class="ig-preview"><img src="' + it.img + '" alt=""><p class="ig-cap" style="margin:0">' + esc(it.caption) + '</p></div>' +
               '<p style="margin:10px 0 0;font-size:.87rem;color:var(--ink-soft)">Publica sozinho hoje às 19h · destino: ' + esc(igInsta()) + '</p>' +
               '<div class="ig-actions"><button type="button" class="primary" data-ig-publish="' + it.id + '">Publicar agora ✓</button><button type="button" data-ig-copy="' + it.id + '">Copiar legenda</button><button type="button" data-ig-discard="' + it.id + '">Descartar</button></div></article>';
-          }).join("") : '<p class="log-empty">Nada na fila — quando um produto novo entrar no catálogo, o post e o story aparecem aqui já montados.</p>';
+          }).join("") : '<p class="log-empty">Nada na fila, quando um produto novo entrar no catálogo, o post e o story aparecem aqui já montados.</p>';
           q.querySelectorAll("[data-ig-publish]").forEach(function (b) {
             b.addEventListener("click", function () {
               var it = igQueue.filter(function (x) { return x.id === b.getAttribute("data-ig-publish"); })[0]; if (!it) return;
               igQueue = igQueue.filter(function (x) { return x.id !== it.id; });
               igPublishedCount++;
-              igHistory.unshift({ title: (it.kind === "story" ? "Story" : "Post no feed") + " — " + it.name, when: "Agora mesmo", detail: "Publicado pela fila de divulgação (" + it.trigger.toLowerCase() + ") em " + igInsta() + ". (Simulação no protótipo.)" });
-              logEvent("📣", "Divulgação publicada: " + it.name, (it.kind === "story" ? "Story" : "Post no feed") + " publicado em " + igInsta() + " pelo gatilho “" + it.trigger + "”. (Simulação no protótipo; no app real sai pela API oficial do Instagram.)");
-              toast("📣 Publicado em " + igInsta() + " — " + it.name + " ✓");
+              igHistory.unshift({ title: (it.kind === "story" ? "Story" : "Post no feed") + ", " + it.name, when: "Agora mesmo", detail: "Publicado pela fila de divulgação (" + it.trigger.toLowerCase() + ") em " + igInsta() + ". (Simulação no protótipo.)" });
+              logEvent("megaphone", "Divulgação publicada: " + it.name, (it.kind === "story" ? "Story" : "Post no feed") + " publicado em " + igInsta() + " pelo gatilho “" + it.trigger + "”. (Simulação no protótipo; no app real sai pela API oficial do Instagram.)");
+              toast("Publicado em " + igInsta() + ", " + it.name + " ✓", null, "megaphone");
               renderDivulgacao();
             });
           });
           q.querySelectorAll("[data-ig-copy]").forEach(function (b) {
             b.addEventListener("click", function () {
               var it = igQueue.filter(function (x) { return x.id === b.getAttribute("data-ig-copy"); })[0];
-              if (it) copyText(it.caption, "Legenda copiada — cola no Instagram para ajustar antes de postar.");
+              if (it) copyText(it.caption, "Legenda copiada: cola no Instagram para ajustar antes de postar.");
             });
           });
           q.querySelectorAll("[data-ig-discard]").forEach(function (b) {
             b.addEventListener("click", function () {
               igQueue = igQueue.filter(function (x) { return x.id !== b.getAttribute("data-ig-discard"); });
-              toast("Divulgação descartada — ela não será publicada.");
+              toast("Divulgação descartada: ela não será publicada.");
               renderDivulgacao();
             });
           });
         }
         var h = $("ig-history");
         if (h) h.innerHTML = igHistory.map(function (x) {
-          return '<div class="ig-hist"><span aria-hidden="true">✅</span><div class="h-main"><b>' + esc(x.title) + '</b><span>' + esc(x.when) + " · " + esc(x.detail) + "</span></div></div>";
+          return '<div class="ig-hist"><span aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg></span><div class="h-main"><b>' + esc(x.title) + '</b><span>' + esc(x.when) + " · " + esc(x.detail) + "</span></div></div>";
         }).join("");
         var sel = $("ig-manual-product");
         if (sel) {
           var curSel = sel.value;
-          sel.innerHTML = PRODUCTS.filter(function (p) { return p.active; }).map(function (p) { return '<option value="' + p.id + '">' + esc(p.name) + " — " + fmt(p.price) + "</option>"; }).join("");
+          sel.innerHTML = PRODUCTS.filter(function (p) { return p.active; }).map(function (p) { return '<option value="' + p.id + '">' + esc(p.name) + ", " + fmt(p.price) + "</option>"; }).join("");
           if (curSel && productById(curSel)) sel.value = curSel;
         }
       }
@@ -3495,7 +3503,7 @@
           var k = b.getAttribute("data-ig-set");
           igSettings[k] = !igSettings[k];
           b.setAttribute("aria-pressed", igSettings[k] ? "true" : "false");
-          toast(igSettings[k] ? "Gatilho ligado — novas mudanças desse tipo entram na fila sozinhas." : "Gatilho desligado — esse tipo de mudança não divulga mais sozinho.");
+          toast(igSettings[k] ? "Gatilho ligado: novas mudanças desse tipo entram na fila sozinhas." : "Gatilho desligado, esse tipo de mudança não divulga mais sozinho.");
           renderDivulgacao();
         });
       });
@@ -3518,8 +3526,8 @@
           if (igSettings.novo) {
             igEnqueue(p, "post", "Produto novo", igCaption(p, "post"));
             igEnqueue(p, "story", "Produto novo", igCaption(p, "story"));
-            logEvent("📣", "Divulgação automática criada: " + p.name, "Produto novo no catálogo gerou post + story na fila de divulgação, com foto, preço e link. Publica sozinho às 19h ou na hora, pela seção Divulgação automática.");
-            toast("📣 " + p.name + " publicado — e o post + story já entraram na fila de divulgação.");
+            logEvent("megaphone", "Divulgação automática criada: " + p.name, "Produto novo no catálogo gerou post + story na fila de divulgação, com foto, preço e link. Publica sozinho às 19h ou na hora, pela seção Divulgação automática.");
+            toast(p.name + " publicado, e o post + story já entraram na fila de divulgação.", null, "megaphone");
           }
           renderDivulgacao();
         });
@@ -3533,7 +3541,7 @@
             var old = igPriceSnap[p.id];
             if (igSettings.preco && p.active) {
               igEnqueue(p, "story", "Preço novo", "🏷️ PREÇO NOVO 🏷️\n" + p.name + "\nDe " + fmt(old) + " por " + fmt(p.price) + " 😍\n👆 Pede pelo catálogo no link\n" + igInsta());
-              logEvent("📣", "Divulgação automática criada: preço novo de " + p.name, "O preço mudou de " + fmt(old) + " para " + fmt(p.price) + " e o story de preço novo entrou na fila de divulgação.");
+              logEvent("megaphone", "Divulgação automática criada: preço novo de " + p.name, "O preço mudou de " + fmt(old) + " para " + fmt(p.price) + " e o story de preço novo entrou na fila de divulgação.");
             }
           }
           igPriceSnap[p.id] = p.price;
@@ -3545,7 +3553,7 @@
         var sel = $("ig-manual-product"); if (!sel || !sel.value) { toast("Escolhe um produto para divulgar."); return; }
         var p = productById(sel.value); if (!p) return;
         igManual = { product: p, kind: kind };
-        $("ig-manual-title").textContent = kind === "story" ? "📱 Story pronto — " + p.name : "📣 Post pronto — " + p.name;
+        setIconText($("ig-manual-title"), kind === "story" ? "phone" : "megaphone", (kind === "story" ? "Story pronto: " : "Post pronto, ") + p.name);
         $("ig-manual-img").src = p.img;
         $("ig-manual-cap").textContent = igCaption(p, kind, kind === "story" ? "OLHA ISSO" : "DESTAQUE DA LOJA");
         var open = $("ig-manual-open"); if (open) open.href = "https://www.instagram.com/" + igInsta().replace("@", "");
@@ -3553,25 +3561,25 @@
       }
       var bmp = $("btn-ig-manual-post"); if (bmp) bmp.addEventListener("click", function () { igShowManual("post"); });
       var bms = $("btn-ig-manual-story"); if (bms) bms.addEventListener("click", function () { igShowManual("story"); });
-      var bmc = $("btn-ig-manual-copy"); if (bmc) bmc.addEventListener("click", function () { if (igManual) copyText(igCaption(igManual.product, igManual.kind, igManual.kind === "story" ? "OLHA ISSO" : "DESTAQUE DA LOJA"), "Legenda copiada — cola no Instagram."); });
+      var bmc = $("btn-ig-manual-copy"); if (bmc) bmc.addEventListener("click", function () { if (igManual) copyText(igCaption(igManual.product, igManual.kind, igManual.kind === "story" ? "OLHA ISSO" : "DESTAQUE DA LOJA"), "Legenda copiada, cola no Instagram."); });
       var bmq = $("btn-ig-manual-queue"); if (bmq) bmq.addEventListener("click", function () {
         if (!igManual) return;
         igEnqueue(igManual.product, igManual.kind, "Manual", igCaption(igManual.product, igManual.kind, igManual.kind === "story" ? "OLHA ISSO" : "DESTAQUE DA LOJA"));
-        toast("Na fila ✓ — publica sozinho às 19h ou agora, na fila aqui em cima.");
+        toast("Na fila ✓: publica sozinho às 19h ou agora, na fila aqui em cima.");
       });
 
       /* ----- Estoque & produção: matéria-prima, receitas e compras ----- */
       var MATERIALS = [
-        { id: "cristais-roxos", name: "Cristais roxos 6mm", qty: 120, unit: "un", min: 100, cost: 0.18, supplier: "Shopee — loja de miçangas", step: 10 },
-        { id: "cristais-rosa", name: "Cristais rosa 6mm", qty: 260, unit: "un", min: 100, cost: 0.18, supplier: "Shopee — loja de miçangas", step: 10 },
-        { id: "cristais-verde", name: "Cristais verde-água 6mm", qty: 200, unit: "un", min: 100, cost: 0.18, supplier: "Shopee — loja de miçangas", step: 10 },
-        { id: "perolas", name: "Pérolas 6mm", qty: 40, unit: "un", min: 80, cost: 0.22, supplier: "Shopee — loja de miçangas", step: 10 },
-        { id: "micangas-douradas", name: "Miçangas douradas 3mm/4mm", qty: 90, unit: "g", min: 50, cost: 0.30, supplier: "Shopee — loja de miçangas", step: 5 },
-        { id: "micangas-coloridas", name: "Miçangas coloridas 3mm", qty: 25, unit: "g", min: 60, cost: 0.28, supplier: "Shopee — loja de miçangas", step: 5 },
-        { id: "fechos", name: "Fechos lagosta dourados", qty: 6, unit: "un", min: 20, cost: 1.90, supplier: "Shopee — metais p/ bijuteria", step: 1 },
-        { id: "ganchos", name: "Ganchos de brinco dourados", qty: 4, unit: "pares", min: 10, cost: 1.20, supplier: "Shopee — metais p/ bijuteria", step: 1 },
-        { id: "corrente", name: "Corrente extensora dourada", qty: 3, unit: "m", min: 5, cost: 6.50, supplier: "Shopee — metais p/ bijuteria", step: 0.5 },
-        { id: "fio", name: "Fio de nylon 0,25mm", qty: 40, unit: "m", min: 20, cost: 0.45, supplier: "Armarinho local — Salvador", step: 1 }
+        { id: "cristais-roxos", name: "Cristais roxos 6mm", qty: 120, unit: "un", min: 100, cost: 0.18, supplier: "Shopee, loja de miçangas", step: 10 },
+        { id: "cristais-rosa", name: "Cristais rosa 6mm", qty: 260, unit: "un", min: 100, cost: 0.18, supplier: "Shopee, loja de miçangas", step: 10 },
+        { id: "cristais-verde", name: "Cristais verde-água 6mm", qty: 200, unit: "un", min: 100, cost: 0.18, supplier: "Shopee, loja de miçangas", step: 10 },
+        { id: "perolas", name: "Pérolas 6mm", qty: 40, unit: "un", min: 80, cost: 0.22, supplier: "Shopee, loja de miçangas", step: 10 },
+        { id: "micangas-douradas", name: "Miçangas douradas 3mm/4mm", qty: 90, unit: "g", min: 50, cost: 0.30, supplier: "Shopee, loja de miçangas", step: 5 },
+        { id: "micangas-coloridas", name: "Miçangas coloridas 3mm", qty: 25, unit: "g", min: 60, cost: 0.28, supplier: "Shopee, loja de miçangas", step: 5 },
+        { id: "fechos", name: "Fechos lagosta dourados", qty: 6, unit: "un", min: 20, cost: 1.90, supplier: "Shopee, metais p/ bijuteria", step: 1 },
+        { id: "ganchos", name: "Ganchos de brinco dourados", qty: 4, unit: "pares", min: 10, cost: 1.20, supplier: "Shopee, metais p/ bijuteria", step: 1 },
+        { id: "corrente", name: "Corrente extensora dourada", qty: 3, unit: "m", min: 5, cost: 6.50, supplier: "Shopee, metais p/ bijuteria", step: 0.5 },
+        { id: "fio", name: "Fio de nylon 0,25mm", qty: 40, unit: "m", min: 20, cost: 0.45, supplier: "Armarinho local, Salvador", step: 1 }
       ];
       var RECIPES = {
         "uva": [{ mat: "cristais-roxos", qty: 24 }, { mat: "micangas-douradas", qty: 6 }, { mat: "fechos", qty: 1 }, { mat: "corrente", qty: 0.15 }, { mat: "fio", qty: 0.5 }],
@@ -3585,7 +3593,7 @@
       function mqty(v) { return String(Math.round(v * 100) / 100).replace(".", ","); }
       function matStatus(m) {
         if (m.qty <= 0) return { cls: "bad", label: "Esgotado" };
-        if (m.min > 0 && m.qty < m.min) return m.qty <= m.min / 2 ? { cls: "bad", label: "Crítico — repor já" } : { cls: "warn", label: "Abaixo do mínimo" };
+        if (m.min > 0 && m.qty < m.min) return m.qty <= m.min / 2 ? { cls: "bad", label: "Crítico, repor já" } : { cls: "warn", label: "Abaixo do mínimo" };
         if (m.min > 0 && m.qty === m.min) return { cls: "warn", label: "No mínimo" };
         return { cls: "ok", label: "Ok" };
       }
@@ -3610,13 +3618,13 @@
         var alertBox = $("stk-alert");
         if (alertBox) {
           if (lowM.length || lowP.length) {
-            alertBox.innerHTML = '<div class="alert-item"><span class="a-ico" aria-hidden="true">⚠️</span><p><strong>Precisa de atenção antes de acabar:</strong>' +
-              lowM.map(function (m) { return esc(m.name) + " — só " + mqty(m.qty) + " " + esc(m.unit) + " (mínimo " + mqty(m.min) + ")"; }).join(" · ") +
+            alertBox.innerHTML = '<div class="alert-item"><span class="a-ico" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg></span><p><strong>Precisa de atenção antes de acabar:</strong>' +
+              lowM.map(function (m) { return esc(m.name) + ", só " + mqty(m.qty) + " " + esc(m.unit) + " (mínimo " + mqty(m.min) + ")"; }).join(" · ") +
               (lowM.length && lowP.length ? " · " : "") +
-              lowP.map(function (p) { return esc(p.name) + " — " + p.stock + " peça(s) pronta(s)"; }).join(" · ") +
+              lowP.map(function (p) { return esc(p.name) + ", " + p.stock + " peça(s) pronta(s)"; }).join(" · ") +
               '. A lista de compras aqui embaixo já está montada com essas faltas.</p></div>';
           } else {
-            alertBox.innerHTML = '<div class="alert-item info"><span class="a-ico" aria-hidden="true">✅</span><p><strong>Estoque tranquilo:</strong> nenhuma peça no limite e nenhum material abaixo do mínimo. A IA avisa sozinha quando algo chegar perto de acabar.</p></div>';
+            alertBox.innerHTML = '<div class="alert-item info"><span class="a-ico" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg></span><p><strong>Estoque tranquilo:</strong> nenhuma peça no limite e nenhum material abaixo do mínimo. A IA avisa sozinha quando algo chegar perto de acabar.</p></div>';
           }
         }
         var sp = $("stk-products");
@@ -3626,7 +3634,7 @@
               var st = !p.active ? '<span class="st-pill warn">Pausado</span>' : (p.stock <= 0 ? '<span class="st-pill bad">Esgotado</span>' : (p.stock < 3 ? '<span class="st-pill warn">Abaixo do mínimo</span>' : '<span class="st-pill ok">Ok</span>'));
               return "<tr><td>" + esc(p.name) + "<br><span style='color:var(--ink-soft);font-size:.84rem'>" + fmt(p.price) + '</span></td><td>' + st + '</td><td class="num"><span class="stepper"><button type="button" data-stk-dec="' + p.id + '" aria-label="Tirar 1 de ' + esc(p.name) + '">−</button><output>' + p.stock + '</output><button type="button" data-stk-inc="' + p.id + '" aria-label="Somar 1 em ' + esc(p.name) + '">+</button></span></td></tr>';
             }).join("") + "</tbody></table>" +
-            '<p style="margin:8px 0 0;font-size:.88rem;color:var(--ink-soft)">Vendeu no catálogo ou no PDV, baixa sozinho daqui também — é um estoque só.</p>';
+            '<p style="margin:8px 0 0;font-size:.88rem;color:var(--ink-soft)">Vendeu no catálogo ou no PDV, baixa sozinho daqui também, é um estoque só.</p>';
           sp.querySelectorAll("[data-stk-inc],[data-stk-dec]").forEach(function (b) {
             b.addEventListener("click", function () {
               var id = b.getAttribute("data-stk-inc") || b.getAttribute("data-stk-dec");
@@ -3636,7 +3644,7 @@
               renderGrid(); renderAdmin(); renderStats(); renderEstoquePDV(); renderEstoque();
               if (igSettings.reposicao && before <= 2 && p.stock > 2 && p.active) {
                 igEnqueue(p, "post", "Voltou ao estoque", igCaption(p, "post", "VOLTOU AO ESTOQUE"));
-                toast(p.name + " ajustado — e o post “voltou ao estoque” entrou na fila de divulgação.");
+                toast(p.name + " ajustado, e o post “voltou ao estoque” entrou na fila de divulgação.");
               }
             });
           });
@@ -3663,9 +3671,9 @@
           });
           var totalBuy = deficits.reduce(function (s, d) { return s + d.cost; }, 0);
           bl.innerHTML = deficits.length
-            ? deficits.map(function (d) { return '<div class="buy-row"><span>' + esc(d.m.name) + " — comprar <strong>" + mqty(d.need) + " " + esc(d.m.unit) + "</strong> (tem " + mqty(d.m.qty) + ", mínimo " + mqty(d.m.min) + ")</span><b>" + fmt(d.cost) + "</b></div>"; }).join("") +
+            ? deficits.map(function (d) { return '<div class="buy-row"><span>' + esc(d.m.name) + ", comprar <strong>" + mqty(d.need) + " " + esc(d.m.unit) + "</strong> (tem " + mqty(d.m.qty) + ", mínimo " + mqty(d.m.min) + ")</span><b>" + fmt(d.cost) + "</b></div>"; }).join("") +
               '<div class="buy-row"><span><strong>Total estimado da compra</strong></span><b>' + fmt(totalBuy) + "</b></div>"
-            : '<p class="log-empty">Nada para comprar agora — nenhum material abaixo do mínimo. 🎉</p>';
+            : '<p class="log-empty">Nada para comprar agora, nenhum material abaixo do mínimo. <svg class="ic" aria-hidden="true"><use href="#i-party"/></svg></p>';
         }
         var bm = $("buy-mat");
         if (bm) {
@@ -3687,9 +3695,9 @@
         var p = productById(sel.value); if (!p) return;
         var qty = parseInt(($("prod-qty") || {}).value, 10); if (isNaN(qty) || qty < 1) qty = 1;
         var rec = recipeFor(p);
-        box.innerHTML = "<b>Receita — " + esc(p.name) + " × " + qty + "</b>" + (rec.length
-          ? "<ul>" + rec.map(function (r) { var m = matById(r.mat); if (!m) return ""; var need = Math.round(r.qty * qty * 100) / 100; var ok = m.qty >= need; return "<li>" + esc(m.name) + ": precisa <strong>" + mqty(need) + " " + esc(m.unit) + "</strong> · tem " + mqty(m.qty) + " " + (ok ? " ✓" : " ⚠️ <strong>falta " + mqty(Math.round((need - m.qty) * 100) / 100) + "</strong>") + "</li>"; }).join("") + "</ul>"
-          : "<ul><li>Sem receita de material cadastrada para esta peça — a produção só soma a peça pronta.</li></ul>");
+        box.innerHTML = "<b>Receita, " + esc(p.name) + " × " + qty + "</b>" + (rec.length
+          ? "<ul>" + rec.map(function (r) { var m = matById(r.mat); if (!m) return ""; var need = Math.round(r.qty * qty * 100) / 100; var ok = m.qty >= need; return "<li>" + esc(m.name) + ": precisa <strong>" + mqty(need) + " " + esc(m.unit) + "</strong> · tem " + mqty(m.qty) + " " + (ok ? " ✓" : " <svg class='ic' aria-hidden='true'><use href='#i-alert'/></svg> <strong>falta " + mqty(Math.round((need - m.qty) * 100) / 100) + "</strong>") + "</li>"; }).join("") + "</ul>"
+          : "<ul><li>Sem receita de material cadastrada para esta peça, a produção só soma a peça pronta.</li></ul>");
       }
       var pq = $("prod-qty"); if (pq) pq.addEventListener("input", renderRecipe);
       var pps = $("prod-product"); if (pps) pps.addEventListener("change", renderRecipe);
@@ -3705,10 +3713,10 @@
         var box = $("prod-result");
         if (missing.length) {
           box.classList.remove("hidden");
-          box.innerHTML = "<b>⚠️ Falta material para produzir " + qty + "× " + esc(p.name) + "</b><ul style='margin:8px 0 0;padding-left:18px;font-size:.93rem'>" +
-            missing.map(function (x) { return "<li>" + esc(x.m.name) + " — faltam " + mqty(x.falta) + " " + esc(x.m.unit) + " (já está na lista de compras)</li>"; }).join("") + "</ul>" +
-            "<p style='margin:8px 0 0;font-size:.92rem'>Registra a compra aqui embaixo e tenta de novo — ou produz menos unidades desta vez.</p>";
-          toast("Falta material — confere o que comprar na lista de compras.");
+          box.innerHTML = "<b><svg class='ic' aria-hidden='true'><use href='#i-alert'/></svg> Falta material para produzir " + qty + "× " + esc(p.name) + "</b><ul style='margin:8px 0 0;padding-left:18px;font-size:.93rem'>" +
+            missing.map(function (x) { return "<li>" + esc(x.m.name) + ", faltam " + mqty(x.falta) + " " + esc(x.m.unit) + " (já está na lista de compras)</li>"; }).join("") + "</ul>" +
+            "<p style='margin:8px 0 0;font-size:.92rem'>Registra a compra aqui embaixo e tenta de novo, ou produz menos unidades desta vez.</p>";
+          toast("Falta material: confere o que comprar na lista de compras.");
           renderEstoque();
           return;
         }
@@ -3716,14 +3724,14 @@
         rec.forEach(function (r) { var m = matById(r.mat); if (m) m.qty = Math.round((m.qty - r.qty * qty) * 100) / 100; });
         p.stock += qty;
         renderGrid(); renderAdmin(); renderStats(); renderEstoquePDV(); renderEstoque();
-        logEvent("🛠️", "Produção concluída: " + qty + "× " + p.name, "A receita baixou a matéria-prima e as peças entraram no estoque da vitrine (" + p.stock + " prontas agora).");
+        logEvent("wrench", "Produção concluída: " + qty + "× " + p.name, "A receita baixou a matéria-prima e as peças entraram no estoque da vitrine (" + p.stock + " prontas agora).");
         var queued = false;
         if (igSettings.reposicao && before <= 2 && p.stock > 2) { igEnqueue(p, "post", "Voltou ao estoque", igCaption(p, "post", "VOLTOU AO ESTOQUE")); queued = true; }
         box.classList.remove("hidden");
-        box.innerHTML = "<b>✅ Produção registrada: " + qty + "× " + esc(p.name) + "</b>" +
+        box.innerHTML = "<b><svg class='ic' aria-hidden='true'><use href='#i-check-circle'/></svg> Produção registrada: " + qty + "× " + esc(p.name) + "</b>" +
           "<p style='margin:6px 0 0;font-size:.93rem'>Materiais consumidos: " + (rec.length ? rec.map(function (r) { var m = matById(r.mat); return m ? esc(m.name) + " −" + mqty(Math.round(r.qty * qty * 100) / 100) + " " + esc(m.unit) : ""; }).filter(Boolean).join(" · ") : "nenhum (sem receita)") + ".</p>" +
-          "<p style='margin:4px 0 0;font-size:.93rem'>Estoque da peça agora: <strong>" + p.stock + " unidades</strong>." + (queued ? " O post “voltou ao estoque” entrou na fila de divulgação 📣" : "") + "</p>";
-        toast("🛠️ " + qty + "× " + p.name + " produzidas — estoque atualizado em todo o app ✓");
+          "<p style='margin:4px 0 0;font-size:.93rem'>Estoque da peça agora: <strong>" + p.stock + " unidades</strong>." + (queued ? " O post “voltou ao estoque” entrou na fila de divulgação <svg class='ic' aria-hidden='true'><use href='#i-megaphone'/></svg>" : "") + "</p>";
+        toast(qty + "× " + p.name + " produzidas, estoque atualizado em todo o app ✓", null, "wrench");
       });
       var btnMatAdd = $("btn-mat-add");
       if (btnMatAdd) btnMatAdd.addEventListener("click", function () {
@@ -3736,15 +3744,15 @@
         MATERIALS.push({ id: "mat" + Date.now(), name: name, qty: qty, unit: unit, min: min, cost: cost, supplier: $("mat-supplier").value.trim(), step: unit === "g" ? 5 : (unit === "m" ? 0.5 : 1) });
         $("mat-name").value = ""; $("mat-qty").value = ""; $("mat-min").value = ""; $("mat-cost").value = ""; $("mat-supplier").value = "";
         renderEstoque();
-        toast("🧵 " + name + " cadastrado — já entra no controle e nos avisos de mínimo.");
+        toast(name + " cadastrado, já entra no controle e nos avisos de mínimo.", null, "spool");
       });
       var btnBuyCopy = $("btn-buy-copy");
       if (btnBuyCopy) btnBuyCopy.addEventListener("click", function () {
         var deficits = MATERIALS.filter(function (m) { return m.min > 0 && m.qty < m.min; });
-        if (!deficits.length) { toast("A lista está vazia — nada abaixo do mínimo agora."); return; }
+        if (!deficits.length) { toast("A lista está vazia: nada abaixo do mínimo agora."); return; }
         var total = 0;
         var lines = deficits.map(function (m) { var need = Math.round((m.min * 2 - m.qty) * 100) / 100; total += need * m.cost; return "• " + m.name + ": " + mqty(need) + " " + m.unit + " (≈ " + fmt(need * m.cost) + ")"; });
-        copyText("Oi! Preciso de um orçamento destes materiais para a " + storeName + ":\n" + lines.join("\n") + "\nTotal estimado: " + fmt(total) + "\nObrigada!", "Lista de compras copiada — cola no WhatsApp ou no site do fornecedor.");
+        copyText("Oi! Preciso de um orçamento destes materiais para a " + storeName + ":\n" + lines.join("\n") + "\nTotal estimado: " + fmt(total) + "\nObrigada!", "Lista de compras copiada: cola no WhatsApp ou no site do fornecedor.");
       });
       var btnBuyAdd = $("btn-buy-add");
       if (btnBuyAdd) btnBuyAdd.addEventListener("click", function () {
@@ -3755,13 +3763,13 @@
         m.qty = Math.round((m.qty + qty) * 100) / 100;
         if (!isNaN(value) && value > 0) {
           m.cost = Math.round((value / qty) * 100) / 100;
-          caixaTx.unshift({ type: "out", desc: "Compra de material — " + m.name, value: value, method: $("buy-method").value, when: "Hoje" });
+          caixaTx.unshift({ type: "out", desc: "Compra de material, " + m.name, value: value, method: $("buy-method").value, when: "Hoje" });
           renderCaixa();
         }
-        logEvent("🧾", "Compra registrada: " + m.name, "Entraram " + mqty(qty) + " " + m.unit + " no estoque de matéria-prima" + (!isNaN(value) && value > 0 ? " e a saída de " + fmt(value) + " foi lançada no caixa." : "."));
+        logEvent("receipt", "Compra registrada: " + m.name, "Entraram " + mqty(qty) + " " + m.unit + " no estoque de matéria-prima" + (!isNaN(value) && value > 0 ? " e a saída de " + fmt(value) + " foi lançada no caixa." : "."));
         $("buy-qty").value = ""; $("buy-value").value = "";
         renderEstoque();
-        toast("🧾 Compra registrada — " + m.name + " agora tem " + mqty(m.qty) + " " + m.unit + " em estoque ✓");
+        toast("Compra registrada: " + m.name + " agora tem " + mqty(m.qty) + " " + m.unit + " em estoque ✓", null, "receipt");
       });
       document.querySelectorAll("[data-goto-section]").forEach(function (b) {
         b.addEventListener("click", function () { showPanelSection(b.getAttribute("data-goto-section")); window.scrollTo({ top: 0, behavior: smoothBehavior() }); });
@@ -3775,7 +3783,7 @@
         if (!lowM.length) return;
         var d = document.createElement("div");
         d.className = "notif-item proativa";
-        d.innerHTML = '<span class="n-ico" aria-hidden="true">🧵</span><div style="flex:1;min-width:0"><b>Matéria-prima acabando: ' + esc(lowM[0].name) + '</b><p>Só ' + mqty(lowM[0].qty) + " " + esc(lowM[0].unit) + " (mínimo " + mqty(lowM[0].min) + ")" + (lowM.length > 1 ? " — e mais " + (lowM.length - 1) + " material(is) abaixo do mínimo" : "") + '. A lista de compras já está montada em Estoque &amp; produção.</p><span class="n-when">Proativo · produção</span></div>';
+        d.innerHTML = '<span class="n-ico" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-spool"/></svg></span><div style="flex:1;min-width:0"><b>Matéria-prima acabando: ' + esc(lowM[0].name) + '</b><p>Só ' + mqty(lowM[0].qty) + " " + esc(lowM[0].unit) + " (mínimo " + mqty(lowM[0].min) + ")" + (lowM.length > 1 ? ", e mais " + (lowM.length - 1) + " material(is) abaixo do mínimo" : "") + '. A lista de compras já está montada em Estoque &amp; produção.</p><span class="n-when">Proativo · produção</span></div>';
         box.appendChild(d);
       };
       /* A IA também responde sobre material e produção */
@@ -3784,10 +3792,10 @@
         var q = String(raw || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
         if (q.indexOf("material") !== -1 || q.indexOf("materia") !== -1 || q.indexOf("produz") !== -1 || q.indexOf("comprar") !== -1) {
           var lowM = MATERIALS.filter(function (m) { return m.min > 0 && m.qty < m.min; });
-          if (!lowM.length) return "<p>Sua matéria-prima está tranquila: nenhum material abaixo do mínimo. 👍 Quando algo apertar, eu te aviso aqui e a lista de compras se monta sozinha em <strong>Estoque &amp; produção</strong>.</p>";
+          if (!lowM.length) return "<p>Sua matéria-prima está tranquila: nenhum material abaixo do mínimo. Quando algo apertar, eu te aviso aqui e a lista de compras se monta sozinha em <strong>Estoque &amp; produção</strong>.</p>";
           var total = 0;
-          var lis = lowM.map(function (m) { var need = Math.round((m.min * 2 - m.qty) * 100) / 100; total += need * m.cost; return "<li><strong>" + esc(m.name) + "</strong> — só " + mqty(m.qty) + " " + esc(m.unit) + " (mínimo " + mqty(m.min) + ") · comprar " + mqty(need) + " " + esc(m.unit) + " ≈ " + fmt(need * m.cost) + "</li>"; }).join("");
-          return "<p>Olhei tua <strong>matéria-prima</strong> agora: " + lowM.length + (lowM.length === 1 ? " material está" : " materiais estão") + " abaixo do mínimo:</p><ul>" + lis + "</ul><p>Comprando tudo, sai por volta de <strong>" + fmt(total) + "</strong> — a lista completa, pronta para copiar e mandar ao fornecedor, está em <strong>Estoque &amp; produção</strong>. Sem repor, a produção das peças que usam esses materiais para em poucos dias.</p>" + '<div class="ai-actions"><button type="button" data-ai-action="abrir-produtos">Ver produtos</button></div>';
+          var lis = lowM.map(function (m) { var need = Math.round((m.min * 2 - m.qty) * 100) / 100; total += need * m.cost; return "<li><strong>" + esc(m.name) + "</strong>, só " + mqty(m.qty) + " " + esc(m.unit) + " (mínimo " + mqty(m.min) + ") · comprar " + mqty(need) + " " + esc(m.unit) + " ≈ " + fmt(need * m.cost) + "</li>"; }).join("");
+          return "<p>Olhei tua <strong>matéria-prima</strong> agora: " + lowM.length + (lowM.length === 1 ? " material está" : " materiais estão") + " abaixo do mínimo:</p><ul>" + lis + "</ul><p>Comprando tudo, sai por volta de <strong>" + fmt(total) + "</strong>, a lista completa, pronta para copiar e mandar ao fornecedor, está em <strong>Estoque &amp; produção</strong>. Sem repor, a produção das peças que usam esses materiais para em poucos dias.</p>" + '<div class="ai-actions"><button type="button" data-ai-action="abrir-produtos">Ver produtos</button></div>';
         }
         return _aaPrevDiv(raw);
       };
@@ -3817,13 +3825,13 @@
       var plActivePlan = null;
       var plActiveCycle = null;
       function plPriceToday() {
-        if (plSelected === "gratis") return "R$ 0 — nada a pagar";
-        if (plSelected === "diazero") return "R$ 0 hoje — Completo grátis por 6 meses";
+        if (plSelected === "gratis") return "R$ 0: nada a pagar";
+        if (plSelected === "diazero") return "R$ 0 hoje: Completo grátis por 6 meses";
         if (!plSelected) return "—";
         return plCycleSel === "anual" ? "R$ 149,00 hoje (12 meses)" : "R$ 14,90 hoje";
       }
       function plNextCharge() {
-        if (plSelected === "gratis") return "Nunca — Grátis para sempre";
+        if (plSelected === "gratis") return "Nunca: Grátis para sempre";
         if (plSelected === "diazero") return "Só no 7º mês: R$ 14,90/mês (aviso 15 dias antes)";
         if (!plSelected) return "—";
         return plCycleSel === "anual" ? "Daqui a 12 meses: R$ 149,00" : "Todo mês no mesmo dia: R$ 14,90";
@@ -3852,7 +3860,8 @@
           b.classList.toggle("dz-locked", dzLocked);
           if (dzLocked) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled");
           var cta = b.querySelector(".pl-cta");
-          if (cta) cta.textContent = dzLocked ? "🔒 Bloqueado — requer CNPJ da abertura guiada" : on ? "✓ Plano selecionado" : (b.getAttribute("data-pl-plan") === "gratis" ? "Selecionar o Grátis" : b.getAttribute("data-pl-plan") === "completo" ? "Selecionar o Completo" : "Selecionar o Dia Zero");
+          if (cta && dzLocked) setIconText(cta, "lock", "Bloqueado: requer CNPJ da abertura guiada");
+          else if (cta) cta.textContent = on ? "✓ Plano selecionado" : (b.getAttribute("data-pl-plan") === "gratis" ? "Selecionar o Grátis" : b.getAttribute("data-pl-plan") === "completo" ? "Selecionar o Completo" : "Selecionar o Dia Zero");
         });
         document.querySelectorAll("[data-pl-cycle]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-pl-cycle") === plCycleSel ? "true" : "false"); });
         document.querySelectorAll("[data-pl-pay]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-pl-pay") === plPaySel ? "true" : "false"); });
@@ -3862,15 +3871,15 @@
         $("pl-pay-pix").classList.toggle("hidden", plPaySel !== "pix");
         $("pl-pay-card").classList.toggle("hidden", plPaySel !== "cartao");
         $("pl-pay-intro").textContent = isPaid
-          ? "Plano Completo selecionado: escolhe Pix (libera na hora) ou cartão. O valor aparece inteiro antes de confirmar — sem tarifa escondida."
-          : plSelected ? "Este plano não cobra agora. A ativação é aqui ao lado, sem pedir cartão." : "Nenhum plano selecionado ainda — toca num plano no passo 1 para ver o pagamento e a ativação. Sem seleção, nada é cobrado.";
+          ? "Plano Completo selecionado: escolhe Pix (libera na hora) ou cartão. O valor aparece inteiro antes de confirmar, sem tarifa escondida."
+          : plSelected ? "Este plano não cobra agora. A ativação é aqui ao lado, sem pedir cartão." : "Nenhum plano selecionado ainda, toca num plano no passo 1 para ver o pagamento e a ativação. Sem seleção, nada é cobrado.";
         $("pl-pay-free-txt").textContent = !plSelected
-          ? "Nenhum plano selecionado — escolhe Grátis, Completo ou Dia Zero no passo 1. Sem seleção, nada é cobrado nem ativado."
+          ? "Nenhum plano selecionado: escolhe Grátis, Completo ou Dia Zero no passo 1. Sem seleção, nada é cobrado nem ativado."
           : plSelected === "diazero"
           ? (diaZeroEligible()
-            ? "Dia Zero: teu CNPJ veio da abertura guiada ✓ — o Completo fica grátis por 6 meses. Nenhum cartão é pedido agora — a primeira cobrança (R$ 14,90) só vem no 7º mês, com aviso 15 dias antes."
-            : DIA_ZERO_BLOCK_MSG + ". Teu cadastro ainda não tem um CNPJ vindo da guiada — sem ele, a ativação do Dia Zero fica bloqueada. Grátis e Completo seguem liberados.")
-          : "Plano Grátis: é só ativar aqui ao lado — nenhum cartão é pedido, hoje nem depois.";
+            ? "Dia Zero: teu CNPJ veio da abertura guiada ✓, o Completo fica grátis por 6 meses. Nenhum cartão é pedido agora: a primeira cobrança (R$ 14,90) só vem no 7º mês, com aviso 15 dias antes."
+            : DIA_ZERO_BLOCK_MSG + ". Teu cadastro ainda não tem um CNPJ vindo da guiada, sem ele, a ativação do Dia Zero fica bloqueada. Grátis e Completo seguem liberados.")
+          : "Plano Grátis: é só ativar aqui ao lado, nenhum cartão é pedido, hoje nem depois.";
         $("pl-pix-code").textContent = "000201-plano-" + (plCycleSel === "anual" ? "completo-anual-14900" : "completo-mensal-1490") + "-" + String(storeName || "loja").toLowerCase().replace(/\s+/g, "") + "-simulacao";
         var parc = $("pl-card-parc");
         if (parc) {
@@ -3882,7 +3891,7 @@
           "<div><span>Ciclo</span><b>" + (plSelected === "completo" ? (plCycleSel === "anual" ? "Anual" : "Mensal") : plSelected === "diazero" ? "6 meses grátis → mensal" : "Sem ciclo") + "</b></div>" +
           "<div><span>Para pagar hoje</span><b>" + plPriceToday() + "</b></div>" +
           "<div><span>Próxima cobrança</span><b>" + plNextCharge() + "</b></div>" +
-          "<div><span>Forma de pagamento</span><b>" + (isPaid ? (plPaySel === "pix" ? "Pix" : "Cartão de crédito") + (plPaidOk ? " · pagamento confirmado ✓" : " · aguardando confirmação") : "Nenhuma — sem cobrança agora") + "</b></div>";
+          "<div><span>Forma de pagamento</span><b>" + (isPaid ? (plPaySel === "pix" ? "Pix" : "Cartão de crédito") + (plPaidOk ? " · pagamento confirmado ✓" : " · aguardando confirmação") : "Nenhuma, sem cobrança agora") + "</b></div>";
         var act = $("btn-pl-activate");
         /* Trava do Dia Zero na ativação: selecionado sem CNPJ da abertura guiada, o botão fica desabilitado com o motivo */
         var dzBlockedSel = plSelected === "diazero" && !diaZeroEligible();
@@ -3890,28 +3899,28 @@
         else if (plActivePlan) { act.textContent = plSelected === "gratis" ? "Voltar para o Grátis" : "Fazer upgrade e ativar o " + (OB_PLANS[plSelected] ? OB_PLANS[plSelected].name : "plano"); }
         else { act.textContent = "Ativar meu plano"; }
         if (!plSelected) { act.textContent = "Escolhe um plano para ativar"; act.disabled = true; } else { act.disabled = false; }
-        if (dzBlockedSel) { act.textContent = "🔒 Dia Zero bloqueado — falta o CNPJ da abertura guiada"; act.disabled = true; }
+        if (dzBlockedSel) { setIconText(act, "lock", "Dia Zero bloqueado: falta o CNPJ da abertura guiada"); act.disabled = true; }
         $("pl-activate-hint").textContent = !plSelected
           ? "Nenhum plano selecionado: escolhe no passo 1 para liberar a ativação."
           : dzBlockedSel
           ? DIA_ZERO_BLOCK_MSG + ". A ativação só libera quando o CNPJ novo da abertura guiada estiver cadastrado."
           : plActivePlan === plSelected
           ? "Este é o seu plano ativo. Trocar de plano ou de forma de pagamento é aqui mesmo, sem perder nada."
-          : isPaid && !plPaidOk ? "Para o Completo, confirma o pagamento ao lado primeiro (Pix ou cartão) — a ativação libera na hora, sem esperar dia útil."
+          : isPaid && !plPaidOk ? "Para o Completo, confirma o pagamento ao lado primeiro (Pix ou cartão), a ativação libera na hora, sem esperar dia útil."
           : "Tudo pronto: ativar libera o plano na hora, marca a etapa do onboarding e aparece no seu Perfil.";
         var dzNote = $("pl-dz-note");
         if (dzNote) dzNote.innerHTML = diaZeroEligible()
-          ? "🎁 <strong>Dia Zero disponível para você:</strong> teu CNPJ veio da abertura guiada — dá para ativar os 6 meses grátis do Completo."
-          : "🎁 <strong>" + DIA_ZERO_BLOCK_MSG + ".</strong> Sem esse CNPJ, selecionar ou ativar o Dia Zero fica bloqueado — Grátis e Completo seguem liberados.";
+          ? "<svg class='ic' aria-hidden='true'><use href='#i-gift'/></svg> <strong>Dia Zero disponível para você:</strong> teu CNPJ veio da abertura guiada, dá para ativar os 6 meses grátis do Completo."
+          : "<svg class='ic' aria-hidden='true'><use href='#i-gift'/></svg> <strong>" + DIA_ZERO_BLOCK_MSG + ".</strong> Sem esse CNPJ, selecionar ou ativar o Dia Zero fica bloqueado, Grátis e Completo seguem liberados.";
         /* Banner do plano atual */
         if (plActivePlan) {
           $("pl-current-title").textContent = "Plano ativo: " + OB_PLANS[plActivePlan].name;
-          $("pl-current-sub").textContent = plActivePlan === "gratis" ? "Você está no Grátis — catálogo, DAS, caixa e agenda liberados. O upgrade para o Completo está a 2 toques, quando precisar de nota e do financeiro completo."
+          $("pl-current-sub").textContent = plActivePlan === "gratis" ? "Você está no Grátis: catálogo, DAS, caixa e agenda liberados. O upgrade para o Completo está a 2 toques, quando precisar de nota e do financeiro completo."
             : plActivePlan === "diazero" ? "Dia Zero ativo: Completo liberado grátis por 6 meses. A primeira cobrança de R$ 14,90 só vem no 7º mês, com aviso antes."
-            : "Completo ativo (" + (plActiveCycle === "anual" ? "anual · R$ 149/ano" : "mensal · R$ 14,90/mês") + ") — todas as ferramentas liberadas: nota, financeiro, cobrança, estoque, divulgação e IA completa.";
+            : "Completo ativo (" + (plActiveCycle === "anual" ? "anual · R$ 149/ano" : "mensal · R$ 14,90/mês") + "), todas as ferramentas liberadas: nota, financeiro, cobrança, estoque, divulgação e IA completa.";
           $("pl-current-badge").textContent = "✓ Ativo · " + OB_PLANS[plActivePlan].price;
         } else if (obPlan) {
-          $("pl-current-title").textContent = "Plano escolhido: " + OB_PLANS[obPlan].name + " — falta ativar";
+          $("pl-current-title").textContent = "Plano escolhido: " + OB_PLANS[obPlan].name + ", falta ativar";
           $("pl-current-sub").textContent = "Você escolheu este plano no onboarding. Confirma o pagamento (se for pago) e ativa aqui para ele valer no painel inteiro.";
           $("pl-current-badge").textContent = "Escolhido · não ativo";
         } else {
@@ -3930,16 +3939,16 @@
         var nowIdx = stepsState.indexOf(false);
         if (nowIdx >= 0) { var nowEl = $("pl-step-" + (nowIdx + 1)); if (nowEl) nowEl.classList.add("now"); }
         $("pl-next").textContent = plActivePlan && plActivePlan === plSelected
-          ? "Processo completo: plano ativo e liberado no painel inteiro. 🎉 Gerencia, troca ou faz upgrade quando quiser, aqui mesmo."
-          : plSelected === "diazero" && !diaZeroEligible() ? "Próximo passo: completar a abertura guiada do MEI e cadastrar o CNPJ novo — só então o Dia Zero libera para ativar."
-          : isPaid && !plPaidOk ? "Próximo passo: pagar o Completo por Pix ou cartão (passo 3) — depois é só ativar."
+          ? "Processo completo: plano ativo e liberado no painel inteiro. Gerencia, troca ou faz upgrade quando quiser, aqui mesmo."
+          : plSelected === "diazero" && !diaZeroEligible() ? "Próximo passo: completar a abertura guiada do MEI e cadastrar o CNPJ novo, só então o Dia Zero libera para ativar."
+          : isPaid && !plPaidOk ? "Próximo passo: pagar o Completo por Pix ou cartão (passo 3), depois é só ativar."
           : plActivePlan ? "Próximo passo: ativar o plano selecionado para concluir a troca/upgrade (passo 4)."
-          : !plSelected ? "Próximo passo: escolher um plano no passo 1 — nenhum está selecionado."
-          : "Próximo passo: " + (isPaid ? "pagar por Pix ou cartão e ativar." : "ativar o plano selecionado — sem pagamento agora.");
+          : !plSelected ? "Próximo passo: escolher um plano no passo 1, nenhum está selecionado."
+          : "Próximo passo: " + (isPaid ? "pagar por Pix ou cartão e ativar." : "ativar o plano selecionado, sem pagamento agora.");
         /* Caixa de ativação */
         if (plActivePlan) {
           $("pl-activated").classList.remove("hidden");
-          $("pl-activated-title").textContent = "✅ Plano ativo: " + OB_PLANS[plActivePlan].name;
+          setIconText($("pl-activated-title"), "check-circle", "Plano ativo: " + OB_PLANS[plActivePlan].name);
           $("pl-activated-txt").textContent = "Liberado agora: " + (plActivePlan === "gratis" ? "catálogo + WhatsApp, DAS com guia e lembretes, caixa com Pix, agenda e abertura guiada." : "tudo do Grátis + NFS-e, DASN em 2 cliques, DRE e conciliação, cobrança completa, estoque & produção, divulgação automática, integrações e Controladoria IA completa.") + " A etapa Plano do onboarding está concluída e o Perfil já mostra seu plano.";
         } else {
           $("pl-activated").classList.add("hidden");
@@ -3949,33 +3958,33 @@
         var lowCount = PRODUCTS.filter(function (p) { return p.active && p.stock <= 2; }).length;
         var upBtn = $("btn-pl-upgrade");
         if (plActivePlan === "completo" || plActivePlan === "diazero") {
-          $("pl-upgrade-txt").textContent = "Você já está no plano completo (" + activeCount + " produtos ativos na loja) — nada a fazer agora. Se um dia precisar de equipe e contador, o caminho está desenhado em “Passar os concorrentes”, sem trocar de app.";
+          $("pl-upgrade-txt").textContent = "Você já está no plano completo (" + activeCount + " produtos ativos na loja), nada a fazer agora. Se um dia precisar de equipe e contador, o caminho está desenhado em “Passar os concorrentes”, sem trocar de app.";
           if (upBtn) upBtn.style.display = "none";
         } else {
           if (upBtn) upBtn.style.display = "";
-          $("pl-upgrade-txt").textContent = "Sua loja hoje: " + activeCount + " produto(s) ativo(s)" + (lowCount ? ", " + lowCount + " peça(s) no limite de estoque" : "") + " e o caixa rodando no Grátis. O sinal mais forte para subir é quando a nota fiscal e o financeiro completo começarem a fazer falta — no Completo eles já vêm juntos, por R$ 14,90 fixos.";
+          $("pl-upgrade-txt").textContent = "Sua loja hoje: " + activeCount + " produto(s) ativo(s)" + (lowCount ? ", " + lowCount + " peça(s) no limite de estoque" : "") + " e o caixa rodando no Grátis. O sinal mais forte para subir é quando a nota fiscal e o financeiro completo começarem a fazer falta, no Completo eles já vêm juntos, por R$ 14,90 fixos.";
         }
       }
       function plActivate() {
-        if (!plSelected) { toast("Escolhe um plano no passo 1 primeiro — nenhum plano está selecionado."); return; }
-        if (plSelected === "diazero" && !diaZeroEligible()) { toast("🎁 " + DIA_ZERO_BLOCK_MSG + "."); return; }
-        if (plSelected === "completo" && !plPaidOk) { toast("Confirma o pagamento primeiro (Pix ou cartão, no passo 3) — aí a ativação libera na hora."); var payBox = $("pl-pay-paid"); if (payBox) payBox.scrollIntoView({ behavior: smoothBehavior(), block: "center" }); return; }
-        if (plSelected === "completo" && !plTermsAccepted()) { toast("✍️ Antes de ativar o plano pago, marca o aceite dos Termos de Uso e da Política de Privacidade no passo 3 — os textos abrem ali mesmo."); var ab = $("pl-accept-box"); if (ab) ab.scrollIntoView({ behavior: smoothBehavior(), block: "center" }); return; }
+        if (!plSelected) { toast("Escolhe um plano no passo 1 primeiro, nenhum plano está selecionado."); return; }
+        if (plSelected === "diazero" && !diaZeroEligible()) { toast(DIA_ZERO_BLOCK_MSG + ".", null, "gift"); return; }
+        if (plSelected === "completo" && !plPaidOk) { toast("Confirma o pagamento primeiro (Pix ou cartão, no passo 3), aí a ativação libera na hora."); var payBox = $("pl-pay-paid"); if (payBox) payBox.scrollIntoView({ behavior: smoothBehavior(), block: "center" }); return; }
+        if (plSelected === "completo" && !plTermsAccepted()) { toast("Antes de ativar o plano pago, marca o aceite dos Termos de Uso e da Política de Privacidade no passo 3, os textos abrem ali mesmo.", null, "pen"); var ab = $("pl-accept-box"); if (ab) ab.scrollIntoView({ behavior: smoothBehavior(), block: "center" }); return; }
         var wasActive = plActivePlan;
         plActivePlan = plSelected;
         AppState.planActive = plActivePlan;
         AppState.planSelected = plSelected;
         plActiveCycle = plCycleSel;
         plSyncOb();
-        if (typeof logEvent === "function") logEvent("💎", "Plano ativado: " + OB_PLANS[plActivePlan].name, wasActive && wasActive !== plActivePlan ? "Troca de plano feita no processo guiado — tudo que já estava cadastrado continua, só liberou o que faltava." : "Ativação pelo processo guiado de planos (" + plPriceToday() + ").");
-        toast("💎 Plano ativo: " + OB_PLANS[plActivePlan].name + " — liberado no painel inteiro ✓");
+        if (typeof logEvent === "function") logEvent("gem", "Plano ativado: " + OB_PLANS[plActivePlan].name, wasActive && wasActive !== plActivePlan ? "Troca de plano feita no processo guiado, tudo que já estava cadastrado continua, só liberou o que faltava." : "Ativação pelo processo guiado de planos (" + plPriceToday() + ").");
+        toast("Plano ativo: " + OB_PLANS[plActivePlan].name + ", liberado no painel inteiro ✓", null, "gem");
         renderPlanos();
         var box = $("pl-activated"); if (box) box.scrollIntoView({ behavior: smoothBehavior(), block: "center" });
       }
       /* Trava do Dia Zero na seleção: sem CNPJ da abertura guiada, o clique
          não seleciona o plano — mostra o motivo e aponta onde resolver. */
       function plDzBlockedFeedback() {
-        toast("🎁 " + DIA_ZERO_BLOCK_MSG + ".");
+        toast(DIA_ZERO_BLOCK_MSG + ".", null, "gift");
         renderPlanos();
         var note = $("pl-dz-note");
         if (note) note.scrollIntoView({ behavior: smoothBehavior(), block: "center" });
@@ -3984,7 +3993,7 @@
         b.addEventListener("click", function () {
           var plan = b.getAttribute("data-pl-plan");
           if (plan === "diazero" && !diaZeroEligible()) { plDzBlockedFeedback(); return; }
-          plSelected = plan; plPaidOk = false; plSyncOb(); renderPlanos(); toast("Plano selecionado: " + OB_PLANS[plSelected].name + " — confere a comparação e o pagamento aqui embaixo.");
+          plSelected = plan; plPaidOk = false; plSyncOb(); renderPlanos(); toast("Plano selecionado: " + OB_PLANS[plSelected].name + ", confere a comparação e o pagamento aqui embaixo.");
         });
       });
       document.querySelectorAll("[data-pl-cycle]").forEach(function (b) {
@@ -3993,21 +4002,21 @@
       document.querySelectorAll("[data-pl-pay]").forEach(function (b) {
         b.addEventListener("click", function () { plPaySel = b.getAttribute("data-pl-pay"); renderPlanos(); });
       });
-      var plPixCopy = $("btn-pl-pix-copy"); if (plPixCopy) plPixCopy.addEventListener("click", function () { copyText($("pl-pix-code").textContent, "Pix copia e cola do plano copiado — paga no app do teu banco."); });
-      var plPixPaid = $("btn-pl-pix-paid"); if (plPixPaid) plPixPaid.addEventListener("click", function () { plPaidOk = true; renderPlanos(); toast("⚡ Pagamento Pix confirmado (simulação) — agora é só ativar o plano ✓"); var a = $("btn-pl-activate"); if (a) a.scrollIntoView({ behavior: smoothBehavior(), block: "center" }); });
+      var plPixCopy = $("btn-pl-pix-copy"); if (plPixCopy) plPixCopy.addEventListener("click", function () { copyText($("pl-pix-code").textContent, "Pix copia e cola do plano copiado, paga no app do teu banco."); });
+      var plPixPaid = $("btn-pl-pix-paid"); if (plPixPaid) plPixPaid.addEventListener("click", function () { plPaidOk = true; renderPlanos(); toast("Pagamento Pix confirmado (simulação), agora é só ativar o plano ✓", null, "bolt"); var a = $("btn-pl-activate"); if (a) a.scrollIntoView({ behavior: smoothBehavior(), block: "center" }); });
       var plCardPay = $("btn-pl-card-pay"); if (plCardPay) plCardPay.addEventListener("click", function () {
         var num = $("pl-card-num").value.replace(/\D/g, ""), nm = $("pl-card-name").value.trim(), exp = $("pl-card-exp").value.trim(), cvv = $("pl-card-cvv").value.trim();
         if (num.length < 12) { toast("Confere o número do cartão para pagar."); $("pl-card-num").focus(); return; }
         if (!nm) { toast("Coloca o nome como está no cartão."); $("pl-card-name").focus(); return; }
         if (!exp) { toast("Coloca a validade do cartão (MM/AA)."); $("pl-card-exp").focus(); return; }
         if (!cvv) { toast("Coloca o CVV do cartão."); $("pl-card-cvv").focus(); return; }
-        plPaidOk = true; renderPlanos(); toast("💳 Pagamento no cartão confirmado (simulação) — agora é só ativar o plano ✓"); var a2 = $("btn-pl-activate"); if (a2) a2.scrollIntoView({ behavior: smoothBehavior(), block: "center" });
+        plPaidOk = true; renderPlanos(); toast("Pagamento no cartão confirmado (simulação), agora é só ativar o plano ✓", null, "card"); var a2 = $("btn-pl-activate"); if (a2) a2.scrollIntoView({ behavior: smoothBehavior(), block: "center" });
       });
       var plActBtn = $("btn-pl-activate"); if (plActBtn) plActBtn.addEventListener("click", plActivate);
-      var plUpBtn = $("btn-pl-upgrade"); if (plUpBtn) plUpBtn.addEventListener("click", function () { plSelected = "completo"; plPaidOk = false; plSyncOb(); renderPlanos(); toast("Upgrade selecionado: MEI Completo por R$ 14,90/mês — paga por Pix ou cartão e ativa, sem perder nada."); var p = $("pl-pay-paid"); if (p) p.scrollIntoView({ behavior: smoothBehavior(), block: "center" }); });
-      var plChPay = $("btn-pl-change-pay"); if (plChPay) plChPay.addEventListener("click", function () { if (plActivePlan !== "completo" && plSelected !== "completo") { toast("Troca de forma de pagamento vale para plano pago — seleciona o Completo para ver Pix e cartão."); return; } plSelected = "completo"; renderPlanos(); var p2 = $("pl-pay-paid"); if (p2) p2.scrollIntoView({ behavior: smoothBehavior(), block: "center" }); toast("Escolhe a nova forma: Pix ou cartão — a troca vale a partir da próxima cobrança."); });
-      var plDown = $("btn-pl-downgrade"); if (plDown) plDown.addEventListener("click", function () { plSelected = "gratis"; plActivePlan = "gratis"; AppState.planActive = "gratis"; plPaidOk = false; plSyncOb(); renderPlanos(); toast("Você voltou para o Grátis — loja, produtos e caixa continuam, sem apagar nada."); });
-      var plCancel = $("btn-pl-cancel"); if (plCancel) plCancel.addEventListener("click", function () { plSelected = "gratis"; plActivePlan = "gratis"; AppState.planActive = "gratis"; plPaidOk = false; plSyncOb(); renderPlanos(); $("pl-manage-note").textContent = "Assinatura cancelada nesta simulação: a loja está no Grátis, com tudo que você cadastrou intacto. Para reativar o Completo, é só selecionar, pagar e ativar aqui em cima."; toast("Assinatura cancelada — você segue no Grátis, sem perder nada da loja."); });
+      var plUpBtn = $("btn-pl-upgrade"); if (plUpBtn) plUpBtn.addEventListener("click", function () { plSelected = "completo"; plPaidOk = false; plSyncOb(); renderPlanos(); toast("Upgrade selecionado: MEI Completo por R$ 14,90/mês, paga por Pix ou cartão e ativa, sem perder nada."); var p = $("pl-pay-paid"); if (p) p.scrollIntoView({ behavior: smoothBehavior(), block: "center" }); });
+      var plChPay = $("btn-pl-change-pay"); if (plChPay) plChPay.addEventListener("click", function () { if (plActivePlan !== "completo" && plSelected !== "completo") { toast("Troca de forma de pagamento vale para plano pago, seleciona o Completo para ver Pix e cartão."); return; } plSelected = "completo"; renderPlanos(); var p2 = $("pl-pay-paid"); if (p2) p2.scrollIntoView({ behavior: smoothBehavior(), block: "center" }); toast("Escolhe a nova forma: Pix ou cartão, a troca vale a partir da próxima cobrança."); });
+      var plDown = $("btn-pl-downgrade"); if (plDown) plDown.addEventListener("click", function () { plSelected = "gratis"; plActivePlan = "gratis"; AppState.planActive = "gratis"; plPaidOk = false; plSyncOb(); renderPlanos(); toast("Você voltou para o Grátis: loja, produtos e caixa continuam, sem apagar nada."); });
+      var plCancel = $("btn-pl-cancel"); if (plCancel) plCancel.addEventListener("click", function () { plSelected = "gratis"; plActivePlan = "gratis"; AppState.planActive = "gratis"; plPaidOk = false; plSyncOb(); renderPlanos(); $("pl-manage-note").textContent = "Assinatura cancelada nesta simulação: a loja está no Grátis, com tudo que você cadastrou intacto. Para reativar o Completo, é só selecionar, pagar e ativar aqui em cima."; toast("Assinatura cancelada: você segue no Grátis, sem perder nada da loja."); });
       var _spsPrevPl = showPanelSection;
       showPanelSection = function (id) { _spsPrevPl(id); if (id === "planos") renderPlanos(); };
       setInterval(function () { var sec = document.querySelector('[data-panel-section="planos"]'); if (sec && sec.classList.contains("open")) renderPlanos(); }, 1500);
@@ -4029,7 +4038,7 @@
       var PLAN_BIZ_LIMIT_FREE = 1;
       var PLAN_BIZ_LIMIT_FULL = 2;
       var GATED_SECTIONS = {
-        notas: { name: "Notas fiscais — NFS-e", desc: "Emitir NFS-e pelo formulário, pela conversa no WhatsApp e automática quando o pagamento cai é do MEI Completo." },
+        notas: { name: "Notas fiscais, NFS-e", desc: "Emitir NFS-e pelo formulário, pela conversa no WhatsApp e automática quando o pagamento cai é do MEI Completo." },
         cobranca: { name: "Cobrança automática", desc: "Disparar link de pagamento + Pix sozinho quando o pedido chega (e confirmar o pago sem tocar) é do MEI Completo." },
         divulgacao: { name: "Divulgação automática", desc: "Produto novo, preço novo e reposição virando post e story no Instagram sozinhos é do MEI Completo." },
         assistente: { name: "Controladoria IA", desc: "Diagnóstico, plano passo a passo, avisos proativos e a IA respondendo no WhatsApp são do MEI Completo." },
@@ -4060,13 +4069,13 @@
         if (typeof renderPlanos === "function") renderPlanos();
         showPanelSection("planos");
         window.scrollTo({ top: 0, behavior: smoothBehavior() });
-        toast("💎 MEI Completo selecionado: R$ 14,90/mês ou R$ 149/ano — paga por Pix ou cartão e ativa para liberar tudo.");
+        toast("MEI Completo selecionado: R$ 14,90/mês ou R$ 149/ano, paga por Pix ou cartão e ativa para liberar tudo.", null, "gem");
       }
       function planLockBanner(key, info) {
         var div = document.createElement("div");
         div.className = "plan-lock-banner";
         div.setAttribute("role", "note");
-        div.innerHTML = '<div class="plb-txt"><b>🔒 ' + esc(info.name) + " — recurso do MEI Completo</b><span>" + esc(info.desc) + " No plano <strong>Grátis</strong> esta parte fica bloqueada: dá para ver o que ela faz, mas usar, só depois do upgrade. Nada do que você já cadastrou é apagado.</span></div>" +
+        div.innerHTML = '<div class="plb-txt"><b><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg> ' + esc(info.name) + ", recurso do MEI Completo</b><span>" + esc(info.desc) + " No plano <strong>Grátis</strong> esta parte fica bloqueada: dá para ver o que ela faz, mas usar, só depois do upgrade. Nada do que você já cadastrou é apagado.</span></div>" +
           '<button type="button" class="btn btn-vinho" data-plan-upgrade style="min-height:46px">Ver o Completo · R$ 14,90/mês →</button>';
         return div;
       }
@@ -4080,8 +4089,8 @@
         dzExpired = dzIsExpired();
         if (dzExpired && !wasExpired && !dzToastShown) {
           dzToastShown = true;
-          toast("🎁 Os 6 meses do Dia Zero acabaram — sua loja segue no MEI Completo (R$ 14,90/mês). Confirma o pagamento em Planos.");
-          if (typeof logEvent === "function") logEvent("🎁", "Dia Zero encerrado", "Os 6 meses grátis do CNPJ novo terminaram nesta simulação. A loja continua com tudo do Completo liberado e a primeira cobrança de R$ 14,90 fica pendente de confirmação em Planos.");
+          toast("Os 6 meses do Dia Zero acabaram, sua loja segue no MEI Completo (R$ 14,90/mês). Confirma o pagamento em Planos.", null, "gift");
+          if (typeof logEvent === "function") logEvent("gift", "Dia Zero encerrado", "Os 6 meses grátis do CNPJ novo terminaram nesta simulação. A loja continua com tudo do Completo liberado e a primeira cobrança de R$ 14,90 fica pendente de confirmação em Planos.");
         }
         var tier = planTier();
         var gratis = tier === "gratis";
@@ -4101,8 +4110,8 @@
           }
           var nav = document.querySelector('[data-panel-nav="' + key + '"]');
           if (nav) {
-            if (!nav.getAttribute("data-orig-label")) nav.setAttribute("data-orig-label", nav.textContent);
-            nav.textContent = nav.getAttribute("data-orig-label") + (gratis ? " 🔒" : "");
+            if (!nav.getAttribute("data-orig-html")) nav.setAttribute("data-orig-html", nav.innerHTML);
+            nav.innerHTML = nav.getAttribute("data-orig-html") + (gratis ? ' ' + iconSvg("lock") + '<span class="sr-only"> (recurso do MEI Completo)</span>' : "");
           }
         });
         /* DASN dentro do Fiscal: o DAS (guia + alerta) é grátis; a DASN, não */
@@ -4113,7 +4122,7 @@
             note = document.createElement("div");
             note.className = "dasn-lock-note";
             note.id = "dasn-lock-note";
-            note.innerHTML = "<b>🔒 DASN-SIMEI e relatório mensal — do MEI Completo</b>No Grátis, o <strong>DAS com guia e alerta continua liberado</strong> aqui em cima. A declaração anual montada em 2 cliques e o relatório mensal de receitas liberam no upgrade.<br>" +
+            note.innerHTML = "<b><svg class='ic' aria-hidden='true'><use href='#i-lock'/></svg> DASN-SIMEI e relatório mensal: do MEI Completo</b>No Grátis, o <strong>DAS com guia e alerta continua liberado</strong> aqui em cima. A declaração anual montada em 2 cliques e o relatório mensal de receitas liberam no upgrade.<br>" +
               '<button type="button" class="btn btn-vinho" data-plan-upgrade style="min-height:42px;margin-top:10px">Fazer upgrade para liberar →</button>';
             dasnBtn.parentElement.parentElement.insertBefore(note, dasnBtn.parentElement);
           }
@@ -4130,20 +4139,20 @@
             bar.classList.toggle("full", !gratis);
             var title, sub, cta = "";
             if (dzExpired) {
-              title = "🎁 Dia Zero encerrado — agora é MEI Completo (R$ 14,90/mês)";
+              title = "<svg class='ic' aria-hidden='true'><use href='#i-gift'/></svg> Dia Zero encerrado: agora é MEI Completo (R$ 14,90/mês)";
               sub = "Os 6 meses grátis terminaram em <strong>" + planFmtDate(dzEnd) + "</strong>. Tudo continua liberado; a primeira cobrança do Completo fica pendente de confirmação em Planos.";
               cta = '<button type="button" class="btn btn-vinho" data-plan-upgrade style="min-height:46px">Confirmar o Completo →</button>';
             } else if (plActivePlan === "diazero") {
-              title = "🎁 Plano vigente: Dia Zero — Completo grátis por 6 meses";
+              title = "<svg class='ic' aria-hidden='true'><use href='#i-gift'/></svg> Plano vigente: Dia Zero, Completo grátis por 6 meses";
               sub = "Tudo liberado, sem pagar nada por enquanto. <strong>Faltam " + dzRemain + (dzRemain === 1 ? " dia" : " dias") + "</strong> · termina em <strong>" + planFmtDate(dzEnd) + "</strong> · depois vira Completo de R$ 14,90/mês, com aviso 15 dias antes.";
             } else if (plActivePlan === "completo") {
-              title = "🚀 Plano vigente: MEI Completo — tudo liberado";
+              title = "<svg class='ic' aria-hidden='true'><use href='#i-rocket'/></svg> Plano vigente: MEI Completo, tudo liberado";
               sub = "Produtos <strong>ilimitados</strong> · até <strong>2 empreendimentos</strong> no perfil · NFS-e, DASN, DRE, cobrança completa, estoque &amp; produção, divulgação, IA controladoria e integrações liberados. Uso agora: <strong>" + active + " produtos ativos</strong> · <strong>" + biz + (biz === 1 ? " negócio" : " negócios") + "</strong> neste perfil.";
             } else {
-              title = "🌱 Plano vigente: Grátis (R$ 0) — os limites já estão valendo";
-              sub = "Produtos ativos: <strong>" + active + " de " + PLAN_PRODUCT_LIMIT + "</strong>" + (active > PLAN_PRODUCT_LIMIT ? ' <span class="over">— ' + (active - PLAN_PRODUCT_LIMIT) + " acima do limite: os que estão no ar continuam vendendo, mas publicar ou reativar outro fica bloqueado até pausar um ou fazer upgrade</span>" : "") +
-                " · Negócios neste perfil: <strong>" + biz + " de " + PLAN_BIZ_LIMIT_FREE + "</strong>" + (biz > PLAN_BIZ_LIMIT_FREE ? ' <span class="over">— o 2º empreendimento fica bloqueado no Grátis</span>' : "") +
-                " · DAS com guia e alerta liberado · NFS-e, DASN, cobrança automática, divulgação, IA e integrações com 🔒 no menu.";
+              title = "<svg class='ic' aria-hidden='true'><use href='#i-sprout'/></svg> Plano vigente: Grátis (R$ 0), os limites já estão valendo";
+              sub = "Produtos ativos: <strong>" + active + " de " + PLAN_PRODUCT_LIMIT + "</strong>" + (active > PLAN_PRODUCT_LIMIT ? ' <span class="over">, ' + (active - PLAN_PRODUCT_LIMIT) + " acima do limite: os que estão no ar continuam vendendo, mas publicar ou reativar outro fica bloqueado até pausar um ou fazer upgrade</span>" : "") +
+                " · Negócios neste perfil: <strong>" + biz + " de " + PLAN_BIZ_LIMIT_FREE + "</strong>" + (biz > PLAN_BIZ_LIMIT_FREE ? ' <span class="over">, o 2º empreendimento fica bloqueado no Grátis</span>' : "") +
+                " · DAS com guia e alerta liberado · NFS-e, DASN, cobrança automática, divulgação, IA e integrações com cadeado no menu.";
               cta = '<button type="button" class="btn btn-vinho" data-plan-upgrade style="min-height:46px">Fazer upgrade · R$ 14,90/mês →</button>';
             }
             bar.innerHTML = '<div class="psb-main"><b>' + title + "</b><span>" + sub + "</span></div>" + cta;
@@ -4155,12 +4164,12 @@
           var pct = Math.min(100, Math.round(active / PLAN_PRODUCT_LIMIT * 100));
           plBox.classList.toggle("over", gratis && active >= PLAN_PRODUCT_LIMIT);
           plBox.innerHTML = gratis
-            ? "<b>📦 Seu plano: Grátis — " + active + " de " + PLAN_PRODUCT_LIMIT + " produtos ativos neste catálogo</b>" +
+            ? "<b><svg class='ic' aria-hidden='true'><use href='#i-package'/></svg> Seu plano: Grátis: " + active + " de " + PLAN_PRODUCT_LIMIT + " produtos ativos neste catálogo</b>" +
               '<div class="meter" aria-hidden="true"><i style="width:' + pct + '%;' + (active >= PLAN_PRODUCT_LIMIT ? "background:var(--danger)" : "") + '"></i></div>' +
               (active >= PLAN_PRODUCT_LIMIT
-                ? "Limite atingido: <strong>publicar um produto novo fica bloqueado</strong>, com o convite de upgrade logo abaixo. O que já está na vitrine continua vendendo — nada some."
+                ? "Limite atingido: <strong>publicar um produto novo fica bloqueado</strong>, com o convite de upgrade logo abaixo. O que já está na vitrine continua vendendo, nada some."
                 : "Faltam " + (PLAN_PRODUCT_LIMIT - active) + " para o limite do Grátis. No Completo, produto é <strong>ilimitado</strong>.")
-            : "<b>📦 Seu plano libera produtos ilimitados ✓</b>Você está com " + active + " produtos ativos neste catálogo — publica quantos precisar, sem limite.";
+            : "<b><svg class='ic' aria-hidden='true'><use href='#i-package'/></svg> Seu plano libera produtos ilimitados ✓</b>Você está com " + active + " produtos ativos neste catálogo, publica quantos precisar, sem limite.";
           var inv = $("prod-upgrade-invite");
           if (inv) inv.classList.toggle("hidden", !(gratis && active >= PLAN_PRODUCT_LIMIT));
         }
@@ -4169,8 +4178,8 @@
         if (bzBox) {
           bzBox.classList.toggle("over", gratis && biz > PLAN_BIZ_LIMIT_FREE);
           bzBox.innerHTML = gratis
-            ? "<b>🏢 Seu plano: Grátis — " + PLAN_BIZ_LIMIT_FREE + " negócio só neste perfil</b><br>Este perfil tem <strong>" + biz + (biz === 1 ? " negócio cadastrado" : " negócios cadastrados") + "</strong>." + (biz > PLAN_BIZ_LIMIT_FREE ? " O 2º empreendimento fica <strong>bloqueado</strong> (não dá para trocar para ele) até o upgrade — no Completo são <strong>2 empreendimentos</strong> no mesmo perfil, com a sacola compartilhada." : " Um segundo empreendimento do mesmo MEI só entra no Completo.")
-            : "<b>🏢 Seu plano libera até " + PLAN_BIZ_LIMIT_FULL + " empreendimentos no mesmo perfil ✓</b>Este perfil está com " + biz + (biz === 1 ? " negócio" : " negócios") + " — dá para alternar entre eles, com a sacola compartilhada e o extrato separado por loja.";
+            ? "<b><svg class='ic' aria-hidden='true'><use href='#i-building'/></svg> Seu plano: Grátis: " + PLAN_BIZ_LIMIT_FREE + " negócio só neste perfil</b><br>Este perfil tem <strong>" + biz + (biz === 1 ? " negócio cadastrado" : " negócios cadastrados") + "</strong>." + (biz > PLAN_BIZ_LIMIT_FREE ? " O 2º empreendimento fica <strong>bloqueado</strong> (não dá para trocar para ele) até o upgrade, no Completo são <strong>2 empreendimentos</strong> no mesmo perfil, com a sacola compartilhada." : " Um segundo empreendimento do mesmo MEI só entra no Completo.")
+            : "<b><svg class='ic' aria-hidden='true'><use href='#i-building'/></svg> Seu plano libera até " + PLAN_BIZ_LIMIT_FULL + " empreendimentos no mesmo perfil ✓</b>Este perfil está com " + biz + (biz === 1 ? " negócio" : " negócios") + ", dá para alternar entre eles, com a sacola compartilhada e o extrato separado por loja.";
           var binv = $("biz-upgrade-invite");
           if (binv) binv.classList.toggle("hidden", !(gratis && biz > PLAN_BIZ_LIMIT_FREE));
         }
@@ -4186,10 +4195,10 @@
             var fill = $("dz-bar-fill"); if (fill) fill.style.width = pctDz + "%";
             var barEl = $("dz-bar"); if (barEl) barEl.setAttribute("aria-valuenow", String(pctDz));
             var remain2 = Math.max(0, Math.ceil((end2 - dzNow()) / 86400000));
-            $("dz-title").textContent = dzExpired ? "🎁 Dia Zero encerrado — virou MEI Completo pago" : "🎁 Dia Zero ativo — contagem dos 6 meses grátis";
+            setIconText($("dz-title"), "gift", dzExpired ? "Dia Zero encerrado: virou MEI Completo pago" : "Dia Zero ativo, contagem dos 6 meses grátis");
             $("dz-txt").innerHTML = dzExpired
-              ? "Os 6 meses grátis do seu CNPJ novo acabaram. Sua loja <strong>segue com tudo do Completo liberado</strong> e a cobrança passa a ser a do plano pago: <strong>R$ 14,90/mês</strong> (ou R$ 149/ano). Confirma o pagamento para regularizar — cancelar volta a loja para o Grátis, sem apagar nada."
-              : "Você está usando <strong>tudo do Completo sem pagar</strong>: produtos ilimitados, NFS-e, DASN, DRE, cobrança, estoque, divulgação, IA e integrações. Quando a contagem zerar, o plano <strong>vira Completo pago automaticamente</strong> — com aviso 15 dias antes.";
+              ? "Os 6 meses grátis do seu CNPJ novo acabaram. Sua loja <strong>segue com tudo do Completo liberado</strong> e a cobrança passa a ser a do plano pago: <strong>R$ 14,90/mês</strong> (ou R$ 149/ano). Confirma o pagamento para regularizar: cancelar volta a loja para o Grátis, sem apagar nada."
+              : "Você está usando <strong>tudo do Completo sem pagar</strong>: produtos ilimitados, NFS-e, DASN, DRE, cobrança, estoque, divulgação, IA e integrações. Quando a contagem zerar, o plano <strong>vira Completo pago automaticamente</strong>, com aviso 15 dias antes.";
             $("dz-dates").textContent = "Começou em " + planFmtDate(dzStart) + " · termina em " + planFmtDate(end2) + (dzExpired ? " · encerrado" : " · faltam " + remain2 + (remain2 === 1 ? " dia" : " dias") + " (" + pctDz + "% do período usado)");
             var payBtn = $("btn-dz-pay"); if (payBtn) payBtn.classList.toggle("hidden", !dzExpired);
           }
@@ -4208,25 +4217,25 @@
           e.preventDefault(); e.stopPropagation();
           var b = sec.querySelector(".plan-lock-banner");
           if (b) b.scrollIntoView({ behavior: smoothBehavior(), block: "center" });
-          toast("🔒 " + GATED_SECTIONS[secKey].name + " é do MEI Completo (R$ 14,90/mês). No Grátis fica bloqueado — toca no convite para fazer upgrade.");
+          toast(GATED_SECTIONS[secKey].name + " é do MEI Completo (R$ 14,90/mês). No Grátis fica bloqueado: toca no convite para fazer upgrade.", null, "lock");
           return;
         }
         if (t.closest("#btn-dasn") || t.closest("#btn-relatorio") || t.closest("#btn-dasn-copy")) {
           e.preventDefault(); e.stopPropagation();
           var n = $("dasn-lock-note"); if (n) n.scrollIntoView({ behavior: smoothBehavior(), block: "center" });
-          toast("🔒 DASN-SIMEI é do MEI Completo. No Grátis, o DAS com guia e alerta continua liberado.");
+          toast("DASN-SIMEI é do MEI Completo. No Grátis, o DAS com guia e alerta continua liberado.", null, "lock");
           return;
         }
         if (t.closest("#btn-ia-das")) {
           e.preventDefault(); e.stopPropagation();
-          toast("🔒 A IA executora é da Controladoria IA — recurso do MEI Completo. No Grátis, gera a guia do DAS pelo botão normal aqui da seção.");
+          toast("A IA executora é da Controladoria IA, recurso do MEI Completo. No Grátis, gera a guia do DAS pelo botão normal aqui da seção.", null, "lock");
           return;
         }
         if (t.closest("#btn-add-product")) {
           if (planActiveCount() >= PLAN_PRODUCT_LIMIT) {
             e.preventDefault(); e.stopPropagation();
             var inv2 = $("prod-upgrade-invite"); if (inv2) { inv2.classList.remove("hidden"); inv2.scrollIntoView({ behavior: smoothBehavior(), block: "center" }); }
-            toast("🔒 Limite do Grátis: " + PLAN_PRODUCT_LIMIT + " produtos ativos. Publicar outro só com upgrade para o Completo — ou pausando um produto atual.");
+            toast("Limite do Grátis: " + PLAN_PRODUCT_LIMIT + " produtos ativos. Publicar outro só com upgrade para o Completo, ou pausando um produto atual.", null, "lock");
           }
           return;
         }
@@ -4236,7 +4245,7 @@
           var prod = PRODUCTS[rows.indexOf(adminRow)];
           if (prod && !prod.active && planActiveCount() >= PLAN_PRODUCT_LIMIT) {
             e.preventDefault(); e.stopPropagation();
-            toast("🔒 Limite do Grátis: já são " + PLAN_PRODUCT_LIMIT + " produtos ativos. Reativar " + prod.name + " só com upgrade — ou pausando outro produto antes.");
+            toast("Limite do Grátis: já são " + PLAN_PRODUCT_LIMIT + " produtos ativos. Reativar " + prod.name + " só com upgrade, ou pausando outro produto antes.", null, "lock");
           }
           return;
         }
@@ -4245,7 +4254,7 @@
           var target = ventureBtn.getAttribute("data-venture") || ventureBtn.getAttribute("data-biz") || ventureBtn.getAttribute("data-theme-btn");
           if (target && THEME_PROFILE[target] === currentProfileId && target !== planPrimaryBiz()) {
             e.preventDefault(); e.stopPropagation();
-            toast("🔒 2º empreendimento é do MEI Completo: no Grátis vale 1 negócio só neste perfil.");
+            toast("2º empreendimento é do MEI Completo: no Grátis vale 1 negócio só neste perfil.", null, "lock");
             if ($("view-owner") && !$("view-owner").classList.contains("hidden")) {
               showPanelSection("negocios");
               var binv2 = $("biz-upgrade-invite"); if (binv2) { binv2.classList.remove("hidden"); setTimeout(function () { binv2.scrollIntoView({ behavior: smoothBehavior(), block: "center" }); }, 80); }
@@ -4259,7 +4268,7 @@
           var mapped = (catSel && CAD_CATS[catSel.value]) ? CAD_CATS[catSel.value].theme : null;
           if (cadRes && !cadRes.classList.contains("hidden") && mapped && mapped !== currentThemeId) {
             e.preventDefault(); e.stopPropagation();
-            toast("🔒 Criar outro negócio com outra categoria é o 2º empreendimento — no Grátis vale 1 negócio só. O Completo libera até 2 no mesmo perfil.");
+            toast("Criar outro negócio com outra categoria é o 2º empreendimento, no Grátis vale 1 negócio só. O Completo libera até 2 no mesmo perfil.", null, "lock");
             var binv3 = $("biz-upgrade-invite"); if (binv3) binv3.classList.remove("hidden");
           }
           return;
@@ -4270,9 +4279,9 @@
         var t = e.target;
         if (t && t.closest && t.closest("[data-plan-upgrade]")) { goUpgrade(); }
       });
-      var dzSim30 = $("btn-dz-sim30"); if (dzSim30) dzSim30.addEventListener("click", function () { dzSimDays += 30; applyPlanGates(); toast(dzExpired ? "🎁 Relógio adiantado: o Dia Zero já encerrou nesta simulação." : "🕐 Relógio adiantado em 30 dias — confere a contagem do Dia Zero."); });
-      var dzSimEnd = $("btn-dz-sim-end"); if (dzSimEnd) dzSimEnd.addEventListener("click", function () { var end3 = dzEndDate(); if (end3) { dzSimDays = Math.ceil((end3 - new Date()) / 86400000) + 1; } applyPlanGates(); toast("🎁 Fim dos 6 meses simulado: o Dia Zero virou MEI Completo pago."); });
-      var dzReset = $("btn-dz-reset"); if (dzReset) dzReset.addEventListener("click", function () { dzSimDays = 0; dzExpired = false; dzToastShown = false; applyPlanGates(); toast("🕐 Relógio de volta ao dia da ativação do Dia Zero."); });
+      var dzSim30 = $("btn-dz-sim30"); if (dzSim30) dzSim30.addEventListener("click", function () { dzSimDays += 30; applyPlanGates(); toast(dzExpired ? "<svg class='ic' aria-hidden='true'><use href='#i-gift'/></svg> Relógio adiantado: o Dia Zero já encerrou nesta simulação." : "<svg class='ic' aria-hidden='true'><use href='#i-clock'/></svg> Relógio adiantado em 30 dias, confere a contagem do Dia Zero."); });
+      var dzSimEnd = $("btn-dz-sim-end"); if (dzSimEnd) dzSimEnd.addEventListener("click", function () { var end3 = dzEndDate(); if (end3) { dzSimDays = Math.ceil((end3 - new Date()) / 86400000) + 1; } applyPlanGates(); toast("Fim dos 6 meses simulado: o Dia Zero virou MEI Completo pago.", null, "gift"); });
+      var dzReset = $("btn-dz-reset"); if (dzReset) dzReset.addEventListener("click", function () { dzSimDays = 0; dzExpired = false; dzToastShown = false; applyPlanGates(); toast("Relógio de volta ao dia da ativação do Dia Zero.", null, "clock"); });
       var dzPay = $("btn-dz-pay"); if (dzPay) dzPay.addEventListener("click", function () { goUpgrade(); });
       var _renderPlanosForGates = renderPlanos;
       renderPlanos = function () { _renderPlanosForGates(); applyPlanGates(); };
@@ -4398,13 +4407,13 @@
           $("sw-brand").style.background = merchant.colors.brand;
           $("sw-deep").style.background = merchant.colors.deep;
           $("sw-soft").style.background = merchant.colors.soft;
-          $("brand-status").textContent = "Logo aplicada — capa e botões nas cores da sua marca ✓";
+          $("brand-status").textContent = "Logo aplicada: capa e botões nas cores da sua marca ✓";
         } else {
-          $("brand-status").textContent = "Nenhuma logo ainda — identidade padrão da demonstração";
+          $("brand-status").textContent = "Nenhuma logo ainda: identidade padrão da demonstração";
         }
         var signup = $("btn-merchant-signup");
         if (signup) signup.textContent = merchant && merchant.name
-          ? "Abrir meu painel — " + merchant.name + " →"
+          ? "Abrir meu painel: " + merchant.name + " →"
           : "Cadastre sua loja →";
       }
       function applyMerchantBrand() {
@@ -4414,7 +4423,7 @@
           $("store-name-display").textContent = merchant.name;
           $("sf-name").value = merchant.name;
           var panelH = document.querySelector(".panel-head h2");
-          if (panelH) panelH.textContent = "Área do lojista — " + merchant.name;
+          if (panelH) panelH.textContent = "Área do lojista: " + merchant.name;
           var sideName = $("side-store-name");
           if (sideName) sideName.textContent = merchant.name + " · sua loja";
           var splashName = $("splash-name");
@@ -4422,7 +4431,7 @@
           var aboutT = $("about-title");
           if (aboutT) aboutT.textContent = "Sobre a " + merchant.name;
           var footerStore = $("footer-store");
-          if (footerStore) footerStore.textContent = "Catálogo de " + merchant.name + " — demonstração (beta) do app para MEI.";
+          if (footerStore) footerStore.textContent = "Catálogo de " + merchant.name + ", demonstração (beta) do app para MEI.";
         }
         if (merchant.segment) $("store-segment-display").textContent = merchant.segment;
         if (merchant.whatsapp) $("sf-wa").value = merchant.whatsapp;
@@ -4487,7 +4496,7 @@
         merchant.logo = null; merchant.colors = null;
         saveMerchant();
         applyTheme(currentThemeId, true); /* restaura paleta/avatar do tema; o cadastro continua */
-        toast("Logo removida — o catálogo voltou à identidade padrão da demonstração.");
+        toast("Logo removida: o catálogo voltou à identidade padrão da demonstração.");
       });
       $("brand-view-client").addEventListener("click", function () { switchView("client"); });
 
@@ -4527,7 +4536,7 @@
         $("entry-error").classList.remove("show");
         var markImg = $("entry-mark-img"), markLetter = $("entry-mark-letter");
         if (merchant && merchant.logo) { markImg.src = merchant.logo; markImg.hidden = false; markLetter.hidden = true; }
-        else { markImg.hidden = true; markLetter.hidden = false; markLetter.textContent = registered ? merchantInitial() : "🏪"; }
+        else { markImg.hidden = true; markLetter.hidden = false; if (registered) markLetter.textContent = merchantInitial(); else markLetter.innerHTML = iconSvg("store"); }
         switchView("entry");
         if (!registered) setTimeout(function () { $("entry-name").focus(); }, 60);
       }
@@ -4535,7 +4544,7 @@
         switchView("owner");
         showPanelSection("loja");
         var lbl = $("stb-current");
-        if (lbl) lbl.textContent = "🏪 Minha loja";
+        if (lbl) lbl.textContent = "Minha loja";
         window.scrollTo({ top: 0, behavior: smoothBehavior() });
       }
       $("entry-form").addEventListener("submit", function () {
@@ -4547,7 +4556,7 @@
           err.classList.add("show"); $("entry-name").focus(); return;
         }
         if (waDigits.length < 10) {
-          err.textContent = "Confere o WhatsApp da loja — precisa do DDD + número (ex.: (71) 99999-9999).";
+          err.textContent = "Confere o WhatsApp da loja: precisa do DDD + número (ex.: (71) 99999-9999).";
           err.classList.add("show"); $("entry-wa").focus(); return;
         }
         err.classList.remove("show");
@@ -4560,7 +4569,7 @@
         applyMerchantBrand();
         enterPanel();
         toast(isNew
-          ? "Loja criada ✓ Agora sobe a sua logo aqui em Minha loja — a capa do catálogo nasce com as cores dela."
+          ? "Loja criada ✓ Agora sobe a sua logo aqui em Minha loja, a capa do catálogo nasce com as cores dela."
           : "Dados salvos ✓ Você está no painel da " + name + ".");
       });
       $("btn-entry-continue").addEventListener("click", enterPanel);
@@ -4594,8 +4603,8 @@
       renderFinancas();
       renderEstoquePDV();
       updateConcNote();
-      aiAddMsg("<p>Oi! Eu sou a <strong>controladoria da tua empresa</strong> 🤖 — não só respondo perguntas: eu olho teu caixa, estoque, pedidos e MEI, te digo <strong>onde focar</strong>, monto teu <strong>passo a passo</strong> e <strong>te aviso sozinha</strong> quando algo precisa de cuidado.</p><p>Pergunta do jeito que você falaria: “como está minha empresa?”, “o que devo focar esta semana?”, “como vender mais sem bagunçar o caixa?” — ou toca numa pergunta pronta. Por onde começamos?</p>", "bot");
-      waAddMsg("Oi! Sou a controladoria da " + storeName + " 🤖 Te aviso por aqui quando o estoque apertar, o DAS chegar ou um pedido ficar parado — e respondo suas perguntas com os números da loja. (Conversa simulada no protótipo.)", "bot");
+      aiAddMsg("<p>Oi! Eu sou a <strong>controladoria da tua empresa</strong>, não só respondo perguntas: eu olho teu caixa, estoque, pedidos e MEI, te digo <strong>onde focar</strong>, monto teu <strong>passo a passo</strong> e <strong>te aviso sozinha</strong> quando algo precisa de cuidado.</p><p>Pergunta do jeito que você falaria: “como está minha empresa?”, “o que devo focar esta semana?”, “como vender mais sem bagunçar o caixa?”, ou toca numa pergunta pronta. Por onde começamos?</p>", "bot");
+      waAddMsg("Oi! Sou a controladoria da " + storeName + " 🤖 Te aviso por aqui quando o estoque apertar, o DAS chegar ou um pedido ficar parado, e respondo suas perguntas com os números da loja. (Conversa simulada no protótipo.)", "bot");
       (function () { var lowInit = PRODUCTS.filter(function (p) { return p.active && p.stock <= 2; })[0]; if (lowInit) waAddMsg("🔔 Aviso proativo: o " + lowInit.name + " está com só " + lowInit.stock + " unidade(s) em estoque. Quer repor hoje ou pauso o anúncio por enquanto?", "bot"); })();
 
       /* ---------- Legal, conta, consentimento e PWA (correções de loja de apps) ---------- */
@@ -4614,13 +4623,13 @@
         iaConsentBtn.setAttribute("aria-pressed", on ? "true" : "false");
         var note = $("ia-consent-note");
         if (note) note.innerHTML = on
-          ? "Consentimento da IA: <strong>ligado</strong> — a Controladoria pode usar vendas, estoque, caixa e obrigações da loja nos diagnósticos e avisos. Neste protótipo, nada sai do seu dispositivo."
-          : "Consentimento da IA: <strong>desligado</strong> — a IA não usa os dados da sua loja.";
+          ? "Consentimento da IA: <strong>ligado</strong>: a Controladoria pode usar vendas, estoque, caixa e obrigações da loja nos diagnósticos e avisos. Neste protótipo, nada sai do seu dispositivo."
+          : "Consentimento da IA: <strong>desligado</strong>, a IA não usa os dados da sua loja.";
         var st = $("ia-consent-state");
         if (st) st.textContent = on
-          ? "ligado no Perfil — a controladoria usa vendas, estoque, caixa e obrigações da loja, e neste protótipo nada sai do seu dispositivo."
-          : "desligado — a IA só usa os dados da sua loja com a sua permissão, ligada no Perfil → “Privacidade, termos e sua conta”. Neste protótipo, a IA é simulada e nada sai do seu dispositivo.";
-        toast(on ? "Consentimento da IA ligado — você pode desligar quando quiser aqui no Perfil." : "Consentimento da IA desligado — a IA não usa os dados da sua loja.");
+          ? "ligado no Perfil, a controladoria usa vendas, estoque, caixa e obrigações da loja, e neste protótipo nada sai do seu dispositivo."
+          : "desligado, a IA só usa os dados da sua loja com a sua permissão, ligada no Perfil → “Privacidade, termos e sua conta”. Neste protótipo, a IA é simulada e nada sai do seu dispositivo.";
+        toast(on ? "Consentimento da IA ligado: você pode desligar quando quiser aqui no Perfil." : "Consentimento da IA desligado, a IA não usa os dados da sua loja.");
       });
       /* Conta de teste para avaliação — preenche o CPF de teste no fluxo de sempre */
       var testAcctBtn = $("btn-test-acct");
@@ -4630,13 +4639,13 @@
         var choice = $("mei-choice-cpf"); if (choice) choice.click();
         var inp = $("mei-cpf-input"); if (inp) inp.value = "123.456.789-00";
         var verify = $("btn-verify-cpf"); if (verify) verify.click();
-        toast("🧪 Conta de teste: CPF de demonstração identificado — escolhe o caminho (pessoa física ou abertura guiada) para entrar na loja Lualinz.");
+        toast("Conta de teste: CPF de demonstração identificado, escolhe o caminho (pessoa física ou abertura guiada) para entrar na loja Lualinz.", null, "flask");
       });
       /* Excluir conta — confirmação em duas etapas; apaga os dados locais da sessão */
       var delBtn = $("btn-delete-acct"), delBox = $("delete-acct-confirm");
       if (delBtn && delBox) delBtn.addEventListener("click", function () { delBox.classList.remove("hidden"); delBtn.classList.add("hidden"); });
       var delNo = $("btn-delete-acct-no");
-      if (delNo && delBox) delNo.addEventListener("click", function () { delBox.classList.add("hidden"); delBtn.classList.remove("hidden"); toast("Exclusão cancelada — sua conta e sua loja continuam como estão."); });
+      if (delNo && delBox) delNo.addEventListener("click", function () { delBox.classList.add("hidden"); delBtn.classList.remove("hidden"); toast("Exclusão cancelada: sua conta e sua loja continuam como estão."); });
       var delYes = $("btn-delete-acct-yes");
       if (delYes) delYes.addEventListener("click", function () {
         toast("Conta excluída: os dados locais desta conta e desta loja foram apagados. A demonstração vai reiniciar do zero…");
@@ -4646,8 +4655,8 @@
       var restoreBtn = $("btn-pl-restore");
       if (restoreBtn) restoreBtn.addEventListener("click", function () {
         toast(plActivePlan === "completo" || plActivePlan === "diazero"
-          ? "↩️ Restaurar compras (simulação): sua assinatura já está ativa neste aparelho — nada a restaurar."
-          : "↩️ Restaurar compras (simulação): nenhuma compra anterior encontrada — neste protótipo a assinatura é externa (Mercado Pago/Pix) e nada foi comprado de verdade. A restauração real via IAP chega no app nativo da Onda 2.");
+          ? "↩️ Restaurar compras (simulação): sua assinatura já está ativa neste aparelho, nada a restaurar."
+          : "↩️ Restaurar compras (simulação): nenhuma compra anterior encontrada, neste protótipo a assinatura é externa (Mercado Pago/Pix) e nada foi comprado de verdade. A restauração real via IAP chega no app nativo da Onda 2.");
       });
       /* PWA — registra o service worker do app (cache dos arquivos do catálogo) */
       if ("serviceWorker" in navigator) {
@@ -4672,12 +4681,12 @@
         {
           icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 8h15l-1.2 12.2a1.8 1.8 0 0 1-1.8 1.6H7.5a1.8 1.8 0 0 1-1.8-1.6Z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg>',
           title: "Monte sua sacola",
-          text: "Tocou em Adicionar, a peça entra na sacola — e o botão + na foto adiciona direto, sem sair da vitrine. O total se monta sozinho."
+          text: "Tocou em Adicionar, a peça entra na sacola, e o botão + na foto adiciona direto, sem sair da vitrine. O total se monta sozinho."
         },
         {
           icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 21l1.9-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg>',
           title: "Feche pelo WhatsApp",
-          text: "No fim, o pedido vai pronto para o WhatsApp da loja. Dá para pagar na hora no Pix ou no link — sem esperar a lojista responder."
+          text: "No fim, o pedido vai pronto para o WhatsApp da loja. Dá para pagar na hora no Pix ou no link, sem esperar a lojista responder."
         }
       ];
       var tourIdx = 0, tourDone = false;
@@ -4797,7 +4806,7 @@
         fb.hidden = false;
         fb.classList.toggle("err", n === 0);
         fb.textContent = n === 0
-          ? "Nenhum resultado para “" + term + "” — tenta “colar”, “pulseira” ou “conjunto”, ou limpa a busca."
+          ? "Nenhum resultado para “" + term + "”, tenta “colar”, “pulseira” ou “conjunto”, ou limpa a busca."
           : n + (n === 1 ? " resultado" : " resultados") + " para “" + term + "”";
       }
       (function initSearchFeedback() {
