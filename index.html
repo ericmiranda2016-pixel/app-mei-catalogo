@@ -28,11 +28,11 @@
     <meta property="og:title" content="Lualinz — Bijuterias artesanais feitas à mão" />
     <meta property="og:description" content="Miçangas e cristais feitos à mão em Salvador, BA. Pronta entrega e encomendas em 3 a 5 dias úteis — peça pelo WhatsApp." />
     <meta property="og:image" content="https://ericmiranda2016-pixel.github.io/app-mei-catalogo/assets/og-lualinz.jpg" />
+    <meta property="og:url" content="https://ericmiranda2016-pixel.github.io/app-mei-catalogo/" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Lualinz — bijuterias artesanais de miçangas e cristais, com o Conjunto Uva ao lado" />
-    <meta property="og:locale" content="pt_BR" /> <
-                                                    meta property="og:url" content="https://ericmiranda2016-pixel.github.io/app-mei-catalogo/" />
+    <meta property="og:locale" content="pt_BR" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Lualinz — Bijuterias artesanais feitas à mão" />
     <meta name="twitter:description" content="Miçangas e cristais feitos à mão em Salvador, BA. Pronta entrega e encomendas em 3 a 5 dias úteis — peça pelo WhatsApp." />
@@ -205,10 +205,25 @@
 
 
 
+        <!-- ÁREA DO LOJISTA — entrada clara no fim da vitrine, para qualquer
+             visitante: quem tem loja cadastra a empresa e cai no painel dela;
+             a cliente continua vendo só o catálogo. -->
+        <section class="merchant-cta" aria-label="Área do lojista">
+          <div class="mc-txt">
+            <p class="mc-kicker">Área do lojista</p>
+            <h2>Tem uma loja? Monte seu catálogo assim.</h2>
+            <p>Cadastre sua empresa, suba a sua logo e a capa do catálogo nasce com as cores dela — sem escolher cor na mão. A cliente pede pelo WhatsApp e você acompanha tudo no seu painel.</p>
+          </div>
+          <div class="mc-actions">
+            <button type="button" class="btn btn-gold" id="btn-merchant-signup">Cadastre sua loja →</button>
+            <button type="button" class="btn btn-ghost" id="btn-merchant-login">Já tenho loja — entrar no painel</button>
+          </div>
+        </section>
+
         <footer>
           <span id="footer-store">Catálogo de demonstração da Lualinz — preços e estoque são os combinados para o protótipo.</span>
           <br />
-          <button type="button" class="owner-link" id="btn-owner-link">Sou a lojista — abrir o painel da minha loja →</button>
+          <button type="button" class="owner-link" id="btn-owner-link">Área do lojista — entrar ou cadastrar minha loja →</button>
           <div class="legal-links">
             <button type="button" class="legal-link" data-legal="termos">Termos de Uso</button>
             <button type="button" class="legal-link" data-legal="privacidade">Política de Privacidade</button>
@@ -796,8 +811,62 @@
 
         <!-- PROCESSO DE INFORMAÇÕES DA LOJA -->
         <section class="box psec" data-panel-section="loja" aria-label="Informações da loja" style="margin-top:18px">
-          <h3>🏪 Informações da loja — o que aparece lá em cima para a cliente</h3>
-          <p style="color:var(--ink-soft);margin:0 0 16px;font-size:.95rem">Este é o cadastro da loja dentro do app. Edita qualquer campo e volta na <strong>Visão da cliente</strong>: o nome, a bio, a cidade, o horário e o Instagram já vão estar atualizados no cabeçalho.</p>
+          <h3>🏪 Minha loja — sua conta e seu catálogo público</h3>
+          <p style="color:var(--ink-soft);margin:0 0 16px;font-size:.95rem">Aqui mora a identidade da sua loja. <strong>Seu painel</strong> (esta tela) só você vê; <strong>seu catálogo público</strong> é a vitrine que a cliente abre — logo, capa, nome, bio e produtos.</p>
+
+          <!-- LOGO -> IDENTIDADE: sobe a logo, a cor dominante é extraída
+               dela e gera a capa + a cor de ação do catálogo. Sem logo,
+               vale a identidade padrão da demonstração. -->
+          <div class="brand-box" aria-label="Logo e identidade da loja">
+            <div class="brand-step">
+              <span class="brand-num" aria-hidden="true">1</span>
+              <div><b>Sua conta — suba a logo da empresa</b>
+              <p>Você não escolhe cor na mão: o app lê a cor dominante da sua logo e gera a capa de fundo e a cor dos botões do seu catálogo.</p></div>
+            </div>
+            <div class="brand-upload">
+              <div class="brand-logo-prev" id="brand-logo-prev" aria-hidden="true"><span id="brand-logo-letter">L</span><img id="brand-logo-img" alt="" hidden /></div>
+              <div class="brand-upload-txt">
+                <b id="brand-status">Nenhuma logo ainda — identidade padrão da demonstração</b>
+                <span>PNG ou JPG da sua logo, de preferência quadrada e com fundo transparente ou branco.</span>
+                <div class="brand-actions">
+                  <label class="btn btn-vinho brand-file-label">Subir minha logo
+                    <input type="file" id="brand-logo-input" accept="image/*" class="sr-only" aria-label="Escolher o arquivo da logo da loja" />
+                  </label>
+                  <button type="button" class="btn btn-line" id="brand-remove" hidden>Remover logo</button>
+                </div>
+                <div class="brand-swatches" id="brand-swatches" hidden aria-live="polite">
+                  <figure><i id="sw-brand"></i><figcaption>Cor da logo</figcaption></figure>
+                  <figure><i id="sw-deep"></i><figcaption>Capa gerada</figcaption></figure>
+                  <figure><i id="sw-soft"></i><figcaption>Tom suave</figcaption></figure>
+                </div>
+              </div>
+            </div>
+
+            <div class="brand-step">
+              <span class="brand-num" aria-hidden="true">2</span>
+              <div><b>Seu catálogo público — como a cliente vê</b>
+              <p>Prévia ao vivo da vitrine com a sua logo e a capa gerada. Mudou aqui, mudou lá.</p></div>
+            </div>
+            <div class="brand-preview" id="brand-preview" aria-label="Prévia do catálogo público">
+              <div class="bp-cover">
+                <div class="bp-row">
+                  <div class="bp-ava" aria-hidden="true"><span id="bp-letter">L</span><img id="bp-logo" alt="" hidden /></div>
+                  <div style="flex:1;min-width:0">
+                    <h4 id="bp-name">Lualinz</h4>
+                    <p id="bp-bio">Bijuterias artesanais de miçangas e cristais, feitas à mão em Salvador.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="bp-prod">
+                <img src="assets/conjunto-uva.webp" alt="" aria-hidden="true" />
+                <div class="bp-info"><b id="bp-prod-name">Conjunto Uva</b><span id="bp-prod-price">R$ 80,00</span></div>
+                <button type="button" class="bp-add" id="bp-add" tabindex="-1" aria-hidden="true">Adicionar</button>
+              </div>
+            </div>
+            <button type="button" class="btn-publish" id="brand-view-client">Ver meu catálogo como a cliente →</button>
+            <p class="brand-note">Demonstração (beta): cadastro, logo e cores ficam salvos só neste aparelho — a conta definitiva vem com o app. Os produtos exibidos são os da loja de demonstração (Lualinz) até você cadastrar os seus em Produtos.</p>
+          </div>
+
           <form class="store-form" id="store-form" onsubmit="return false">
             <div class="field"><label for="sf-name">Nome da loja *</label><input id="sf-name" value="Lualinz" maxlength="40"></div>
             <div class="field"><label for="sf-cat">Categoria do negócio (veio do cadastro)</label>
@@ -838,7 +907,7 @@
             <div class="field full"><label for="sf-bio">Descrição curta (bio da loja)</label><input id="sf-bio" value="Bijuterias artesanais de miçangas e cristais, feitas à mão em Salvador. Peças únicas, sob encomenda e a pronta entrega."></div>
             <div class="field"><label for="sf-city">Cidade / Estado</label><input id="sf-city" value="Salvador · BA"></div>
             <div class="field"><label for="sf-hours">Horário de funcionamento</label><input id="sf-hours" value="Seg a sáb · 9h às 18h"></div>
-            <div class="field"><label for="sf-wa">WhatsApp da loja</label><input id="sf-wa" placeholder="(71) 9____-____" value=""><small style="color:var(--ink-soft)">No protótipo fica em branco de propósito — no app real é este número que recebe o pedido.</small></div>
+            <div class="field"><label for="sf-wa">WhatsApp da loja</label><input id="sf-wa" placeholder="(71) 9____-____" value=""><small style="color:var(--ink-soft)">É este número que recebe o pedido da cliente, já montado.</small></div>
             <div class="field"><label for="sf-delivery">Entrega</label><select id="sf-delivery"><option>Entrega local e retirada</option><option>Só retirada</option><option>Entrega local, retirada e Correios</option></select></div>
           </form>
           <div class="form-note" style="margin-top:14px">✓ <strong>Fluxo completo:</strong> Cadastro da loja → Catálogo → Pedido no WhatsApp → Painel → Alertas do MEI. É esse passo a passo que o onboarding do app vai guiar em menos de 5 minutos.</div>
@@ -2151,6 +2220,70 @@
               </div>
             </footer>
           </div>
+        </div>
+      </main>
+
+      <!-- ================= ENTRADA DO LOJISTA =================
+           Tela própria da conta da empresa, separada da vitrine: nome da
+           loja, WhatsApp e segmento. Ao entrar, o lojista cai no painel
+           dele (Minha loja), não no catálogo da cliente. -->
+      <main id="view-entry" class="hidden">
+        <div class="entry-wrap">
+          <button type="button" class="entry-back" id="btn-entry-back">← Voltar ao catálogo</button>
+          <div class="entry-head">
+            <div class="entry-mark" id="entry-mark" aria-hidden="true"><span id="entry-mark-letter">🏪</span><img id="entry-mark-img" alt="" hidden /></div>
+            <h2 id="entry-title">Área do lojista</h2>
+            <p id="entry-sub">Cadastre sua empresa em menos de um minuto e monte o catálogo da sua loja. Depois é só subir a logo: a capa nasce com as cores dela.</p>
+          </div>
+
+          <div class="entry-card">
+            <div class="entry-continue" id="entry-continue" hidden>
+              <div class="ec-txt">
+                <b id="entry-continue-name">Sua loja já está cadastrada neste aparelho</b>
+                <span>Entre direto no seu painel ou ajuste os dados abaixo.</span>
+              </div>
+              <button type="button" class="btn btn-vinho" id="btn-entry-continue">Entrar no meu painel →</button>
+            </div>
+
+            <form id="entry-form" onsubmit="return false" novalidate>
+              <div class="field">
+                <label for="entry-name">Nome da loja *</label>
+                <input id="entry-name" maxlength="40" autocomplete="organization" placeholder="Ex.: Padaria do Zé, Lualinz, Moda da Lu…" />
+              </div>
+              <div class="field">
+                <label for="entry-wa">WhatsApp da loja *</label>
+                <input id="entry-wa" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="(71) 99999-9999" />
+                <small>É para este número que o pedido da cliente chega, já montado.</small>
+              </div>
+              <div class="field">
+                <label for="entry-segment">Segmento da loja</label>
+                <select id="entry-segment">
+                  <option>Bijuterias e artesanato</option>
+                  <option>Moda e roupas</option>
+                  <option>Calçados</option>
+                  <option>Alimentação e lanches</option>
+                  <option>Doces, bolos e confeitaria</option>
+                  <option>Beleza e estética</option>
+                  <option>Papelaria, presentes e lembrancinhas</option>
+                  <option>Casa, decoração e utilidades</option>
+                  <option>Eletrônicos e acessórios</option>
+                  <option>Infantil e bebê</option>
+                  <option>Pet</option>
+                  <option>Serviços e manutenção</option>
+                  <option>Outro</option>
+                </select>
+              </div>
+              <p class="entry-error" id="entry-error" role="alert"></p>
+              <button type="submit" class="entry-submit" id="entry-submit">Criar minha loja e entrar no painel →</button>
+            </form>
+
+            <div class="entry-split" aria-label="Diferença entre painel e catálogo">
+              <div><b>🔒 Seu painel (sua conta)</b>Só você vê: cadastro, logo, produtos, pedidos e caixa.</div>
+              <div><b>🛍️ Seu catálogo público</b>O que a cliente vê: logo, capa, nome, bio e produtos — com pedido no seu WhatsApp.</div>
+            </div>
+          </div>
+
+          <p class="beta-note">Demonstração (beta): nesta fase o cadastro fica salvo só neste aparelho. A conta definitiva, com acesso de qualquer celular, vem com o lançamento do app.</p>
         </div>
       </main>
     </div>
