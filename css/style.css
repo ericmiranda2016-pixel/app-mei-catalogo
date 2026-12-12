@@ -112,10 +112,10 @@
       .switcher {
         margin-left: auto; display: flex; gap: 4px;
         background: var(--surface-2); border: 1px solid var(--line);
-        border-radius: 999px; padding: 4px;
+        border-radius: 16px; padding: 4px;
       }
       .switcher button {
-        border: 0; border-radius: 999px; padding: 8px 16px; min-height: 40px;
+        border: 0; border-radius: 12px; padding: 8px 16px; min-height: 40px;
         background: transparent; color: var(--ink-soft); font-weight: 600;
       }
       .switcher button[aria-pressed="true"] {
@@ -151,7 +151,7 @@
       }
       .cover-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
       .btn {
-        border: 0; border-radius: 999px; padding: 10px 18px; min-height: 44px;
+        border: 0; border-radius: var(--r-ctrl, 16px); padding: 10px 18px; min-height: 44px;
         font-weight: 700; display: inline-flex; align-items: center; gap: 8px;
         text-decoration: none;
       }
@@ -166,7 +166,7 @@
       .search {
         display: flex; align-items: center; gap: 10px;
         background: var(--surface); border: 1.5px solid var(--line);
-        border-radius: 999px; padding: 4px 8px 4px 18px;
+        border-radius: 14px; padding: 4px 8px 4px 18px;
       }
       .search input {
         flex: 1; border: 0; background: transparent; color: var(--ink);
@@ -268,7 +268,7 @@
       .sheet-price { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 1.5rem; color: var(--folha); margin-top: 14px; }
       .sheet-desc { color: var(--ink-soft); margin: 8px 0 0; }
       .qty-row { display: flex; align-items: center; gap: 14px; margin-top: 18px; flex-wrap: wrap; }
-      .qty { display: inline-flex; align-items: center; gap: 4px; border: 1.5px solid var(--line); border-radius: 999px; padding: 4px; }
+      .qty { display: inline-flex; align-items: center; gap: 4px; border: 1.5px solid var(--line); border-radius: 14px; padding: 4px; }
       .qty button {
         width: 40px; height: 40px; border-radius: 50%; border: 0;
         background: var(--surface-2); color: var(--ink); font-size: 1.2rem; font-weight: 700;
@@ -351,7 +351,7 @@
       .order .o-actions { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
       .order .o-actions button {
         border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
-        border-radius: 999px; padding: 8px 14px; min-height: 40px; font-weight: 700;
+        border-radius: 12px; padding: 8px 14px; min-height: 40px; font-weight: 700;
       }
       .order .o-actions button.primary { background: var(--folha); border-color: var(--folha); color: #fff; }
       .admin-item { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
@@ -373,7 +373,7 @@
       .toggle-label { font-size: .78rem; font-weight: 700; color: var(--ink-soft); text-align: right; min-width: 74px; }
 
       /* ---------- Cabeçalho oficial da loja ---------- */
-      .store-banner{height:8px;background:linear-gradient(90deg,var(--gold),var(--vinho),var(--folha));}
+      .store-banner{height:8px;background:linear-gradient(90deg,var(--vinho) 0 62%,var(--gold) 62% 100%);}
       .store-status{display:inline-flex;align-items:center;gap:7px;background:#e8f7ee;color:#166534;border:1px solid #bbf7d0;padding:6px 11px;border-radius:999px;font-size:.82rem;font-weight:800}
       .store-status i{width:8px;height:8px;background:#22c55e;border-radius:50%;display:block;box-shadow:0 0 0 4px rgba(34,197,94,.18)}
       .store-rating{font-size:.9rem;color:#f3ddc8}
@@ -438,7 +438,7 @@
       .photo-drop .pd-txt{flex:1;min-width:0}
       .photo-drop .pd-txt b{display:block;font-size:.95rem}
       .photo-drop .pd-txt span{font-size:.85rem;color:var(--ink-soft)}
-      .photo-drop label{display:inline-block;margin-top:8px;background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;min-height:40px}
+      .photo-drop label{display:inline-block;margin-top:8px;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:700;cursor:pointer;min-height:40px}
       .prod-form{display:grid;gap:12px}
       @media(min-width:700px){.prod-form{grid-template-columns:1fr 1fr}.prod-form .full{grid-column:1/-1}}
       .prod-form .field{margin-top:0}
@@ -464,7 +464,7 @@
       .share-opt .so-ico{width:40px;height:40px;border-radius:11px;background:var(--surface-2);display:grid;place-items:center;font-size:1.15rem;flex:none}
       .share-opt b{display:block;font-size:.98rem}
       .share-opt p{margin:2px 0 10px;color:var(--ink-soft);font-size:.88rem}
-      .share-opt button,.share-opt a.btn-mini{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 14px;min-height:38px;font-weight:700;text-decoration:none;display:inline-block;font-size:.9rem;cursor:pointer}
+      .share-opt button,.share-opt a.btn-mini{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:7px 14px;min-height:38px;font-weight:700;text-decoration:none;display:inline-block;font-size:.9rem;cursor:pointer}
       .pay-section{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
       .pay-section h3{margin:0 0 4px;font-size:1.05rem}
       .pay-section>p{margin:0 0 12px;color:var(--ink-soft);font-size:.92rem}
@@ -474,7 +474,7 @@
       /* ---------- Personalização por tipo de negócio ---------- */
       .theme-strip{max-width:1120px;margin:0 auto;padding:0 16px 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
       .theme-strip .ts-label{font-size:.8rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft)}
-      .theme-strip button{border:1.5px solid var(--line);background:var(--surface);color:var(--ink-soft);border-radius:999px;padding:7px 13px;min-height:38px;font-weight:700;font-size:.9rem}
+      .theme-strip button{border:1.5px solid var(--line);background:var(--surface);color:var(--ink-soft);border-radius:12px;padding:7px 13px;min-height:38px;font-weight:700;font-size:.9rem}
       .theme-strip button[aria-pressed="true"]{background:var(--vinho);border-color:var(--vinho);color:#fff}
       .card-meta{font-size:.86rem;color:var(--ink-soft)}
       .grid.layout-lista{grid-template-columns:1fr}
@@ -502,7 +502,7 @@
       .slug-row .slug-input input:focus{outline:none}
       .slug-row .slug-input:focus-within{border-color:var(--gold)}
       .layout-btns{display:flex;gap:8px;flex-wrap:wrap}
-      .layout-btns button{border:1.5px solid var(--line);background:var(--surface);color:var(--ink-soft);border-radius:999px;padding:8px 15px;min-height:40px;font-weight:700}
+      .layout-btns button{border:1.5px solid var(--line);background:var(--surface);color:var(--ink-soft);border-radius:12px;padding:8px 15px;min-height:40px;font-weight:700}
       .layout-btns button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
       .theme-changes{background:var(--surface-2);border-radius:14px;padding:14px 16px;font-size:.93rem}
       .theme-changes ul{margin:8px 0 0;padding-left:18px;color:var(--ink-soft)}
@@ -514,7 +514,7 @@
       .profile-bar .pb-owner strong{display:block;font-size:1rem}
       .profile-bar .pb-owner span{color:var(--ink-soft);font-size:.9rem}
       .pb-tabs{display:flex;gap:8px;flex-wrap:wrap}
-      .pb-tabs button{border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:999px;padding:9px 16px;min-height:42px;font-weight:800}
+      .pb-tabs button{border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:12px;padding:9px 16px;min-height:42px;font-weight:800}
       .pb-tabs button[aria-pressed="true"]{background:var(--vinho);border-color:var(--vinho);color:#fff}
       .cart-group-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:16px;padding:10px 12px;background:var(--surface-2);border-radius:12px}
       .cart-group-head b{font-size:1rem}
@@ -537,7 +537,7 @@
       .tl-step.now .tl-dot{background:var(--surface);border-color:var(--folha);color:var(--folha);box-shadow:0 0 0 4px var(--wa-bubble)}
       .tl-step span{display:block;margin-top:5px;font-size:.7rem;font-weight:700;color:var(--ink-soft);line-height:1.2}
       .tl-step.done span,.tl-step.now span{color:var(--ink)}
-      .order .o-actions a.btn-mini{display:inline-flex;align-items:center;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;font-weight:700;text-decoration:none;font-size:.92rem}
+      .order .o-actions a.btn-mini{display:inline-flex;align-items:center;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:8px 14px;min-height:40px;font-weight:700;text-decoration:none;font-size:.92rem}
       .order .o-actions a.btn-mini.wa{background:var(--wa);border-color:var(--wa);color:#fff}
       .order .o-actions a.btn-mini.charge{background:var(--vinho);border-color:var(--vinho);color:#fff}
       .crm-grid{display:grid;gap:16px;margin-top:16px}
@@ -555,7 +555,7 @@
       .client-history div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
       .client-history div b{color:var(--ink);white-space:nowrap}
       .client-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-      .client-actions a,.client-actions button{display:inline-flex;align-items:center;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;font-weight:700;text-decoration:none;font-size:.9rem;cursor:pointer}
+      .client-actions a,.client-actions button{display:inline-flex;align-items:center;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:8px 14px;min-height:40px;font-weight:700;text-decoration:none;font-size:.9rem;cursor:pointer}
       .client-actions a.wa{background:var(--wa);border-color:var(--wa);color:#fff}
       .client-actions a.charge{background:var(--vinho);border-color:var(--vinho);color:#fff}
       .crm-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
@@ -631,7 +631,7 @@
       .cad-next ol{margin:6px 0 0;padding-left:20px;color:var(--ink-soft)}
       .cad-next ol li{margin:3px 0}
       /* ---------- Caixa simples com Pix ---------- */
-      .caixa-hero{background:linear-gradient(135deg,var(--folha),#1e4633);color:#fff;border-radius:20px;padding:20px;display:grid;gap:16px}
+      .caixa-hero{background:#24513a;color:#fff;border-radius:20px;padding:20px;display:grid;gap:16px}
       @media(min-width:760px){.caixa-hero{grid-template-columns:1.2fr .8fr;align-items:center}}
       .caixa-hero .ch-label{font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
       .caixa-hero .ch-saldo{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:2.4rem;line-height:1;margin:6px 0 4px}
@@ -676,7 +676,7 @@
       .tx-value small{display:block;font-weight:600;color:var(--ink-soft);font-size:.78rem}
       /* ---------- Painel da lojista: um botão para cada seção ---------- */
       .panel-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-      .panel-nav button{border:1.5px solid var(--line);background:var(--surface);color:var(--ink-soft);border-radius:999px;padding:10px 16px;min-height:46px;font-weight:800;font-size:.95rem}
+      .panel-nav button{border:1.5px solid var(--line);background:var(--surface);color:var(--ink-soft);border-radius:12px;padding:10px 16px;min-height:46px;font-weight:800;font-size:.95rem}
       .panel-nav button[aria-pressed="true"]{background:var(--vinho);border-color:var(--vinho);color:#fff}
       .psec{display:none}
       .psec.open{display:block}
@@ -698,7 +698,7 @@
       .ai-wrap{display:grid;gap:16px}
       @media(min-width:900px){.ai-wrap{grid-template-columns:.9fr 1.1fr;align-items:start}}
       .ai-chips{display:flex;flex-wrap:wrap;gap:8px}
-      .ai-chip{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 14px;min-height:42px;font-weight:700;font-size:.92rem;text-align:left}
+      .ai-chip{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:9px 14px;min-height:42px;font-weight:700;font-size:.92rem;text-align:left}
       .ai-chip:hover{border-color:var(--vinho)}
       .ai-chat{display:flex;flex-direction:column;gap:10px;max-height:520px;overflow-y:auto;padding:4px}
       .ai-msg{display:flex}
@@ -712,12 +712,12 @@
       .ai-bubble ul{margin:6px 0;padding-left:18px}
       .ai-bubble li{margin:3px 0}
       .ai-bubble .ai-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-      .ai-bubble .ai-actions button{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 13px;min-height:38px;font-weight:700;font-size:.88rem}
+      .ai-bubble .ai-actions button{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:7px 13px;min-height:38px;font-weight:700;font-size:.88rem}
       .ai-bubble .ai-actions button:disabled{opacity:.65;cursor:default}
       .ai-form{display:flex;gap:8px;margin-top:12px}
-      .ai-form input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);padding:10px 16px;font:inherit;min-height:48px}
+      .ai-form input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:10px 16px;font:inherit;min-height:48px}
       .ai-form input:focus{border-color:var(--gold);outline:none}
-      .ai-form>button{flex:none;border:0;border-radius:999px;background:var(--vinho);color:#fff;font-weight:800;padding:10px 20px;min-height:48px}
+      .ai-form>button{flex:none;border:0;border-radius:14px;background:var(--vinho);color:#fff;font-weight:800;padding:10px 20px;min-height:48px}
       @media (prefers-color-scheme: dark){.ai-form>button{color:#1d1420}}
       .ai-typing{display:inline-flex;gap:4px;align-items:center;padding:2px 0}
       .ai-typing i{width:7px;height:7px;border-radius:50%;background:var(--ink-soft);animation:ai-blink 1s infinite}
@@ -746,7 +746,7 @@
       .plan-step.now .p-dot{border-color:var(--vinho);color:var(--vinho);box-shadow:0 0 0 4px color-mix(in srgb,var(--vinho) 15%, transparent)}
       .plan-step b{display:block;font-size:.97rem}
       .plan-step span{font-size:.89rem;color:var(--ink-soft);display:block;line-height:1.45}
-      .plan-step .p-cta{margin-top:6px;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;min-height:36px;font-weight:700;font-size:.86rem}
+      .plan-step .p-cta{margin-top:6px;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:6px 12px;min-height:36px;font-weight:700;font-size:.86rem}
       .notif-list{display:grid;gap:10px}
       .notif-item{display:flex;gap:12px;border-radius:14px;padding:12px 14px;border:1px solid var(--line);background:var(--surface)}
       .notif-item.proativa{background:var(--wa-bubble);border-color:color-mix(in srgb,var(--folha) 30%, var(--line))}
@@ -873,7 +873,7 @@
       .ob-status.done{background:var(--wa-bubble);color:var(--wa-deep)}
       .ob-main p{margin:6px 0 0;color:var(--ink-soft);font-size:.93rem;line-height:1.5}
       .ob-main .ob-detail{color:var(--ink);font-weight:600}
-      .ob-go{margin-top:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--vinho);border-radius:999px;padding:8px 15px;min-height:42px;font-weight:800;cursor:pointer}
+      .ob-go{margin-top:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--vinho);border-radius:12px;padding:8px 15px;min-height:42px;font-weight:800;cursor:pointer}
       .ob-plans{display:grid;gap:10px;margin-top:12px}
       @media(min-width:760px){.ob-plans{grid-template-columns:repeat(3,1fr)}}
       .ob-plan{border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:5px;width:100%;color:var(--ink);font:inherit;cursor:pointer}
@@ -972,7 +972,7 @@
 
       .toast {
         position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%) translateY(20px);
-        background: var(--ink); color: var(--paper); padding: 12px 20px; border-radius: 999px;
+        background: var(--ink); color: var(--paper); padding: 12px 20px; border-radius: 16px;
         font-weight: 700; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 80;
         max-width: calc(100vw - 32px); text-align: center;
       }
@@ -995,7 +995,7 @@
       .ig-preview img{width:84px;height:84px;border-radius:12px;object-fit:cover;flex:none;background:var(--surface-2)}
       .ig-preview .ig-cap{flex:1;min-width:0;font-size:.92rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface-2);border-radius:12px;padding:10px 12px}
       .ig-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-      .ig-actions button,.ig-actions a{display:inline-flex;align-items:center;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;font-weight:700;text-decoration:none;font-size:.9rem;cursor:pointer}
+      .ig-actions button,.ig-actions a{display:inline-flex;align-items:center;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:8px 14px;min-height:40px;font-weight:700;text-decoration:none;font-size:.9rem;cursor:pointer}
       .ig-actions button.primary{background:var(--vinho);border-color:var(--vinho);color:#fff}
       .ig-actions button:disabled{opacity:.55;cursor:default}
       .ig-hist{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:.93rem;min-width:0}
@@ -1008,7 +1008,7 @@
       .stk-stats div{background:var(--surface-2);border-radius:12px;padding:12px;text-align:center;min-width:0}
       .stk-stats b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:1.3rem}
       .stk-stats span{font-size:.76rem;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em}
-      .stepper{display:inline-flex;align-items:center;gap:2px;border:1.5px solid var(--line);border-radius:999px;padding:2px;flex:none}
+      .stepper{display:inline-flex;align-items:center;gap:2px;border:1.5px solid var(--line);border-radius:14px;padding:2px;flex:none}
       .stepper button{width:34px;height:34px;border-radius:50%;border:0;background:var(--surface-2);color:var(--ink);font-size:1.05rem;font-weight:800;line-height:1}
       .stepper output{min-width:5ch;text-align:center;font-weight:800;font-size:.92rem}
       .mat-row{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);flex-wrap:wrap;min-width:0}
@@ -1029,7 +1029,7 @@
       .pl-step span{font-size:.8rem;color:var(--ink-soft)}
       .pl-step.done{background:var(--wa-bubble);color:var(--wa-deep)}
       .pl-step.now{outline:2px solid var(--vinho);outline-offset:-2px}
-      .pl-current{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:linear-gradient(135deg,var(--vinho),var(--vinho-deep));color:#fff;border-radius:16px;padding:16px}
+      .pl-current{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:var(--vinho-deep);color:#fff;border-radius:16px;padding:16px}
       .pl-current b{font-size:1.1rem;display:block}
       .pl-current p{margin:2px 0 0;opacity:.92;font-size:.92rem}
       .pl-current .pl-badge{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:8px 12px;border-radius:999px;font-weight:800;font-size:.88rem;white-space:nowrap}
@@ -1062,7 +1062,7 @@
       .pl-pay-toggle button{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:12px;min-height:52px;font-weight:800;color:var(--ink)}
       .pl-pay-toggle button[aria-pressed="true"]{background:var(--vinho);border-color:var(--vinho);color:#fff}
       .pl-cycle{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-      .pl-cycle button{border:1.5px solid var(--line);background:var(--surface);color:var(--ink-soft);border-radius:999px;padding:8px 14px;min-height:42px;font-weight:800}
+      .pl-cycle button{border:1.5px solid var(--line);background:var(--surface);color:var(--ink-soft);border-radius:12px;padding:8px 14px;min-height:42px;font-weight:800}
       .pl-cycle button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
       .pl-qr{width:148px;height:148px;border-radius:14px;background:var(--surface);border:1.5px solid var(--line);display:grid;place-items:center;margin:0 auto;font-size:2.2rem}
       .pl-summary{background:var(--surface-2);border-radius:14px;padding:14px 16px;margin-top:12px}
@@ -1101,7 +1101,7 @@
       .dz-box p{margin:6px 0 0;font-size:.93rem;line-height:1.55}
       .dz-box .ob-bar{background:var(--surface)}
       .dz-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-      .dz-actions button{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:42px;font-weight:700;cursor:pointer}
+      .dz-actions button{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:8px 14px;min-height:42px;font-weight:700;cursor:pointer}
       .dz-actions button.primary{background:var(--vinho);border-color:var(--vinho);color:#fff}
       .hidden { display: none !important; }
       footer { margin-top: 40px; color: var(--ink-soft); font-size: .88rem; text-align: center; }
@@ -1187,18 +1187,18 @@
       .store-banner { height: 5px; background: linear-gradient(90deg, var(--vinho) 0%, var(--vinho) 62%, var(--gold) 62%, var(--gold) 100%); }
       .cover {
         background-color: var(--vinho-deep);
-        background-image: linear-gradient(128deg, #552441 0%, var(--vinho-deep) 52%, #38202f 100%);
+        background-image: none;
         padding: 28px 26px 24px;
         box-shadow: var(--shadow-sm);
       }
       @media (prefers-color-scheme: dark) {
-        .cover { background-image: linear-gradient(128deg, #4a2440 0%, #33182b 55%, #271320 100%); }
+        .cover { background-color: #33182b; background-image: none; }
       }
       .cover h1 { font-size: 2.15rem; font-weight: 800; letter-spacing: -.02em; }
       .cover p { line-height: 1.55; }
       .avatar {
         width: 72px; height: 72px; border-radius: 18px;
-        background: linear-gradient(145deg, #d9ab4e, var(--gold));
+        background: var(--gold);
         border: 1px solid rgba(255, 255, 255, .35);
         box-shadow: 0 6px 18px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .35);
       }
@@ -1240,7 +1240,7 @@
       .card-name { font-size: 1.02rem; letter-spacing: -.01em; }
       .card-price { color: var(--ink); font-size: 1.22rem; }
       .badge { background: var(--vinho); box-shadow: 0 2px 8px rgba(0, 0, 0, .22); text-transform: uppercase; font-size: .68rem; letter-spacing: .05em; }
-      .btn-add, .btn-view { border-radius: 10px; transition: background .15s, transform .1s; }
+      .btn-add, .btn-view { border-radius: 12px; transition: background .15s, transform .1s; }
       .btn-add:active, .btn-view:active { transform: scale(.98); }
 
       /* ---------- Seções: ritmo editorial ---------- */
@@ -1278,7 +1278,7 @@
       .plan-status-bar { border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: var(--shadow-xs); }
       .plan-status-bar.full { border-color: color-mix(in srgb, var(--folha) 45%, var(--line)); }
       .plan-lock-banner { border: 1px solid var(--line-strong); border-radius: var(--radius); }
-      .caixa-hero { background: linear-gradient(130deg, #2f6a4c, #1d4230); box-shadow: var(--shadow-sm); border-radius: var(--radius); }
+      .caixa-hero { background: #24513a; box-shadow: var(--shadow-sm); border-radius: var(--radius); }
       .order, .client { border-radius: 14px; }
       .field input, .field select, .prod-form textarea, .campaign-form textarea, .cad-grid textarea {
         border: 1px solid var(--line); border-radius: 10px; transition: border-color .15s, box-shadow .15s;
@@ -1413,7 +1413,7 @@
       .section-loja .info-card { padding: 24px; }
       .section-loja .info-card h3 { font-size: 1.22rem; }
       .section-loja .info-card:first-child {
-        background: linear-gradient(150deg, var(--vinho) 0%, var(--vinho-deep) 92%);
+        background: var(--vinho-deep);
         border-color: transparent; color: #fdf6ec;
         position: relative; overflow: hidden;
       }
@@ -1689,12 +1689,12 @@
          categorias em linha, banner fino, destaques e grade com
          título) — sem copiar código nem template de terceiros.
          Ritmo: 16/24/32px entre blocos e 12/16px dentro deles.
-         Raios: 20px (capa e cards) e 999px (chips, busca e CTAs);
+         Raios: 20px (capa e cards), 16px (CTAs), 14px (busca) e 999px só em chips de categoria/status;
          Adicionar/Ver em 16px, como definido no briefing.
          ================================================================ */
       #view-client .cover { border-radius: 0 0 20px 20px; }
       #view-client .card, #view-client .info-card, #view-client .step { border-radius: 20px; }
-      #view-client .search { border-radius: 999px; }
+      #view-client .search { border-radius: 14px; }
       #view-client .btn-add, #view-client .btn-view { border-radius: 16px; }
       #view-client .section { margin-top: 32px; }
       #view-client .toolbar { margin-top: 24px; gap: 12px; }
@@ -1714,7 +1714,7 @@
       .delivery-chip {
         display: inline-flex; align-items: center; gap: 8px;
         background: var(--surface); border: 1.5px solid var(--line); color: var(--ink);
-        border-radius: 999px; padding: 9px 16px; min-height: 44px;
+        border-radius: 14px; padding: 9px 16px; min-height: 44px;
         font-weight: 700; font-size: .95rem; box-shadow: var(--shadow-xs);
         transition: transform var(--m-fast) var(--ease-out);
       }
@@ -1724,7 +1724,7 @@
       /* Banner promocional fino — só dado real da loja, sem desconto */
       .promo-banner {
         margin-top: 12px; display: flex; gap: 12px; align-items: center;
-        background: linear-gradient(120deg, var(--vinho) 0%, var(--vinho-deep) 100%);
+        background: var(--vinho-deep);
         color: #fdf6ec; border-radius: 20px; padding: 12px 16px;
       }
       .promo-banner[hidden] { display: none; }
@@ -1778,7 +1778,7 @@
          REDESIGN PROFISSIONAL — splash, tokens, efeitos e tour
          Tradução para CSS/JS puro dos princípios das referências:
          tokens de design consistentes (espírito ShadCN/GetDesign.md —
-         a especificação viva mora em ../DESIGN.md), marquee, bento
+         a especificação viva mora em DESIGN.md), marquee, bento
          e border beam (espírito Magic UI), texto animado (espírito
          Reactbits), cartão premium e transições suaves (espírito
          DailyFlutterUI). Sem copiar código de ninguém: só princípios.
@@ -1815,7 +1815,7 @@
       .splash {
         position: fixed; inset: 0; z-index: 120; display: grid; place-items: center;
         padding: var(--sp-5); text-align: center; color: #fdf6ec;
-        background: linear-gradient(140deg, #552441 0%, var(--vinho-deep) 55%, #38202f 100%);
+        background: #45203a;
         transition: opacity .45s var(--ease-out), visibility .45s;
       }
       .splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
@@ -1849,7 +1849,7 @@
       .marquee {
         margin-top: var(--sp-4); overflow: hidden;
         background: var(--surface); border: 1px solid var(--line);
-        border-radius: 999px; box-shadow: var(--shadow-xs);
+        border-radius: 16px; box-shadow: var(--shadow-xs);
       }
       .marquee-track { display: flex; width: max-content; animation: marqueeMove 28s linear infinite; }
       .marquee:hover .marquee-track { animation-play-state: paused; }
@@ -1877,7 +1877,7 @@
       }
       /* Bento nas informações: o segundo cartão ganha o banho dourado */
       .section-loja .info-card:last-child {
-        background: linear-gradient(180deg, var(--surface) 0%, color-mix(in srgb, var(--gold) 7%, var(--surface)) 100%);
+        background: color-mix(in srgb, var(--gold) 7%, var(--surface));
       }
 
       /* ---------- (3) Border beam — plano recomendado ----------
@@ -1897,10 +1897,10 @@
 
       /* ---------- (4) Cartões de produto premium ----------
          Profundidade em camadas: sombra de cartão, véu de vinho no
-         rodapé da foto, gradiente sutil de vinho no corpo e o botão
+         rodapé da foto, corpo sólido e o botão
          rápido (+) sobre a foto — adiciona sem abrir o detalhe. */
       #view-client .card {
-        background: linear-gradient(180deg, var(--surface) 0%, color-mix(in srgb, var(--vinho) 5%, var(--surface)) 135%);
+        background: var(--surface);
         border-color: color-mix(in srgb, var(--vinho) 16%, var(--line));
         box-shadow: var(--shadow-card);
       }
@@ -1909,7 +1909,7 @@
       }
       #view-client .card-img::after {
         content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 46%; z-index: 1;
-        background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--vinho-deep) 30%, transparent));
+        background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--vinho-deep) 22%, transparent));
         pointer-events: none;
       }
       #view-client .card .badge { z-index: 2; }
@@ -2006,7 +2006,7 @@
       .tour-dots i { width: 8px; height: 8px; border-radius: 99px; background: var(--line); transition: width var(--m-fast) var(--ease-out), background var(--m-fast); }
       .tour-dots i.on { width: 22px; background: var(--vinho); }
       .tour-skip { background: none; border: 0; color: var(--ink-soft); font-weight: 700; padding: 10px; min-height: 44px; }
-      .tour-next { background: var(--vinho); border: 0; color: #fff; border-radius: 999px; padding: 10px 18px; min-height: 44px; font-weight: 800; }
+      .tour-next { background: var(--vinho); border: 0; color: #fff; border-radius: 14px; padding: 10px 18px; min-height: 44px; font-weight: 800; }
       @media (prefers-color-scheme: dark) { .tour-next { color: #1d1420; } }
       @media print { .splash, .tour, .marquee { display: none !important; } }
 
@@ -2116,10 +2116,10 @@
       .btn-pay { background: #0077ad; }
       .btn-pay:hover { background: #00648f; }
       @media (prefers-color-scheme: dark) {
-        .promo-banner { background: linear-gradient(120deg, #552441 0%, #38202f 100%); }
-        .section-loja .info-card:first-child { background: linear-gradient(150deg, #552441 0%, #38202f 92%); }
-        .pl-current { background: linear-gradient(135deg, #552441, #38202f); color: #fdf6ec; }
-        .caixa-hero { background: linear-gradient(130deg, #24513a, #173527); }
+        .promo-banner { background: #3d1c31; }
+        .section-loja .info-card:first-child { background: #3d1c31; }
+        .pl-current { background: #3d1c31; color: #fdf6ec; }
+        .caixa-hero { background: #1d4230; }
         .sheet-cta button, .step b, .mei-steps .n, .client-ava, .perfil-ava,
         .chip-row button[aria-pressed="true"], .order .o-actions a.btn-mini.charge,
         .client-actions a.charge, .ai-bubble.user, .ai-form > button,
@@ -2225,8 +2225,8 @@
       /* Chamada do lojista no fim da vitrine — grande, impossível de perder */
       .merchant-cta {
         margin-top: 36px; border-radius: 24px; padding: 26px 22px;
-        background: linear-gradient(120deg, var(--vinho-deep) 0%, var(--vinho) 78%);
-        background-image: radial-gradient(rgba(255,255,255,.13) 1.5px, transparent 1.6px), linear-gradient(120deg, var(--vinho-deep) 0%, var(--vinho) 78%);
+        background: var(--vinho-deep);
+        background-image: radial-gradient(rgba(255,255,255,.13) 1.5px, transparent 1.6px);
         background-size: 22px 22px, cover;
         color: #fdf6ec; display: flex; gap: 20px; align-items: center; flex-wrap: wrap;
       }
@@ -2292,7 +2292,7 @@
       .brand-swatches figure { margin: 0; display: flex; align-items: center; gap: 7px; font-size: .82rem; font-weight: 700; color: var(--ink-soft); }
       .brand-swatches i { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line); display: block; flex: none; }
       .brand-preview { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; margin-bottom: 14px; background: var(--surface); }
-      .bp-cover { padding: 18px; color: #fdf6ec; background: linear-gradient(115deg, var(--brand-deep, var(--vinho-deep)) 0%, var(--brand, var(--vinho)) 85%); }
+      .bp-cover { padding: 18px; color: #fdf6ec; background: var(--brand-deep, var(--vinho-deep)); }
       .bp-row { display: flex; gap: 12px; align-items: center; }
       .bp-ava { flex: none; width: 56px; height: 56px; border-radius: 17px; overflow: hidden; background: rgba(255,255,255,.18); border: 2px solid rgba(255,255,255,.55); display: grid; place-items: center; font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 1.4rem; }
       .bp-ava img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
@@ -2307,10 +2307,10 @@
       .brand-note { margin: 12px 2px 0; font-size: .85rem; color: var(--ink-soft); }
 
       /* Identidade aplicada ao catálogo público (capa gerada da logo) */
-      body.brand-custom .cover { background: linear-gradient(115deg, var(--brand-deep) 0%, var(--brand) 88%); }
+      body.brand-custom .cover { background: var(--brand-deep); }
       body.brand-custom .cover-photo { display: none; }
       body.brand-custom .cover::after { background: radial-gradient(rgba(255,255,255,.16) 1.5px, transparent 1.6px); background-size: 22px 22px; }
-      body.brand-custom .store-banner { background: linear-gradient(90deg, var(--brand-soft), var(--brand), var(--brand-deep)); }
+      body.brand-custom .store-banner { background: linear-gradient(90deg, var(--brand) 0 62%, var(--brand-deep) 62% 100%); }
       body.brand-custom .avatar { background: #fff; }
       body.brand-custom .avatar img { object-fit: contain; padding: 5px; background: #fff; }
       body.brand-custom .side-ava img { width: 100%; height: 100%; object-fit: contain; background: #fff; border-radius: inherit; }
@@ -2325,4 +2325,19 @@
         body.brand-custom .pb-tabs button[aria-pressed="true"],
         body.brand-custom .step b, body.brand-custom .mei-steps .n { color: #fff; }
       }
+
+      /* ---------- Icones proprios (SVG de traco, estilo da capa) ----------
+         Substituem os emojis da interface. O sprite fica no inicio do
+         body; .ic herda a cor do texto e alinha com a linha. */
+      .ic { width: 1.18em; height: 1.18em; flex: none; vertical-align: -.24em;
+        fill: none; stroke: currentColor; stroke-width: 2;
+        stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+      h2 .ic, h3 .ic, h4 .ic { width: 1em; height: 1em; vertical-align: -.1em; }
+      .m-ico .ic, .c-ico .ic, .b-ico .ic, .i-ico .ic { width: 24px; height: 24px; vertical-align: middle; }
+      .f-ico .ic, .log-ico .ic, .n-ico .ic, .a-ico .ic, .so-ico .ic { width: 21px; height: 21px; vertical-align: middle; }
+      .og-head .ic { margin-right: 7px; }
+      .entry-mark .ic { width: 36px; height: 36px; }
+      .pl-qr .ic { width: 72px; height: 72px; color: var(--ink-soft); }
+      .toast { display: flex; align-items: center; gap: 9px; text-align: left; width: max-content; }
+      .toast .ic { width: 19px; height: 19px; }
     
