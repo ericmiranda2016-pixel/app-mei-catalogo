@@ -609,6 +609,9 @@
         renderProfileBar();
         renderThemeStrip();
         renderCats(); renderGrid(); renderAdmin(); renderStats(); renderOrders(); renderCartbar();
+        /* Identidade do lojista (cadastro + logo) vence o tema: reaplica por
+           cima para a troca de tema não apagar a loja que ele cadastrou. */
+        if (typeof applyMerchantBrand === "function") applyMerchantBrand();
         if (!silent) {
           var prof = PROFILES[currentProfileId];
           if (currentProfileId === prevProfile && prof && prof.businesses.length > 1) {
@@ -1532,24 +1535,28 @@
       /* ---------- Troca de visão ---------- */
       function switchView(which) {
         var isClient = which === "client";
+        var isEntry = which === "entry";
         $("view-client").classList.toggle("hidden", !isClient);
-        $("view-owner").classList.toggle("hidden", isClient);
+        $("view-owner").classList.toggle("hidden", which !== "owner");
+        if ($("view-entry")) $("view-entry").classList.toggle("hidden", !isEntry);
         /* Na visão da cliente, as barras do protótipo (switcher, etiqueta e
-           explicação de empreendimentos) somem — fica só a loja publicada. */
+           explicação de empreendimentos) somem — fica só a loja publicada.
+           Na entrada do lojista, a barra some inteira: é a tela da conta. */
         document.body.classList.toggle("client-mode", isClient);
+        document.body.classList.toggle("entry-mode", isEntry);
         document.body.classList.remove("side-open");
         /* Transição suave entre visões + o tour é só da cliente */
-        var vw = isClient ? $("view-client") : $("view-owner");
+        var vw = isClient ? $("view-client") : isEntry ? $("view-entry") : $("view-owner");
         if (vw && !reducedMotion()) { vw.classList.remove("view-in"); void vw.offsetWidth; vw.classList.add("view-in"); }
         if (!isClient && typeof hideTour === "function") hideTour();
         $("btn-view-client").setAttribute("aria-pressed", isClient ? "true" : "false");
-        $("btn-view-owner").setAttribute("aria-pressed", isClient ? "false" : "true");
+        $("btn-view-owner").setAttribute("aria-pressed", which === "client" ? "false" : "true");
         renderCartbar();
         window.scrollTo({ top: 0, behavior: smoothBehavior() });
       }
       $("btn-view-client").addEventListener("click", function () { switchView("client"); });
       $("btn-view-owner").addEventListener("click", function () { switchView("owner"); });
-      $("btn-owner-link").addEventListener("click", function () { switchView("owner"); });
+      $("btn-owner-link").addEventListener("click", function () { openEntry(); });
 
       /* ---------- Eventos gerais ---------- */
       $("search").addEventListener("input", function (e) {
@@ -1688,7 +1695,7 @@
       function bindStoreField(inputId, displayId){
         var input=$(inputId), display=$(displayId);
         if(!input||!display) return;
-        input.addEventListener("input",function(){ display.textContent=input.value.trim()||display.textContent; if(inputId==="sf-name"){ var h=document.querySelector(".panel-head h2"); if(h) h.textContent="Painel da lojista — "+input.value; } });
+        input.addEventListener("input",function(){ display.textContent=input.value.trim()||display.textContent; if(inputId==="sf-name"){ var h=document.querySelector(".panel-head h2"); if(h) h.textContent="Área do lojista — "+input.value; } });
       }
       bindStoreField("sf-name","store-name-display");
       bindStoreField("sf-bio","store-bio-display");
@@ -4272,9 +4279,302 @@
       setInterval(applyPlanGates, 1200);
       applyPlanGates();
 
+      /* ================================================================
+         ÁREA DO LOJISTA — conta da empresa + identidade a partir da logo
+         Cadastro, logo e cores ficam salvos só neste aparelho
+         (localStorage) nesta fase de demonstração/beta; a conta
+         definitiva vem com o app. Sem cadastro/logo, vale a identidade
+         padrão da Lualinz e nada muda na vitrine.
+         ================================================================ */
+      var MERCHANT_KEY = "catalogo-mei-lojista-v1";
+      var merchant = null;
+      try { merchant = JSON.parse(localStorage.getItem(MERCHANT_KEY) || "null"); } catch (e) { merchant = null; }
+      function saveMerchant() {
+        try {
+          if (merchant) localStorage.setItem(MERCHANT_KEY, JSON.stringify(merchant));
+          else localStorage.removeItem(MERCHANT_KEY);
+        } catch (e) { /* aparelho sem espaço/permissão: segue só nesta sessão */ }
+      }
+
+      /* ----- Cor: dominante da logo -> capa + ação legível ----- */
+      function rgbToHsl(r, g, b) {
+        r /= 255; g /= 255; b /= 255;
+        var mx = Math.max(r, g, b), mn = Math.min(r, g, b), h = 0, s = 0, l = (mx + mn) / 2;
+        if (mx !== mn) {
+          var d = mx - mn;
+          s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn);
+          if (mx === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+          else if (mx === g) h = ((b - r) / d + 2) / 6;
+          else h = ((r - g) / d + 4) / 6;
+        }
+        return { h: h, s: s, l: l };
+      }
+      function hslCss(h, s, l) {
+        return "hsl(" + Math.round(h * 360) + "," + Math.round(s * 100) + "%," + Math.round(l * 100) + "%)";
+      }
+      function hslLuminance(h, s, l) {
+        function f(p, q, t) {
+          if (t < 0) t += 1; if (t > 1) t -= 1;
+          if (t < 1 / 6) return p + (q - p) * 6 * t;
+          if (t < 1 / 2) return q;
+          if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+          return p;
+        }
+        var r, g, b;
+        if (s === 0) { r = g = b = l; }
+        else {
+          var q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+          r = f(p, q, h + 1 / 3); g = f(p, q, h); b = f(p, q, h - 1 / 3);
+        }
+        function lin(c) { return c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); }
+        return .2126 * lin(r) + .7152 * lin(g) + .0722 * lin(b);
+      }
+      function deriveBrand(rgb) {
+        var hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+        var s = hsl.s < .12 ? hsl.s : Math.min(.85, Math.max(.38, hsl.s));
+        var l = Math.min(.46, Math.max(.22, hsl.l));
+        /* Escurece até o texto branco do botão ficar legível (contraste 4,5:1) */
+        while (l > .16 && 1.05 / (hslLuminance(hsl.h, s, l) + .05) < 4.5) l -= .02;
+        return {
+          brand: hslCss(hsl.h, s, l),
+          deep: hslCss(hsl.h, Math.min(.9, s + .05), Math.max(.12, l * .6)),
+          soft: hslCss(hsl.h, s * .65, .84)
+        };
+      }
+      function extractDominantColor(img) {
+        var size = 72, cv = document.createElement("canvas");
+        cv.width = size; cv.height = size;
+        var ctx = cv.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0, size, size);
+        var data;
+        try { data = ctx.getImageData(0, 0, size, size).data; } catch (e) { return null; }
+        var buckets = {}, best = null, sum = { r: 0, g: 0, b: 0, n: 0 };
+        for (var i = 0; i < data.length; i += 4) {
+          var r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+          if (a < 140) continue;
+          if (r > 242 && g > 242 && b > 242) continue; /* fundo branco não é a cor da marca */
+          sum.r += r; sum.g += g; sum.b += b; sum.n++;
+          var hsl = rgbToHsl(r, g, b);
+          if (hsl.s < .18 || hsl.l < .06 || hsl.l > .94) continue;
+          var key = (r >> 5) + "-" + (g >> 5) + "-" + (b >> 5);
+          var bk = buckets[key] || (buckets[key] = { r: 0, g: 0, b: 0, w: 0 });
+          var w = .3 + hsl.s; /* cor viva pesa mais que cinza */
+          bk.r += r * w; bk.g += g * w; bk.b += b * w; bk.w += w;
+          if (!best || bk.w > best.w) best = bk;
+        }
+        if (best) return { r: best.r / best.w, g: best.g / best.w, b: best.b / best.w };
+        if (sum.n) return { r: sum.r / sum.n, g: sum.g / sum.n, b: sum.b / sum.n };
+        return null;
+      }
+
+      /* ----- Aplica cadastro + identidade ao catálogo público ----- */
+      function merchantInitial() {
+        var n = merchant && merchant.name ? merchant.name.trim() : "";
+        return n ? n.charAt(0).toUpperCase() : "L";
+      }
+      function updateBrandUI() {
+        var hasLogo = !!(merchant && merchant.logo && merchant.colors);
+        var name = (merchant && merchant.name) || $("store-name-display").textContent || "Lualinz";
+        var bio = (merchant && merchant.bio) || $("sf-bio").value;
+        $("bp-name").textContent = name;
+        $("bp-bio").textContent = bio;
+        $("bp-letter").textContent = merchantInitial();
+        $("brand-logo-letter").textContent = merchantInitial();
+        var p0 = PRODUCTS && PRODUCTS[0];
+        if (p0) {
+          $("bp-prod-name").textContent = p0.name;
+          $("bp-prod-price").textContent = fmt(p0.price);
+          var bpImg = document.querySelector(".bp-prod img");
+          if (bpImg) bpImg.src = p0.img;
+        }
+        [["brand-logo-img", "brand-logo-letter"], ["bp-logo", "bp-letter"]].forEach(function (pair) {
+          var im = $(pair[0]), lt = $(pair[1]);
+          if (hasLogo) { im.src = merchant.logo; im.hidden = false; lt.hidden = true; }
+          else { im.hidden = true; lt.hidden = false; }
+        });
+        $("brand-remove").hidden = !hasLogo;
+        $("brand-swatches").hidden = !hasLogo;
+        if (hasLogo) {
+          $("sw-brand").style.background = merchant.colors.brand;
+          $("sw-deep").style.background = merchant.colors.deep;
+          $("sw-soft").style.background = merchant.colors.soft;
+          $("brand-status").textContent = "Logo aplicada — capa e botões nas cores da sua marca ✓";
+        } else {
+          $("brand-status").textContent = "Nenhuma logo ainda — identidade padrão da demonstração";
+        }
+        var signup = $("btn-merchant-signup");
+        if (signup) signup.textContent = merchant && merchant.name
+          ? "Abrir meu painel — " + merchant.name + " →"
+          : "Cadastre sua loja →";
+      }
+      function applyMerchantBrand() {
+        if (!merchant || (!merchant.name && !merchant.logo)) { updateBrandUI(); return; }
+        if (merchant.name) {
+          storeName = merchant.name;
+          $("store-name-display").textContent = merchant.name;
+          $("sf-name").value = merchant.name;
+          var panelH = document.querySelector(".panel-head h2");
+          if (panelH) panelH.textContent = "Área do lojista — " + merchant.name;
+          var sideName = $("side-store-name");
+          if (sideName) sideName.textContent = merchant.name + " · sua loja";
+          var splashName = $("splash-name");
+          if (splashName) splashName.textContent = merchant.name;
+          var aboutT = $("about-title");
+          if (aboutT) aboutT.textContent = "Sobre a " + merchant.name;
+          var footerStore = $("footer-store");
+          if (footerStore) footerStore.textContent = "Catálogo de " + merchant.name + " — demonstração (beta) do app para MEI.";
+        }
+        if (merchant.segment) $("store-segment-display").textContent = merchant.segment;
+        if (merchant.whatsapp) $("sf-wa").value = merchant.whatsapp;
+        if (merchant.bio) {
+          $("sf-bio").value = merchant.bio;
+          $("store-bio-display").textContent = merchant.bio;
+        }
+        var root = document.documentElement.style;
+        var sideAva = $("side-ava");
+        if (merchant.logo && merchant.colors) {
+          root.setProperty("--vinho", merchant.colors.brand);
+          root.setProperty("--vinho-deep", merchant.colors.deep);
+          root.setProperty("--brand", merchant.colors.brand);
+          root.setProperty("--brand-deep", merchant.colors.deep);
+          root.setProperty("--brand-soft", merchant.colors.soft);
+          document.body.classList.add("brand-custom");
+          var avImg = $("store-avatar-img"), avLetter = $("store-avatar-letter");
+          if (avImg && avLetter) { avImg.src = merchant.logo; avImg.hidden = false; avLetter.hidden = true; }
+          if (sideAva) sideAva.innerHTML = '<img src="' + merchant.logo + '" alt="" />';
+        } else {
+          document.body.classList.remove("brand-custom");
+          root.removeProperty("--brand"); root.removeProperty("--brand-deep"); root.removeProperty("--brand-soft");
+          if (sideAva) sideAva.textContent = merchantInitial();
+        }
+        updateBrandUI();
+      }
+
+      /* ----- Upload da logo: prévia imediata + capa gerada ----- */
+      function processLogoFile(file) {
+        if (!file) return;
+        if (!/^image\//.test(file.type)) { toast("Escolhe um arquivo de imagem (PNG ou JPG) para a logo."); return; }
+        if (file.size > 8 * 1024 * 1024) { toast("Essa imagem é muito pesada (máx. 8 MB). Tenta uma menor."); return; }
+        var reader = new FileReader();
+        reader.onload = function () {
+          var img = new Image();
+          img.onload = function () {
+            var rgb = extractDominantColor(img);
+            if (!rgb) { toast("Não consegui ler as cores dessa logo. Tenta outra imagem."); return; }
+            var max = 512, scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+            var cv = document.createElement("canvas");
+            cv.width = Math.max(1, Math.round(img.naturalWidth * scale));
+            cv.height = Math.max(1, Math.round(img.naturalHeight * scale));
+            cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+            merchant = merchant || {};
+            merchant.logo = cv.toDataURL("image/png");
+            merchant.colors = deriveBrand(rgb);
+            saveMerchant();
+            applyMerchantBrand();
+            toast("Logo aplicada ✓ A capa e os botões do seu catálogo já estão nas cores da sua marca.");
+          };
+          img.onerror = function () { toast("Não consegui abrir essa imagem. Tenta outro arquivo."); };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      }
+      $("brand-logo-input").addEventListener("change", function (e) {
+        processLogoFile(e.target.files && e.target.files[0]);
+        e.target.value = "";
+      });
+      $("brand-remove").addEventListener("click", function () {
+        if (!merchant) return;
+        merchant.logo = null; merchant.colors = null;
+        saveMerchant();
+        applyTheme(currentThemeId, true); /* restaura paleta/avatar do tema; o cadastro continua */
+        toast("Logo removida — o catálogo voltou à identidade padrão da demonstração.");
+      });
+      $("brand-view-client").addEventListener("click", function () { switchView("client"); });
+
+      /* Nome/bio editados em Minha loja alimentam a prévia e o cadastro salvo */
+      $("sf-name").addEventListener("input", function () {
+        $("bp-name").textContent = $("sf-name").value.trim() || "Minha loja";
+        if (merchant) { merchant.name = $("sf-name").value.trim(); saveMerchant(); }
+      });
+      $("sf-bio").addEventListener("input", function () {
+        $("bp-bio").textContent = $("sf-bio").value;
+        if (merchant) { merchant.bio = $("sf-bio").value; saveMerchant(); }
+      });
+
+      /* ----- Tela de entrada / cadastro da empresa ----- */
+      function formatWa(d) {
+        d = String(d || "").replace(/\D/g, "").slice(0, 11);
+        if (d.length > 6) return "(" + d.slice(0, 2) + ") " + d.slice(2, d.length - 4) + "-" + d.slice(-4);
+        if (d.length > 2) return "(" + d.slice(0, 2) + ") " + d.slice(2);
+        if (d.length) return "(" + d;
+        return "";
+      }
+      $("entry-wa").addEventListener("input", function (e) { e.target.value = formatWa(e.target.value); });
+      function openEntry() {
+        var registered = !!(merchant && merchant.name);
+        if (registered) {
+          $("entry-name").value = merchant.name;
+          $("entry-wa").value = merchant.whatsapp || "";
+          if (merchant.segment) $("entry-segment").value = merchant.segment;
+        }
+        $("entry-continue").hidden = !registered;
+        if (registered) $("entry-continue-name").textContent = merchant.name + " já está cadastrada neste aparelho";
+        $("entry-title").textContent = registered ? "Bem-vindo de volta" : "Área do lojista";
+        $("entry-sub").textContent = registered
+          ? "Entre no painel da " + merchant.name + " ou ajuste os dados da empresa abaixo."
+          : "Cadastre sua empresa em menos de um minuto e monte o catálogo da sua loja. Depois é só subir a logo: a capa nasce com as cores dela.";
+        $("entry-submit").textContent = registered ? "Salvar e entrar no painel →" : "Criar minha loja e entrar no painel →";
+        $("entry-error").classList.remove("show");
+        var markImg = $("entry-mark-img"), markLetter = $("entry-mark-letter");
+        if (merchant && merchant.logo) { markImg.src = merchant.logo; markImg.hidden = false; markLetter.hidden = true; }
+        else { markImg.hidden = true; markLetter.hidden = false; markLetter.textContent = registered ? merchantInitial() : "🏪"; }
+        switchView("entry");
+        if (!registered) setTimeout(function () { $("entry-name").focus(); }, 60);
+      }
+      function enterPanel() {
+        switchView("owner");
+        showPanelSection("loja");
+        var lbl = $("stb-current");
+        if (lbl) lbl.textContent = "🏪 Minha loja";
+        window.scrollTo({ top: 0, behavior: smoothBehavior() });
+      }
+      $("entry-form").addEventListener("submit", function () {
+        var name = $("entry-name").value.trim();
+        var waDigits = $("entry-wa").value.replace(/\D/g, "");
+        var err = $("entry-error");
+        if (name.length < 2) {
+          err.textContent = "Escreve o nome da sua loja para continuar.";
+          err.classList.add("show"); $("entry-name").focus(); return;
+        }
+        if (waDigits.length < 10) {
+          err.textContent = "Confere o WhatsApp da loja — precisa do DDD + número (ex.: (71) 99999-9999).";
+          err.classList.add("show"); $("entry-wa").focus(); return;
+        }
+        err.classList.remove("show");
+        var isNew = !(merchant && merchant.name);
+        merchant = merchant || {};
+        merchant.name = name;
+        merchant.whatsapp = formatWa(waDigits);
+        merchant.segment = $("entry-segment").value;
+        saveMerchant();
+        applyMerchantBrand();
+        enterPanel();
+        toast(isNew
+          ? "Loja criada ✓ Agora sobe a sua logo aqui em Minha loja — a capa do catálogo nasce com as cores dela."
+          : "Dados salvos ✓ Você está no painel da " + name + ".");
+      });
+      $("btn-entry-continue").addEventListener("click", enterPanel);
+      $("btn-entry-back").addEventListener("click", function () { switchView("client"); });
+      $("btn-merchant-signup").addEventListener("click", openEntry);
+      $("btn-merchant-login").addEventListener("click", function () {
+        if (merchant && merchant.name) enterPanel();
+        else openEntry();
+      });
+
       /* ---------- Início ---------- */
       showPanelSection("onboarding");
       applyTheme("bijuterias", true);
+      applyMerchantBrand();
       renderCaixa();
       refreshPayPreview();
       renderCats();
