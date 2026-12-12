@@ -1,0 +1,74 @@
+# DESIGN.md — Identidade do Catálogo MEI (loja Lualinz)
+
+Documento vivo de design do protótipo. Toda tela nova ou redesenhada nasce
+destas regras — é o que impede o app de voltar a parecer um template genérico.
+
+## Marca
+
+- Loja de demonstração: **Lualinz** — bijuterias artesanais de miçangas e
+  cristais, feitas à mão por Luiza Pereira em Salvador · BA.
+- Tom: artesanal, caloroso e profissional. Nada de desconto, ranking ou
+  promessa que a loja não tenha de verdade.
+
+## Paleta (não mudar)
+
+| Token | Claro | Uso |
+|---|---|---|
+| `--vinho` / `--vinho-deep` | #63284a / #47203a | Ação principal, capa, marca |
+| `--gold` | #a87c24 | Detalhes, contas de miçanga, destaques |
+| `--folha` | #2c5a43 | Preço, sucesso, confirmações |
+| `--paper` | #f6f3ee (creme) | Fundo da página |
+| `--surface` | #ffffff | Cartões e folhas |
+| `--ink` | #211c16 | Texto principal |
+
+Modo escuro acompanha o sistema (`prefers-color-scheme`), com os sólidos de
+vinho/folha usando tinta escura para manter o contraste.
+
+## Tipografia
+
+- **Bricolage Grotesque** — títulos, preços e números (display).
+- **Archivo** — texto corrido e interface.
+- Números sempre tabulares (`font-variant-numeric: tabular-nums`).
+
+## Tokens (escala única — espírito ShadCN)
+
+- Espaçamento: `--sp-1` 4px · `--sp-2` 8px · `--sp-3` 12px · `--sp-4` 16px ·
+  `--sp-5` 24px · `--sp-6` 32px · `--sp-7` 48px.
+- Raios: `--r-card` 20px (cartões e capa) · `--r-ctrl` 16px (controles) ·
+  999px (chips, busca e CTAs).
+- Sombras: `--shadow-card`, `--shadow-card-hover`, `--shadow-pop` — sempre
+  em camadas suaves, nunca brilho colorido.
+- Movimento: `--m-fast` 120ms (ações repetidas) · `--m-med` 220ms (folhas e
+  overlays) · `--m-slow` 350ms (entradas) · `--ease-out` e `--ease-spring`
+  (spring só em sucesso e destaque). Tudo desligado em
+  `prefers-reduced-motion`.
+
+## Componentes e efeitos (CSS/JS puro, sem biblioteca)
+
+- **Splash de marca** ao abrir: logo + nome com fade/scale, some sozinha
+  em ~1s e nunca atrasa a vitrine.
+- **Marquee fino** sob a capa com os fatos reais da loja (pronta entrega,
+  encomendas em 3 a 5 dias úteis, Pix/cartão, entrega local).
+- **Bento**: entrega + banner lado a lado no desktop; informações da loja
+  em dois cartões com papéis distintos (vinho × dourado).
+- **Border beam** dourado percorrendo a borda do plano recomendado
+  (Completo), nos Planos e no onboarding.
+- **H1 animado**: palavras do nome da loja sobem em cascata.
+- **Cartão de produto premium**: sombra em camadas, véu de vinho na foto,
+  botão rápido **+** sobre a foto, alerta de estoque real (“Só restam X”)
+  e detalhes completos sob demanda no **Ver**.
+- **Validação visual**: campo inválido = borda vermelha + mensagem;
+  válido = contorno de folha. Busca com spinner, contagem de resultados
+  e botão de limpar. Botões de envio mostram loading e travam duplo toque.
+- **Tour da cliente** na primeira visita: 3 passos (vitrine → sacola →
+  WhatsApp), flutuante, dispensável e sem bloquear a navegação.
+
+## Regras que não quebram
+
+- Separação cliente × lojista: a cliente vê só venda; gestão, plano e
+  bastidores vivem na barra lateral da lojista.
+- Sacola compartilhada entre os empreendimentos do mesmo MEI (Moda da Lu).
+- Fluxo: vitrine → busca/filtro → sacola → WhatsApp → pagamento
+  (Mercado Pago/Pix) → planos/caixa.
+- Celular primeiro: 360/390px sem overflow, produtos acima da dobra,
+  alvos de toque de no mínimo 44px.
