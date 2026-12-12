@@ -2368,3 +2368,58 @@
       .admin-actions button { min-height: 44px; padding: 6px 10px; border-radius: 10px; border: 1.5px solid var(--line); background: transparent; color: var(--ink); font-weight: 700; font-size: .85rem; }
       .admin-actions button.danger { color: var(--danger); border-color: var(--danger); }
       body.has-cover .cover-photo { display: block; }
+
+      /* ================================================================
+         SITE PREMIADO (12/12/2026): rodapé, menu e movimento assinado.
+         Passos 2, 5 e 6 do plano. Sem biblioteca nova, peso medido:
+         só CSS, transform/opacity, reduced-motion desliga tudo.
+         ================================================================ */
+      /* Passo 2: rodapé premiado, nome grande e ação principal repetida */
+      .site-footer { text-align: left; border-top: 2px solid var(--vinho); padding-top: 26px; margin-top: 52px; }
+      .footer-kicker { margin: 0 0 4px; font-size: .78rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--gold); }
+      .footer-big { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: clamp(2.4rem, 11vw, 4rem); line-height: 1.02; margin: 0 0 18px; color: var(--vinho); overflow-wrap: anywhere; }
+      .footer-cta { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 54px; border-radius: 14px; font-size: 1.02rem; text-decoration: none; }
+      .footer-links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 20px 0 14px; }
+      .footer-links a, .footer-links .owner-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 700; text-decoration: none; background: none; border: 0; padding: 0; font-size: .95rem; cursor: pointer; }
+      .footer-links a:hover, .footer-links .owner-link:hover { color: var(--vinho); text-decoration: underline; text-underline-offset: 3px; }
+      .site-footer #footer-store { display: block; color: var(--ink-soft); font-size: .88rem; }
+      .site-footer .legal-links { justify-content: flex-start; margin-top: 8px; }
+
+      /* Passo 5: menu refinado, barra decidida e estado atual claro */
+      .switcher button { min-height: 44px; }
+      .switcher button:focus-visible, .panel-nav button:focus-visible,
+      .side-toggle-bar > button:focus-visible, .footer-links a:focus-visible,
+      .footer-links .owner-link:focus-visible, .footer-cta:focus-visible {
+        outline: 3px solid var(--gold); outline-offset: 2px;
+      }
+      .owner-side .panel-nav button { position: relative; min-height: 46px; }
+      .owner-side .panel-nav button[aria-pressed="true"]::before {
+        content: ""; position: absolute; left: 0; top: 8px; bottom: 8px;
+        width: 3px; border-radius: 3px; background: var(--gold);
+      }
+      .side-toggle-bar > button { min-height: 46px; }
+      #catalogo, #como-funciona { scroll-margin-top: 76px; }
+
+      /* Passo 6: movimento assinado, as contas do fio da capa entram
+         uma a uma, uma vez só, só transform e opacity. */
+      @keyframes beadIn { from { transform: translateY(7px) scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+      .bead-strand circle { transform-box: fill-box; transform-origin: center; animation: beadIn .45s var(--ease-out, ease-out) both; }
+      .bead-strand circle:nth-child(2) { animation-delay: .04s; }
+      .bead-strand circle:nth-child(3) { animation-delay: .08s; }
+      .bead-strand circle:nth-child(4) { animation-delay: .12s; }
+      .bead-strand circle:nth-child(5) { animation-delay: .16s; }
+      .bead-strand circle:nth-child(6) { animation-delay: .20s; }
+      .bead-strand circle:nth-child(7) { animation-delay: .24s; }
+      .bead-strand circle:nth-child(8) { animation-delay: .28s; }
+      .bead-strand circle:nth-child(9) { animation-delay: .32s; }
+      .bead-strand circle:nth-child(10) { animation-delay: .36s; }
+      .bead-strand circle:nth-child(11) { animation-delay: .40s; }
+      .bead-strand circle:nth-child(12) { animation-delay: .44s; }
+      .bead-strand circle:nth-child(13) { animation-delay: .48s; }
+      .bead-strand circle:nth-child(14) { animation-delay: .52s; }
+      .bead-strand circle:nth-child(15) { animation-delay: .56s; }
+      .bead-strand circle:nth-child(16) { animation-delay: .60s; }
+      @media (prefers-reduced-motion: reduce) {
+        .bead-strand circle { animation: none; }
+        .footer-cta, .footer-links a { transition: none; }
+      }

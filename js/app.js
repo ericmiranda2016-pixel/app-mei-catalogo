@@ -159,6 +159,13 @@
         if (v.length < 10) return "5571999990000";
         return v.indexOf("55") === 0 ? v : "55" + v;
       }
+      function syncFooter() {
+        var big = document.getElementById("footer-big-name");
+        var nameEl = document.getElementById("store-name-display");
+        if (big && nameEl && nameEl.textContent.trim()) big.textContent = nameEl.textContent.trim();
+        var wa = document.getElementById("footer-wa");
+        if (wa) wa.href = "https://wa.me/" + storeWaNumber() + "?text=" + encodeURIComponent("Olá! Vim pelo catálogo e quero fazer um pedido.");
+      }
       function suggestPayLink(derived) {
         var field = document.getElementById("pf-link");
         var cur = field ? field.value.trim() : (typeof payLink !== "undefined" ? payLink : "");
@@ -738,7 +745,14 @@
         toastTimer = setTimeout(function () { el.classList.remove("show"); }, ms || 2400);
       }
       function esc(s) {
-        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      // URL de imagem segura: so https ou dataURL de imagem; o resto vira vazio.
+      function imgSrc(u) {
+        u = String(u || "");
+        if (/^https:\/\//i.test(u) || /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(u) || /^assets\//.test(u)) return esc(u);
+        return "";
       }
 
       /* ---------- Movimento: helpers (WAAPI + tokens CSS) ---------- */
@@ -873,7 +887,7 @@
           b.type = "button";
           b.className = "hl-card";
           b.setAttribute("aria-label", group + ": " + p.name + ", ver detalhes");
-          b.innerHTML = '<img src="' + p.img + '" alt="" loading="lazy">' +
+          b.innerHTML = '<img src=\"' + imgSrc(p.img) + '" alt="" loading="lazy">' +
             '<span class="hl-info"><span class="hl-tag">' + group + '</span>' +
             '<span class="hl-name">' + esc(p.name) + '</span>' +
             '<span class="hl-price">' + fmt(p.price) + "</span></span>";
@@ -918,7 +932,7 @@
             ? '<span class="badge badge-out">Esgotado</span>'
             : (p.badge ? '<span class="badge">' + esc(p.badge) + "</span>" : "");
           card.innerHTML =
-            '<div class="card-img"><img src="' + p.img + '" alt="' + esc(p.alt) + '" loading="lazy">' + badge +
+            '<div class="card-img"><img src="' + imgSrc(p.img) + '" alt="' + esc(p.alt) + '" loading="lazy">' + badge +
               '<button type="button" class="quick-add" data-quick="' + p.id + '" aria-label="Adicionar ' + esc(p.name) + ' direto à sacola"' + (out ? " disabled" : "") + ">+</button></div>" +
             '<div class="card-body">' +
               '<span class="card-cat">' + esc(p.cat) + "</span>" +
@@ -1022,7 +1036,7 @@
           var rows = g.items.map(function (e) {
             var p = e.product, k = e.key;
             return '<div class="cart-item">' +
-              '<img src="' + p.img + '" alt="">' +
+              '<img src=\"' + imgSrc(p.img) + '" alt="">' +
               '<div class="ci-info"><div class="ci-name">' + esc(p.name) + '</div>' +
               '<div class="ci-price">' + fmt(p.price) + " cada · " + esc(g.store) + "</div></div>" +
               '<div class="qty small">' +
@@ -1262,7 +1276,7 @@
            já tem) → categoria → nome → preço → descrição → ficha → ação. */
         sheet.innerHTML =
           '<div class="sheet-top">' +
-            '<div class="sheet-img"><img src="' + p.img + '" alt="' + esc(p.alt) + '">' +
+            '<div class="sheet-img"><img src="' + imgSrc(p.img) + '" alt="' + esc(p.alt) + '">' +
               (out ? '<span class="badge badge-out">Esgotado</span>' : (p.badge ? '<span class="badge">' + esc(p.badge) + "</span>" : "")) +
             "</div>" +
             '<button type="button" class="btn-close" data-close aria-label="Fechar">✕</button>' +
@@ -1487,7 +1501,7 @@
           var row = document.createElement("div");
           row.className = "admin-item";
           row.innerHTML =
-            '<img src="' + p.img + '" alt="">' +
+            '<img src=\"' + imgSrc(p.img) + '" alt="">' +
             '<div class="ai-info"><div class="ai-name">' + esc(p.name) + "</div>" +
             '<div class="ai-meta">' + fmt(p.price) + " · " + p.stock + " em estoque</div></div>" +
             '<span class="toggle-label">' + (p.active ? "Na vitrine" : "Pausado") + "</span>";
@@ -3511,7 +3525,7 @@
         if (q) {
           q.innerHTML = igQueue.length ? igQueue.map(function (it) {
             return '<article class="ig-card"><div class="ig-card-top"><span class="st-pill ' + (it.kind === "story" ? "warn" : "ok") + '">' + (it.kind === "story" ? "Story" : "Post no feed") + '</span><b>' + esc(it.name) + ", " + fmt(it.price) + '</b><span class="st-pill warn">' + esc(it.trigger) + '</span></div>' +
-              '<div class="ig-preview"><img src="' + it.img + '" alt=""><p class="ig-cap" style="margin:0">' + esc(it.caption) + '</p></div>' +
+              '<div class="ig-preview"><img src="' + imgSrc(it.img) + '" alt=""><p class="ig-cap" style="margin:0">' + esc(it.caption) + '</p></div>' +
               '<p style="margin:10px 0 0;font-size:.87rem;color:var(--ink-soft)">Publica sozinho hoje às 19h · destino: ' + esc(igInsta()) + '</p>' +
               '<div class="ig-actions"><button type="button" class="primary" data-ig-publish="' + it.id + '">Publicar agora ✓</button><button type="button" data-ig-copy="' + it.id + '">Copiar legenda</button><button type="button" data-ig-discard="' + it.id + '">Descartar</button></div></article>';
           }).join("") : '<p class="log-empty">Nada na fila, quando um produto novo entrar no catálogo, o post e o story aparecem aqui já montados.</p>';
@@ -4437,6 +4451,7 @@
       function updateBrandUI() {
         var hasLogo = !!(merchant && merchant.logo && merchant.colors);
         var name = (merchant && merchant.name) || $("store-name-display").textContent || "Lualinz";
+        syncFooter();
         var bio = (merchant && merchant.bio) || $("sf-bio").value;
         $("bp-name").textContent = name;
         $("bp-bio").textContent = bio;
@@ -4489,6 +4504,7 @@
           if (aboutT) aboutT.textContent = "Sobre a " + merchant.name;
           var footerStore = $("footer-store");
           if (footerStore) footerStore.textContent = "Catálogo de " + merchant.name + ", demonstração (beta) do app para MEI.";
+          syncFooter();
         }
         if (merchant.segment) $("store-segment-display").textContent = merchant.segment;
         if (merchant.whatsapp) $("sf-wa").value = merchant.whatsapp;
@@ -4510,7 +4526,7 @@
           document.body.classList.add("brand-custom");
           var avImg = $("store-avatar-img"), avLetter = $("store-avatar-letter");
           if (merchant.logo && avImg && avLetter) { avImg.src = merchant.logo; avImg.hidden = false; avLetter.hidden = true; }
-          if (merchant.logo && sideAva) sideAva.innerHTML = '<img src="' + merchant.logo + '" alt="" />';
+          if (merchant.logo && sideAva) sideAva.innerHTML = '<img src=\"' + imgSrc(merchant.logo) + '" alt="" />';
           else if (sideAva) sideAva.textContent = merchantInitial();
         } else {
           document.body.classList.remove("brand-custom");
