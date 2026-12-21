@@ -124,3 +124,10 @@ custar velocidade nem clareza no celular da cliente.
   (Mercado Pago/Pix) → planos/caixa.
 - Celular primeiro: 360/390px sem overflow, produtos acima da dobra,
   alvos de toque de no mínimo 44px.
+
+## Pacote 1 — vitrine e painel enxutos (20/12/2026)
+- Duas superfícies: vitrine do consumidor e painel em 5 abas (Hoje,
+  Produtos, Pedidos, Caixa, Minha loja). Página do SaaS é separada.
+- Uma ação principal por tela; texto de bastidor/protótipo fora da interface.
+- Link da loja nasce do nome (`dominio/sua-loja`); endereço final depende de
+  domínio + conta na nuvem (Onda 2), declarado na tela sem simulação.
