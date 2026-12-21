@@ -170,30 +170,59 @@ function accountSheet(){
       user=null;cloudLoja=null;jwtCache={token:"",exp:0};closeSheet();renderAccount();toast("Saiu. Dados locais continuam aqui.")};
     return;
   }
-  openSheet(`<h2>Entrar na tua loja</h2>
-    <p class="note">Com conta, loja e produtos ficam na nuvem e abrem em qualquer aparelho.</p>
-    <div class="field"><label for="ac-name">Nome (só para criar conta)</label><input id="ac-name" autocomplete="name" placeholder="Teu nome"></div>
+  let mode="in";
+  openSheet(`
+    <div class="login-hero"><div class="login-mark">${esc((state.store.name[0]||"L").toUpperCase())}</div>
+      <h2 id="ac-title">Bem-vindo de volta</h2>
+      <p class="note" style="margin:6px 0 0">Tua loja na nuvem, em qualquer aparelho.</p></div>
+    <div class="login-seg" role="tablist">
+      <button id="ac-mode-in" aria-pressed="true">Entrar</button>
+      <button id="ac-mode-up" aria-pressed="false">Criar conta</button>
+    </div>
+    <div class="field" id="ac-name-wrap" hidden><label for="ac-name">Teu nome</label><input id="ac-name" autocomplete="name" placeholder="Como te chamo?"></div>
     <div class="field"><label for="ac-email">E-mail</label><input id="ac-email" type="email" autocomplete="email" placeholder="voce@email.com"></div>
-    <div class="field"><label for="ac-pass">Senha</label><input id="ac-pass" type="password" autocomplete="current-password" placeholder="Mínimo 8 caracteres"></div>
+    <div class="field"><label for="ac-pass">Senha</label>
+      <div class="pass-wrap"><input id="ac-pass" type="password" autocomplete="current-password" placeholder="Mínimo 8 caracteres">
+      <button type="button" id="ac-show" aria-label="Mostrar senha">Ver</button></div></div>
     <p class="error" id="ac-error"></p>
-    <button class="cta" id="ac-in">Entrar</button>
-    <div class="actions"><button class="mini" id="ac-up">Criar conta</button></div>`);
-  const cred=()=>({email:$("#ac-email").value.trim(),password:$("#ac-pass").value,name:$("#ac-name").value.trim()});
-  async function enter(signup){
-    const c=cred();
-    if(!c.email||c.password.length<8){$("#ac-error").textContent="E-mail e senha de 8+ caracteres.";return}
+    <button class="cta" id="ac-go">Entrar na minha loja</button>
+    <p class="note" style="text-align:center;margin-top:12px">Sem cartão. A vitrine grátis continua grátis.</p>`);
+  const setMode=m=>{mode=m;
+    $("#ac-mode-in").setAttribute("aria-pressed",m==="in");
+    $("#ac-mode-up").setAttribute("aria-pressed",m==="up");
+    $("#ac-name-wrap").hidden=m!=="up";
+    $("#ac-title").textContent=m==="in"?"Bem-vindo de volta":"Cria tua conta";
+    $("#ac-go").textContent=m==="in"?"Entrar na minha loja":"Criar conta e subir minha loja";
+    $("#ac-pass").autocomplete=m==="in"?"current-password":"new-password";
+    $("#ac-error").textContent=""};
+  $("#ac-mode-in").onclick=()=>setMode("in");
+  $("#ac-mode-up").onclick=()=>setMode("up");
+  $("#ac-show").onclick=()=>{const i=$("#ac-pass");i.type=i.type==="password"?"text":"password";
+    $("#ac-show").textContent=i.type==="password"?"Ver":"Ocultar"};
+  $("#ac-go").onclick=async()=>{
+    const email=$("#ac-email").value.trim(),password=$("#ac-pass").value,name=$("#ac-name").value.trim();
+    const fail=msg=>{$("#ac-error").textContent=msg;const sh=$("#sheet");
+      sh.classList.remove("shake");void sh.offsetWidth;sh.classList.add("shake")};
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return fail("Confere o e-mail — parece incompleto.");
+    if(password.length<8)return fail("Senha de 8 caracteres ou mais.");
+    const btn=$("#ac-go");btn.disabled=true;
+    btn.innerHTML='<span class="spinner"></span>'+(mode==="in"?"Entrando…":"Criando tua conta…");
     try{
-      const d=signup?await authFetch("/sign-up/email",{method:"POST",body:JSON.stringify({name:c.name||c.email.split("@")[0],email:c.email,password:c.password})})
-                    :await authFetch("/sign-in/email",{method:"POST",body:JSON.stringify({email:c.email,password:c.password})});
+      const d=mode==="up"
+        ?await authFetch("/sign-up/email",{method:"POST",body:JSON.stringify({name:name||email.split("@")[0],email,password})})
+        :await authFetch("/sign-in/email",{method:"POST",body:JSON.stringify({email,password})});
       user=d.user;renderAccount();
       const had=await loadCloud();
       if(!had){await uploadLocalToCloud();toast("Loja deste aparelho subiu para a nuvem ✓")}
       else toast("Loja carregada da nuvem ✓");
       closeSheet();renderAll();
-    }catch(e){$("#ac-error").textContent="Não deu: "+e.message}
-  }
-  $("#ac-in").onclick=()=>enter(false);
-  $("#ac-up").onclick=()=>enter(true);
+    }catch(e){
+      btn.disabled=false;btn.textContent=mode==="in"?"Entrar na minha loja":"Criar conta e subir minha loja";
+      fail(/invalid|credential|password/i.test(e.message)?"E-mail ou senha não conferem. Tenta de novo ou cria a conta."
+        :/exist|already/i.test(e.message)?"Esse e-mail já tem conta. Toca em Entrar."
+        :"Não deu agora: "+e.message);
+    }
+  };
 }
 $("#account-btn").onclick=accountSheet;
 async function restoreSession(){
@@ -239,6 +268,98 @@ async function restoreSession(){
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:90;background:var(--ink);color:#fff;border-radius:999px;padding:12px 20px;font-weight:700;box-shadow:var(--shadow)}
 .toast[hidden]{display:none}
 [hidden]{display:none!important}
+
+/* ---------- Liquid Glass + profundidade (21/12/2026) ---------- */
+:root{
+  --glass:rgba(255,255,255,.78); --glass-strong:rgba(255,255,255,.92);
+  --glass-line:rgba(255,255,255,.75);
+  --spec:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(82,23,45,.08);
+  --m-fast:140ms; --m-med:280ms; --ease-spring:cubic-bezier(.34,1.56,.64,1);
+}
+body{background:
+  radial-gradient(560px 380px at 85% -60px,rgba(195,154,59,.16),transparent 60%),
+  radial-gradient(640px 460px at -120px 32%,rgba(109,33,60,.10),transparent 62%),
+  #efe6de}
+.app{background:linear-gradient(180deg,rgba(255,255,255,.35),transparent 220px),var(--bg)}
+/* superfícies flutuantes em vidro: só onde flutua de verdade */
+.chips{background:linear-gradient(rgba(250,246,241,.78),rgba(250,246,241,.45) 78%,transparent);
+  backdrop-filter:blur(10px) saturate(1.25);-webkit-backdrop-filter:blur(10px) saturate(1.25)}
+.chip{background:var(--glass);border-color:var(--glass-line);box-shadow:var(--spec),0 4px 14px rgba(82,23,45,.08);
+  backdrop-filter:blur(8px) saturate(1.2);-webkit-backdrop-filter:blur(8px) saturate(1.2);
+  transition:transform var(--m-fast) var(--ease-spring),background var(--m-fast)}
+.chip:active{transform:scale(.94)}
+.chip[aria-pressed="true"]{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 82%,#fff),var(--accent));
+  box-shadow:var(--spec),0 6px 16px rgba(82,23,45,.35)}
+.bottom-nav{background:var(--glass-strong);border-top:1px solid var(--glass-line);
+  box-shadow:0 -8px 30px rgba(82,23,45,.12),var(--spec);
+  backdrop-filter:blur(12px) saturate(1.3);-webkit-backdrop-filter:blur(12px) saturate(1.3)}
+.bottom-nav button{transition:transform var(--m-fast) var(--ease-spring),background var(--m-fast),color var(--m-fast)}
+.bottom-nav button:active{transform:scale(.92)}
+.bottom-nav button[aria-pressed="true"]{background:rgba(255,255,255,.75);box-shadow:var(--spec),0 4px 12px rgba(82,23,45,.12)}
+.sheet{background:var(--glass-strong);border:1px solid var(--glass-line);
+  box-shadow:0 -18px 50px rgba(36,26,30,.28),var(--spec);
+  backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3)}
+.toast{background:rgba(36,26,30,.82);border:1px solid rgba(255,255,255,.25);box-shadow:var(--spec),0 12px 30px rgba(0,0,0,.3);
+  backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2)}
+.search input{background:var(--glass);border-color:var(--glass-line);box-shadow:var(--spec),0 6px 18px rgba(82,23,45,.07);
+  backdrop-filter:blur(9px) saturate(1.2);-webkit-backdrop-filter:blur(9px) saturate(1.2)}
+/* botões 3D: volume, brilho especular e afundar físico */
+.cta,.cart-bar,.add,.mini.primary{
+  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 88%,#fff) 0%,var(--accent) 60%,var(--accent-dark) 140%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 5px rgba(0,0,0,.16),0 4px 0 var(--accent-dark),0 10px 20px rgba(82,23,45,.26);
+  transition:transform var(--m-fast) var(--ease-spring),box-shadow var(--m-fast),filter var(--m-fast)}
+.cta:active,.add:active{transform:translateY(4px) scale(.99);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 4px rgba(0,0,0,.25),0 1px 0 var(--accent-dark),0 6px 14px rgba(82,23,45,.3)}
+.cart-bar:active{transform:translateX(-50%) translateY(4px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 1px 0 var(--accent-dark),0 8px 18px rgba(82,23,45,.35)}
+.mini{background:var(--glass);border-color:var(--glass-line);box-shadow:var(--spec),0 4px 12px rgba(82,23,45,.08);
+  backdrop-filter:blur(8px) saturate(1.2);-webkit-backdrop-filter:blur(8px) saturate(1.2);
+  transition:transform var(--m-fast) var(--ease-spring)}
+.mini:active{transform:scale(.95)}
+.mini.primary{color:#fff;border-color:transparent}
+.avatar{background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 72%,#fff),var(--accent) 60%,var(--accent-dark));
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.55),inset 0 -4px 8px rgba(0,0,0,.25),0 10px 22px rgba(82,23,45,.35)}
+.card{box-shadow:0 2px 6px rgba(82,23,45,.06),0 14px 28px rgba(82,23,45,.08);
+  animation:card-in .45s var(--ease-spring) both;animation-delay:calc(var(--i,0)*45ms)}
+@keyframes card-in{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+.block,.kpi{box-shadow:0 2px 6px rgba(82,23,45,.05),0 12px 26px rgba(82,23,45,.07)}
+.panel{animation:panel-in var(--m-med) var(--ease-spring) both}
+@keyframes panel-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.cart-bar.pulse{animation:cart-pulse .45s var(--ease-spring)}
+@keyframes cart-pulse{0%{scale:1}35%{scale:1.045}100%{scale:1}}
+.fly-dot{position:fixed;z-index:120;width:18px;height:18px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 35% 30%,#fff,var(--gold) 55%,var(--accent));
+  box-shadow:0 6px 16px rgba(82,23,45,.4)}
+/* login */
+.login-hero{text-align:center;padding:8px 0 4px}
+.login-mark{width:72px;height:72px;margin:0 auto 12px;border-radius:22px;display:grid;place-items:center;
+  font-size:2rem;font-weight:800;color:#fff;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 70%,#fff),var(--accent) 58%,var(--accent-dark));
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.6),inset 0 -6px 12px rgba(0,0,0,.25),0 18px 34px rgba(82,23,45,.4);
+  animation:mark-in .55s var(--ease-spring) both}
+@keyframes mark-in{from{opacity:0;transform:translateY(14px) rotate(-4deg) scale(.9)}to{opacity:1;transform:none}}
+.login-hero h2{margin:0;font-size:1.5rem;letter-spacing:-.02em}
+.login-seg{display:flex;gap:6px;padding:5px;border-radius:999px;margin:16px 0 6px;
+  background:rgba(255,255,255,.55);border:1px solid var(--glass-line);box-shadow:var(--spec),inset 0 2px 6px rgba(82,23,45,.08);
+  backdrop-filter:blur(9px) saturate(1.2);-webkit-backdrop-filter:blur(9px) saturate(1.2)}
+.login-seg button{flex:1;min-height:46px;border:none;border-radius:999px;background:transparent;font-weight:800;color:var(--muted);
+  transition:all var(--m-fast) var(--ease-spring)}
+.login-seg button[aria-pressed="true"]{color:#fff;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 78%,#fff),var(--accent));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 16px rgba(82,23,45,.35)}
+.field input{transition:border-color var(--m-fast),box-shadow var(--m-fast)}
+.field input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
+.pass-wrap{position:relative}
+.pass-wrap button{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:40px;padding:0 12px;
+  border:none;border-radius:999px;background:rgba(255,255,255,.7);font-weight:700;color:var(--muted)}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.spinner{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-3px;margin-right:8px;
+  border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cta[disabled]{opacity:.75;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.card,.panel,.login-mark{animation:none}}
+
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -340,8 +461,8 @@ function renderChips(){
 }
 function renderGrid(){
   const list=state.products.filter(p=>p.active&&(activeCat==="Todos"||p.cat===activeCat)&&p.name.toLowerCase().includes(query));
-  $("#grid").innerHTML=list.length?list.map(p=>`
-    <article class="card" data-open="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)}, ${fmt(p.price)}">
+  $("#grid").innerHTML=list.length?list.map((p,i)=>`
+    <article class="card" style="--i:${i}" data-open="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)}, ${fmt(p.price)}">
       <img src="${esc(p.img)}" alt="" loading="lazy">
       <div class="card-body">
         ${p.badge?`<span class="badge">${esc(p.badge)}</span>`:""}
@@ -352,7 +473,7 @@ function renderGrid(){
       </div>
     </article>`).join("")
     :`<div class="empty"><b>Nada por aqui.</b><br>Tenta outra busca ou categoria.</div>`;
-  document.querySelectorAll("[data-add]").forEach(b=>b.onclick=e=>{e.stopPropagation();addToCart(b.dataset.add,1)});
+  document.querySelectorAll("[data-add]").forEach(b=>b.onclick=e=>{e.stopPropagation();addToCart(b.dataset.add,1,b)});
   document.querySelectorAll("[data-open]").forEach(c=>{
     c.onclick=()=>productSheet(c.dataset.open);
     c.onkeydown=e=>{if(e.key==="Enter")productSheet(c.dataset.open)};
@@ -361,7 +482,25 @@ function renderGrid(){
 }
 function cartItems(){return Object.entries(cart).map(([id,qty])=>({p:state.products.find(x=>x.id===id),qty})).filter(x=>x.p)}
 function cartTotal(){return cartItems().reduce((s,x)=>s+x.p.price*x.qty,0)}
-function addToCart(id,qty){cart[id]=(cart[id]||0)+qty;if(cart[id]<=0)delete cart[id];renderCartBar();if(qty>0)toast("Na sacola ✓")}
+function addToCart(id,qty,fromEl){
+  cart[id]=(cart[id]||0)+qty;if(cart[id]<=0)delete cart[id];renderCartBar();
+  if(qty>0){
+    const bar=$("#cart-bar");
+    if(fromEl&&!bar.hidden&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+      const a=fromEl.getBoundingClientRect(),b=bar.getBoundingClientRect();
+      const dot=document.createElement("div");dot.className="fly-dot";
+      dot.style.left=(a.left+a.width/2-9)+"px";dot.style.top=(a.top+a.height/2-9)+"px";
+      document.body.appendChild(dot);
+      const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height/2-(a.top+a.height/2);
+      dot.animate([{transform:"translate(0,0) scale(1)",opacity:1},
+        {transform:`translate(${dx*.55}px,${dy*.72-46}px) scale(.85)`,opacity:1,offset:.62},
+        {transform:`translate(${dx}px,${dy}px) scale(.35)`,opacity:.55}],
+        {duration:560,easing:"cubic-bezier(.3,.7,.4,1)"}).onfinish=()=>{
+          dot.remove();bar.classList.remove("pulse");void bar.offsetWidth;bar.classList.add("pulse")};
+    }else{bar.classList.remove("pulse");void bar.offsetWidth;bar.classList.add("pulse")}
+    toast("Na sacola ✓");
+  }
+}
 function renderCartBar(){
   const n=cartItems().reduce((s,x)=>s+x.qty,0);
   $("#cart-bar").hidden=n===0;
