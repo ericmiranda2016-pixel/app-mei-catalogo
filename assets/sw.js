@@ -2,7 +2,7 @@
    Estratégia simples e segura: cache-first para os arquivos do próprio app,
    rede para todo o resto. Nenhum dado da lojista ou da cliente passa por aqui —
    o protótipo guarda tudo em memória, na sessão aberta. */
-var CACHE = "catalogo-mei-v8";
+var CACHE = "catalogo-mei-v9";
 var CORE = ["../", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", function (e) {
@@ -27,8 +27,10 @@ self.addEventListener("activate", function (e) {
 
 self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET") return;
+  var isPage = e.request.mode === "navigate";
   e.respondWith(
-    caches.match(e.request).then(function (hit) {
+    (isPage ? fetch(e.request).catch(function(){return caches.match(e.request)})
+            : caches.match(e.request)).then(function (hit) {
       return hit || fetch(e.request).then(function (res) {
         var copy = res.clone();
         caches.open(CACHE).then(function (c) { c.put(e.request, copy); }).catch(function () {});

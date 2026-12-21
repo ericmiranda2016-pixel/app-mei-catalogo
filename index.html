@@ -630,6 +630,9 @@ const toCloudProduct=p=>({loja_id:cloudLoja.id,nome:p.name,preco_cents:Math.roun
   categoria:p.cat||null,estoque:p.stock,ativo:p.active});
 const fromCloudProduct=p=>({id:p.id,name:p.nome,cat:p.categoria||"Novidades",price:p.preco_cents/100,
   stock:p.estoque??0,badge:"",active:p.ativo,img:p.foto_url||"assets/conjunto-uva.webp",desc:p.descricao||""});
+function storeMeta(){const st=state.store;return{abre:String(st.openHour).padStart(2,"0")+":00",
+  fecha:String(st.closeHour).padStart(2,"0")+":00",hours:st.hours||null,slogan:st.slogan||"",
+  theme:st.theme||"colorido",font:st.font||"elegante",coverId:st.coverId||""}}
 async function loadCloud(){
   const lojas=await api(`/lojas?dono_id=eq.${user.id}&select=*`);
   if(!lojas.length)return false;
@@ -637,7 +640,10 @@ async function loadCloud(){
   const prods=await api(`/produtos?loja_id=eq.${cloudLoja.id}&deleted_at=is.null&select=*&order=created_at.desc`);
   state.store={name:cloudLoja.nome,city:cloudLoja.cidade||"",whatsapp:cloudLoja.whatsapp||"",
     openHour:parseInt((cloudLoja.horario||{}).abre)||9,closeHour:parseInt((cloudLoja.horario||{}).fecha)||18,
-    accent:cloudLoja.cor||"#6d213c"};
+    accent:cloudLoja.cor||"#6d213c",
+    slogan:(cloudLoja.horario||{}).slogan||"",theme:(cloudLoja.horario||{}).theme||"colorido",
+    font:(cloudLoja.horario||{}).font||"elegante",coverId:(cloudLoja.horario||{}).coverId||"",
+    hours:(cloudLoja.horario||{}).hours||null};
   state.products=prods.map(fromCloudProduct);
   save();renderAll();
   return true;
@@ -646,7 +652,7 @@ async function uploadLocalToCloud(){
   const slug=slugify(state.store.name);
   const lojas=await api("/lojas",{method:"POST",body:JSON.stringify({slug,nome:state.store.name,
     cidade:state.store.city,whatsapp:state.store.whatsapp.replace(/\D/g,"")||null,cor:state.store.accent,
-    horario:{abre:String(state.store.openHour).padStart(2,"0")+":00",fecha:String(state.store.closeHour).padStart(2,"0")+":00",dias:[1,2,3,4,5,6]}})});
+    horario:storeMeta()})});
   cloudLoja=lojas[0];
   for(const p of state.products)await api("/produtos",{method:"POST",body:JSON.stringify(toCloudProduct(p))});
   await loadCloud();
@@ -663,8 +669,8 @@ async function syncStore(){
   try{await api(`/lojas?id=eq.${cloudLoja.id}`,{method:"PATCH",body:JSON.stringify({
     nome:state.store.name,cidade:state.store.city,
     whatsapp:state.store.whatsapp.replace(/\D/g,"")||null,cor:state.store.accent,
-    horario:{abre:String(state.store.openHour).padStart(2,"0")+":00",fecha:String(state.store.closeHour).padStart(2,"0")+":00",dias:[1,2,3,4,5,6]}})})}
-  catch(e){toast("Salvo no aparelho; nuvem falhou: "+e.message)}
+    horario:storeMeta()})});
+  }catch(e){toast("Salvo no aparelho; nuvem falhou: "+e.message)}
 }
 function renderAccount(){
   $("#account-btn").textContent=user?("☁ "+(user.email.split("@")[0])):"Entrar";
@@ -920,7 +926,7 @@ function renderCaixa(){
     };
   };
 }
-function storeLink(){return `seudominio.com.br/${slugify(state.store.name)}`}
+function storeLink(){return location.origin+location.pathname+"?loja="+slugify(state.store.name)}
 function renderLoja(){
   const s=state.store,hours=storeHours();
   const presets=["#6d213c","#14532d","#1e3a5f","#7c2d12","#4c1d95","#0f766e","#b45309","#111827"];
@@ -932,7 +938,7 @@ function renderLoja(){
         <button class="mini" id="share-link">Compartilhar</button>
         <button class="mini" id="copy-msg">Copiar mensagem pronta</button>
       </div>
-      <p class="note" style="margin:12px 0 0">O endereço final entra com o domínio e a conta na nuvem. O nome da loja já vira o final do link.</p>
+      <p class="note" style="margin:12px 0 0">Link provisório já funcionando. Com o domínio próprio ele vira curtinho, tipo sualoja.com.br.</p>
     </div>
     <div class="block"><h2>Dados da loja</h2>
       <div class="field"><label for="st-name">Nome</label><input id="st-name" value="${esc(s.name)}"></div>
@@ -964,14 +970,14 @@ function renderLoja(){
         <div class="cover-pick">${state.products.filter(p=>p.img).map(p=>`<button data-cover="${p.id}" aria-pressed="${s.coverId===p.id}" aria-label="Capa ${esc(p.name)}"><img src="${esc(p.img)}" alt=""></button>`).join("")}</div></div>
       <button class="cta" id="st-save">Salvar e ver o catálogo</button>
     </div>`;
-  $("#copy-link").onclick=async()=>{try{await navigator.clipboard.writeText("https://"+storeLink());state.shared=true;save();toast("Link copiado ✓")}catch(e){toast(storeLink())}};
+  $("#copy-link").onclick=async()=>{try{await navigator.clipboard.writeText(storeLink());state.shared=true;save();toast("Link copiado ✓")}catch(e){toast(storeLink())}};
   $("#copy-msg").onclick=async()=>{
-    const txt=`Oi! Montei o catálogo da ${s.name} 💛 Dá uma olhada nas peças e pede direto por aqui: https://${storeLink()}`;
+    const txt=`Oi! Montei o catálogo da ${s.name} 💛 Dá uma olhada nas peças e pede direto por aqui: ${storeLink()}`;
     try{await navigator.clipboard.writeText(txt);state.shared=true;save();toast("Mensagem copiada ✓")}catch(e){toast(txt)}
   };
   $("#share-link").onclick=async()=>{
     state.shared=true;save();
-    if(navigator.share){try{await navigator.share({title:s.name,text:`Catálogo da ${s.name}`,url:"https://"+storeLink()})}catch(e){}}
+    if(navigator.share){try{await navigator.share({title:s.name,text:`Catálogo da ${s.name}`,url:storeLink()})}catch(e){}}
     else toast("Usa o Copiar aqui do lado ✓");
   };
   document.querySelectorAll("[data-h-on]").forEach(b=>b.onclick=()=>{
