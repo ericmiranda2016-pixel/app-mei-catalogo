@@ -91,6 +91,117 @@ button{cursor:pointer}
 .note{color:var(--muted);font-size:.9rem;line-height:1.45}
 .error{color:#b3261e;font-weight:700;min-height:1.2em}
 
+
+/* ---------- nuvem (Neon) ---------- */
+const CLOUD={
+  auth:"https://ep-royal-morning-bmqgieeh.neonauth.c-18.us-east-1.aws.neon.tech/neondb/auth",
+  api:"https://ep-royal-morning-bmqgieeh.apirest.c-18.us-east-1.aws.neon.tech/neondb/rest/v1"
+};
+let user=null, cloudLoja=null, jwtCache={token:"",exp:0};
+async function authFetch(path,opts={}){
+  const r=await fetch(CLOUD.auth+path,{credentials:"include",headers:{"Content-Type":"application/json"},...opts});
+  const data=await r.json().catch(()=>null);
+  if(!r.ok)throw new Error((data&&(data.message||data.code))||("HTTP "+r.status));
+  return data;
+}
+async function getJWT(){
+  if(jwtCache.token&&Date.now()<jwtCache.exp)return jwtCache.token;
+  const d=await authFetch("/token");
+  jwtCache={token:d.token,exp:Date.now()+10*60*1000};
+  return d.token;
+}
+async function api(path,opts={}){
+  const token=user?await getJWT():(await (await fetch(CLOUD.auth+"/token/anonymous")).json()).token;
+  const r=await fetch(CLOUD.api+path,{...opts,headers:{Authorization:"Bearer "+token,"Content-Type":"application/json",Prefer:"return=representation",...(opts.headers||{})}});
+  const data=await r.json().catch(()=>null);
+  if(!r.ok)throw new Error((data&&data.message)||("HTTP "+r.status));
+  return data;
+}
+const toCloudProduct=p=>({loja_id:cloudLoja.id,nome:p.name,preco_cents:Math.round(p.price*100),
+  descricao:p.desc||null,foto_url:p.img&&p.img.startsWith("data:")?p.img:null,
+  categoria:p.cat||null,estoque:p.stock,ativo:p.active});
+const fromCloudProduct=p=>({id:p.id,name:p.nome,cat:p.categoria||"Novidades",price:p.preco_cents/100,
+  stock:p.estoque??0,badge:"",active:p.ativo,img:p.foto_url||"assets/conjunto-uva.webp",desc:p.descricao||""});
+async function loadCloud(){
+  const lojas=await api(`/lojas?dono_id=eq.${user.id}&select=*`);
+  if(!lojas.length)return false;
+  cloudLoja=lojas[0];
+  const prods=await api(`/produtos?loja_id=eq.${cloudLoja.id}&deleted_at=is.null&select=*&order=created_at.desc`);
+  state.store={name:cloudLoja.nome,city:cloudLoja.cidade||"",whatsapp:cloudLoja.whatsapp||"",
+    openHour:parseInt((cloudLoja.horario||{}).abre)||9,closeHour:parseInt((cloudLoja.horario||{}).fecha)||18,
+    accent:cloudLoja.cor||"#6d213c"};
+  state.products=prods.map(fromCloudProduct);
+  save();renderAll();
+  return true;
+}
+async function uploadLocalToCloud(){
+  const slug=slugify(state.store.name);
+  const lojas=await api("/lojas",{method:"POST",body:JSON.stringify({slug,nome:state.store.name,
+    cidade:state.store.city,whatsapp:state.store.whatsapp.replace(/\D/g,"")||null,cor:state.store.accent,
+    horario:{abre:String(state.store.openHour).padStart(2,"0")+":00",fecha:String(state.store.closeHour).padStart(2,"0")+":00",dias:[1,2,3,4,5,6]}})});
+  cloudLoja=lojas[0];
+  for(const p of state.products)await api("/produtos",{method:"POST",body:JSON.stringify(toCloudProduct(p))});
+  await loadCloud();
+}
+async function syncProduct(p,isNew){
+  if(!user||!cloudLoja)return;
+  try{
+    if(isNew){const r=await api("/produtos",{method:"POST",body:JSON.stringify(toCloudProduct(p))});p.id=r[0].id;save()}
+    else await api(`/produtos?id=eq.${p.id}`,{method:"PATCH",body:JSON.stringify(toCloudProduct(p))});
+  }catch(e){toast("Salvo no aparelho; nuvem falhou: "+e.message)}
+}
+async function syncStore(){
+  if(!user||!cloudLoja)return;
+  try{await api(`/lojas?id=eq.${cloudLoja.id}`,{method:"PATCH",body:JSON.stringify({
+    nome:state.store.name,cidade:state.store.city,
+    whatsapp:state.store.whatsapp.replace(/\D/g,"")||null,cor:state.store.accent,
+    horario:{abre:String(state.store.openHour).padStart(2,"0")+":00",fecha:String(state.store.closeHour).padStart(2,"0")+":00",dias:[1,2,3,4,5,6]}})})}
+  catch(e){toast("Salvo no aparelho; nuvem falhou: "+e.message)}
+}
+function renderAccount(){
+  $("#account-btn").textContent=user?("☁ "+(user.email.split("@")[0])):"Entrar";
+}
+function accountSheet(){
+  if(user){
+    openSheet(`<h2>Conta na nuvem</h2>
+      <p class="note">Logado como <b>${esc(user.email)}</b>.${cloudLoja?` Loja <b>${esc(cloudLoja.slug)}</b> sincronizada.`:""}</p>
+      <button class="cta secondary" id="ac-out">Sair</button>`);
+    $("#ac-out").onclick=async()=>{try{await authFetch("/sign-out",{method:"POST",body:"{}"})}catch(e){}
+      user=null;cloudLoja=null;jwtCache={token:"",exp:0};closeSheet();renderAccount();toast("Saiu. Dados locais continuam aqui.")};
+    return;
+  }
+  openSheet(`<h2>Entrar na tua loja</h2>
+    <p class="note">Com conta, loja e produtos ficam na nuvem e abrem em qualquer aparelho.</p>
+    <div class="field"><label for="ac-name">Nome (só para criar conta)</label><input id="ac-name" autocomplete="name" placeholder="Teu nome"></div>
+    <div class="field"><label for="ac-email">E-mail</label><input id="ac-email" type="email" autocomplete="email" placeholder="voce@email.com"></div>
+    <div class="field"><label for="ac-pass">Senha</label><input id="ac-pass" type="password" autocomplete="current-password" placeholder="Mínimo 8 caracteres"></div>
+    <p class="error" id="ac-error"></p>
+    <button class="cta" id="ac-in">Entrar</button>
+    <div class="actions"><button class="mini" id="ac-up">Criar conta</button></div>`);
+  const cred=()=>({email:$("#ac-email").value.trim(),password:$("#ac-pass").value,name:$("#ac-name").value.trim()});
+  async function enter(signup){
+    const c=cred();
+    if(!c.email||c.password.length<8){$("#ac-error").textContent="E-mail e senha de 8+ caracteres.";return}
+    try{
+      const d=signup?await authFetch("/sign-up/email",{method:"POST",body:JSON.stringify({name:c.name||c.email.split("@")[0],email:c.email,password:c.password})})
+                    :await authFetch("/sign-in/email",{method:"POST",body:JSON.stringify({email:c.email,password:c.password})});
+      user=d.user;renderAccount();
+      const had=await loadCloud();
+      if(!had){await uploadLocalToCloud();toast("Loja deste aparelho subiu para a nuvem ✓")}
+      else toast("Loja carregada da nuvem ✓");
+      closeSheet();renderAll();
+    }catch(e){$("#ac-error").textContent="Não deu: "+e.message}
+  }
+  $("#ac-in").onclick=()=>enter(false);
+  $("#ac-up").onclick=()=>enter(true);
+}
+$("#account-btn").onclick=accountSheet;
+async function restoreSession(){
+  try{const d=await authFetch("/get-session");
+    if(d&&d.user){user=d.user;renderAccount();await loadCloud()}
+  }catch(e){}
+}
+
 /* ---------- painel ---------- */
 .panel{padding:6px 20px 120px}
 .panel h1{font-size:1.5rem;letter-spacing:-.03em;margin:10px 0 2px}
@@ -156,7 +267,7 @@ button{cursor:pointer}
 
   <!-- PAINEL -->
   <main id="view-painel" hidden>
-    <div style="padding:14px 20px 0"><button class="mini" id="go-vitrine">← Ver minha vitrine</button></div>
+    <div style="padding:14px 20px 0;display:flex;justify-content:space-between;gap:8px"><button class="mini" id="go-vitrine">← Ver minha vitrine</button><button class="mini" id="account-btn">Entrar</button></div>
     <section class="panel" id="tab-hoje"></section>
     <section class="panel" id="tab-produtos" hidden></section>
     <section class="panel" id="tab-pedidos" hidden></section>
@@ -304,6 +415,117 @@ function cartSheet(){
 $("#cart-bar").onclick=cartSheet;
 $("#search").addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();renderGrid()});
 
+
+/* ---------- nuvem (Neon) ---------- */
+const CLOUD={
+  auth:"https://ep-royal-morning-bmqgieeh.neonauth.c-18.us-east-1.aws.neon.tech/neondb/auth",
+  api:"https://ep-royal-morning-bmqgieeh.apirest.c-18.us-east-1.aws.neon.tech/neondb/rest/v1"
+};
+let user=null, cloudLoja=null, jwtCache={token:"",exp:0};
+async function authFetch(path,opts={}){
+  const r=await fetch(CLOUD.auth+path,{credentials:"include",headers:{"Content-Type":"application/json"},...opts});
+  const data=await r.json().catch(()=>null);
+  if(!r.ok)throw new Error((data&&(data.message||data.code))||("HTTP "+r.status));
+  return data;
+}
+async function getJWT(){
+  if(jwtCache.token&&Date.now()<jwtCache.exp)return jwtCache.token;
+  const d=await authFetch("/token");
+  jwtCache={token:d.token,exp:Date.now()+10*60*1000};
+  return d.token;
+}
+async function api(path,opts={}){
+  const token=user?await getJWT():(await (await fetch(CLOUD.auth+"/token/anonymous")).json()).token;
+  const r=await fetch(CLOUD.api+path,{...opts,headers:{Authorization:"Bearer "+token,"Content-Type":"application/json",Prefer:"return=representation",...(opts.headers||{})}});
+  const data=await r.json().catch(()=>null);
+  if(!r.ok)throw new Error((data&&data.message)||("HTTP "+r.status));
+  return data;
+}
+const toCloudProduct=p=>({loja_id:cloudLoja.id,nome:p.name,preco_cents:Math.round(p.price*100),
+  descricao:p.desc||null,foto_url:p.img&&p.img.startsWith("data:")?p.img:null,
+  categoria:p.cat||null,estoque:p.stock,ativo:p.active});
+const fromCloudProduct=p=>({id:p.id,name:p.nome,cat:p.categoria||"Novidades",price:p.preco_cents/100,
+  stock:p.estoque??0,badge:"",active:p.ativo,img:p.foto_url||"assets/conjunto-uva.webp",desc:p.descricao||""});
+async function loadCloud(){
+  const lojas=await api(`/lojas?dono_id=eq.${user.id}&select=*`);
+  if(!lojas.length)return false;
+  cloudLoja=lojas[0];
+  const prods=await api(`/produtos?loja_id=eq.${cloudLoja.id}&deleted_at=is.null&select=*&order=created_at.desc`);
+  state.store={name:cloudLoja.nome,city:cloudLoja.cidade||"",whatsapp:cloudLoja.whatsapp||"",
+    openHour:parseInt((cloudLoja.horario||{}).abre)||9,closeHour:parseInt((cloudLoja.horario||{}).fecha)||18,
+    accent:cloudLoja.cor||"#6d213c"};
+  state.products=prods.map(fromCloudProduct);
+  save();renderAll();
+  return true;
+}
+async function uploadLocalToCloud(){
+  const slug=slugify(state.store.name);
+  const lojas=await api("/lojas",{method:"POST",body:JSON.stringify({slug,nome:state.store.name,
+    cidade:state.store.city,whatsapp:state.store.whatsapp.replace(/\D/g,"")||null,cor:state.store.accent,
+    horario:{abre:String(state.store.openHour).padStart(2,"0")+":00",fecha:String(state.store.closeHour).padStart(2,"0")+":00",dias:[1,2,3,4,5,6]}})});
+  cloudLoja=lojas[0];
+  for(const p of state.products)await api("/produtos",{method:"POST",body:JSON.stringify(toCloudProduct(p))});
+  await loadCloud();
+}
+async function syncProduct(p,isNew){
+  if(!user||!cloudLoja)return;
+  try{
+    if(isNew){const r=await api("/produtos",{method:"POST",body:JSON.stringify(toCloudProduct(p))});p.id=r[0].id;save()}
+    else await api(`/produtos?id=eq.${p.id}`,{method:"PATCH",body:JSON.stringify(toCloudProduct(p))});
+  }catch(e){toast("Salvo no aparelho; nuvem falhou: "+e.message)}
+}
+async function syncStore(){
+  if(!user||!cloudLoja)return;
+  try{await api(`/lojas?id=eq.${cloudLoja.id}`,{method:"PATCH",body:JSON.stringify({
+    nome:state.store.name,cidade:state.store.city,
+    whatsapp:state.store.whatsapp.replace(/\D/g,"")||null,cor:state.store.accent,
+    horario:{abre:String(state.store.openHour).padStart(2,"0")+":00",fecha:String(state.store.closeHour).padStart(2,"0")+":00",dias:[1,2,3,4,5,6]}})})}
+  catch(e){toast("Salvo no aparelho; nuvem falhou: "+e.message)}
+}
+function renderAccount(){
+  $("#account-btn").textContent=user?("☁ "+(user.email.split("@")[0])):"Entrar";
+}
+function accountSheet(){
+  if(user){
+    openSheet(`<h2>Conta na nuvem</h2>
+      <p class="note">Logado como <b>${esc(user.email)}</b>.${cloudLoja?` Loja <b>${esc(cloudLoja.slug)}</b> sincronizada.`:""}</p>
+      <button class="cta secondary" id="ac-out">Sair</button>`);
+    $("#ac-out").onclick=async()=>{try{await authFetch("/sign-out",{method:"POST",body:"{}"})}catch(e){}
+      user=null;cloudLoja=null;jwtCache={token:"",exp:0};closeSheet();renderAccount();toast("Saiu. Dados locais continuam aqui.")};
+    return;
+  }
+  openSheet(`<h2>Entrar na tua loja</h2>
+    <p class="note">Com conta, loja e produtos ficam na nuvem e abrem em qualquer aparelho.</p>
+    <div class="field"><label for="ac-name">Nome (só para criar conta)</label><input id="ac-name" autocomplete="name" placeholder="Teu nome"></div>
+    <div class="field"><label for="ac-email">E-mail</label><input id="ac-email" type="email" autocomplete="email" placeholder="voce@email.com"></div>
+    <div class="field"><label for="ac-pass">Senha</label><input id="ac-pass" type="password" autocomplete="current-password" placeholder="Mínimo 8 caracteres"></div>
+    <p class="error" id="ac-error"></p>
+    <button class="cta" id="ac-in">Entrar</button>
+    <div class="actions"><button class="mini" id="ac-up">Criar conta</button></div>`);
+  const cred=()=>({email:$("#ac-email").value.trim(),password:$("#ac-pass").value,name:$("#ac-name").value.trim()});
+  async function enter(signup){
+    const c=cred();
+    if(!c.email||c.password.length<8){$("#ac-error").textContent="E-mail e senha de 8+ caracteres.";return}
+    try{
+      const d=signup?await authFetch("/sign-up/email",{method:"POST",body:JSON.stringify({name:c.name||c.email.split("@")[0],email:c.email,password:c.password})})
+                    :await authFetch("/sign-in/email",{method:"POST",body:JSON.stringify({email:c.email,password:c.password})});
+      user=d.user;renderAccount();
+      const had=await loadCloud();
+      if(!had){await uploadLocalToCloud();toast("Loja deste aparelho subiu para a nuvem ✓")}
+      else toast("Loja carregada da nuvem ✓");
+      closeSheet();renderAll();
+    }catch(e){$("#ac-error").textContent="Não deu: "+e.message}
+  }
+  $("#ac-in").onclick=()=>enter(false);
+  $("#ac-up").onclick=()=>enter(true);
+}
+$("#account-btn").onclick=accountSheet;
+async function restoreSession(){
+  try{const d=await authFetch("/get-session");
+    if(d&&d.user){user=d.user;renderAccount();await loadCloud()}
+  }catch(e){}
+}
+
 /* ---------- painel ---------- */
 const STATUS={novo:"Novo",preparando:"Preparando",pronto:"Pronto",entregue:"Entregue"};
 const NEXT={novo:"preparando",preparando:"pronto",pronto:"entregue",entregue:null};
@@ -378,7 +600,12 @@ function productForm(id){
       <button class="mini" id="pf-delete">Excluir</button>
     </div>`:""}`);
   let photo=p.img;
-  $("#pf-photo").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>photo=r.result;r.readAsDataURL(f)};
+  $("#pf-photo").onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();
+      img.onload=()=>{const max=1200,sc=Math.min(1,max/Math.max(img.width,img.height));
+        const cv=document.createElement("canvas");cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);
+        cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+        photo=cv.toDataURL("image/webp",0.82);URL.revokeObjectURL(img.src)};
+      img.src=URL.createObjectURL(f)};
   $("#pf-suggest").onclick=()=>{$("#pf-desc").value=suggestDesc($("#pf-name").value,$("#pf-cat").value)};
   $("#pf-save").onclick=()=>{
     const name=$("#pf-name").value.trim();
@@ -386,12 +613,12 @@ function productForm(id){
     if(!name||!(price>0)){$("#pf-error").textContent="Nome e preço são o mínimo para publicar.";return}
     const data={name,price,stock:Math.max(0,parseInt($("#pf-stock").value)||0),cat:$("#pf-cat").value.trim()||"Novidades",desc:$("#pf-desc").value.trim(),img:photo||"assets/conjunto-uva.webp"};
     if(id)Object.assign(p,data);else state.products.unshift({id:"p"+Date.now(),badge:"Novo",active:true,...data});
-    save();closeSheet();renderAll();toast(id?"Produto salvo ✓":"Produto no ar ✓");
+    save();closeSheet();renderAll();toast(id?"Produto salvo ✓":"Produto no ar ✓");syncProduct(id?p:state.products[0],!id);
   };
   if(id){
-    $("#pf-toggle").onclick=()=>{p.active=!p.active;save();closeSheet();renderAll()};
+    $("#pf-toggle").onclick=()=>{p.active=!p.active;save();closeSheet();renderAll();syncProduct(p,false)};
     $("#pf-duplicate").onclick=()=>{state.products.unshift({...p,id:"p"+Date.now(),name:p.name+" (cópia)"});save();closeSheet();renderAll();toast("Duplicado ✓")};
-    $("#pf-delete").onclick=()=>{state.products=state.products.filter(x=>x.id!==id);save();closeSheet();renderAll();toast("Excluído")};
+    $("#pf-delete").onclick=async()=>{state.products=state.products.filter(x=>x.id!==id);save();closeSheet();renderAll();toast("Excluído");if(user&&cloudLoja){try{await api(`/produtos?id=eq.${id}`,{method:"PATCH",body:JSON.stringify({deleted_at:new Date().toISOString(),ativo:false})})}catch(e){}}};
   }
 }
 function renderPedidos(){
@@ -484,7 +711,7 @@ function renderLoja(){
     s.openHour=Math.min(23,Math.max(0,parseInt($("#st-open").value)||9));
     s.closeHour=Math.min(24,Math.max(1,parseInt($("#st-close").value)||18));
     s.accent=$("#st-color").value;
-    save();renderAll();toast("Loja salva ✓");
+    save();renderAll();toast("Loja salva ✓");syncStore();
   };
 }
 function renderPanel(){renderHoje();renderProdutos();renderPedidos();renderCaixa();renderLoja()}
@@ -506,7 +733,7 @@ $("#go-vitrine").onclick=()=>showView("vitrine");
 $("#go-painel").onclick=()=>showView("painel");
 
 function renderAll(){renderStore();renderChips();renderGrid();renderPanel()}
-renderAll();
+renderAll();restoreSession();
 if(location.hash==="#painel"||/[?&]painel\b/.test(location.search))showView("painel");
 if("serviceWorker" in navigator){navigator.serviceWorker.register("assets/sw.js").catch(()=>{})}
 </script>
