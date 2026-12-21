@@ -2,7 +2,7 @@
    Estratégia simples e segura: cache-first para os arquivos do próprio app,
    rede para todo o resto. Nenhum dado da lojista ou da cliente passa por aqui —
    o protótipo guarda tudo em memória, na sessão aberta. */
-var CACHE = "catalogo-mei-v7";
+var CACHE = "catalogo-mei-v8";
 var CORE = ["../", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", function (e) {

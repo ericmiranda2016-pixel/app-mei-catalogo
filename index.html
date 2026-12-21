@@ -11,6 +11,9 @@
 <meta property="og:url" content="https://ericmiranda2016-pixel.github.io/app-mei-catalogo/">
 <meta property="og:locale" content="pt_BR">
 <link rel="canonical" href="https://ericmiranda2016-pixel.github.io/app-mei-catalogo/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Sora:wght@600;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
 <link rel="manifest" href="assets/manifest.webmanifest">
 <link rel="icon" type="image/png" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
@@ -21,7 +24,7 @@
   --bg:#faf6f1; --surface:#fff; --ink:#241a1e; --muted:#7a6a70;
   --line:#eadfd8; --ok:#1e7a4c; --warn:#b3540e; --radius:18px;
   --shadow:0 10px 30px rgba(82,23,45,.14);
-  --ease:cubic-bezier(.34,1.4,.64,1);
+  --ease:cubic-bezier(.34,1.4,.64,1); --font-display:"Fraunces",Georgia,serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
@@ -91,145 +94,6 @@ button{cursor:pointer}
 .note{color:var(--muted);font-size:.9rem;line-height:1.45}
 .error{color:#b3261e;font-weight:700;min-height:1.2em}
 
-
-/* ---------- nuvem (Neon) ---------- */
-const CLOUD={
-  auth:"https://ep-royal-morning-bmqgieeh.neonauth.c-18.us-east-1.aws.neon.tech/neondb/auth",
-  api:"https://ep-royal-morning-bmqgieeh.apirest.c-18.us-east-1.aws.neon.tech/neondb/rest/v1"
-};
-let user=null, cloudLoja=null, jwtCache={token:"",exp:0};
-async function authFetch(path,opts={}){
-  const r=await fetch(CLOUD.auth+path,{credentials:"include",headers:{"Content-Type":"application/json"},...opts});
-  const data=await r.json().catch(()=>null);
-  if(!r.ok)throw new Error((data&&(data.message||data.code))||("HTTP "+r.status));
-  return data;
-}
-async function getJWT(){
-  if(jwtCache.token&&Date.now()<jwtCache.exp)return jwtCache.token;
-  const d=await authFetch("/token");
-  jwtCache={token:d.token,exp:Date.now()+10*60*1000};
-  return d.token;
-}
-async function api(path,opts={}){
-  const token=user?await getJWT():(await (await fetch(CLOUD.auth+"/token/anonymous")).json()).token;
-  const r=await fetch(CLOUD.api+path,{...opts,headers:{Authorization:"Bearer "+token,"Content-Type":"application/json",Prefer:"return=representation",...(opts.headers||{})}});
-  const data=await r.json().catch(()=>null);
-  if(!r.ok)throw new Error((data&&data.message)||("HTTP "+r.status));
-  return data;
-}
-const toCloudProduct=p=>({loja_id:cloudLoja.id,nome:p.name,preco_cents:Math.round(p.price*100),
-  descricao:p.desc||null,foto_url:p.img&&p.img.startsWith("data:")?p.img:null,
-  categoria:p.cat||null,estoque:p.stock,ativo:p.active});
-const fromCloudProduct=p=>({id:p.id,name:p.nome,cat:p.categoria||"Novidades",price:p.preco_cents/100,
-  stock:p.estoque??0,badge:"",active:p.ativo,img:p.foto_url||"assets/conjunto-uva.webp",desc:p.descricao||""});
-async function loadCloud(){
-  const lojas=await api(`/lojas?dono_id=eq.${user.id}&select=*`);
-  if(!lojas.length)return false;
-  cloudLoja=lojas[0];
-  const prods=await api(`/produtos?loja_id=eq.${cloudLoja.id}&deleted_at=is.null&select=*&order=created_at.desc`);
-  state.store={name:cloudLoja.nome,city:cloudLoja.cidade||"",whatsapp:cloudLoja.whatsapp||"",
-    openHour:parseInt((cloudLoja.horario||{}).abre)||9,closeHour:parseInt((cloudLoja.horario||{}).fecha)||18,
-    accent:cloudLoja.cor||"#6d213c"};
-  state.products=prods.map(fromCloudProduct);
-  save();renderAll();
-  return true;
-}
-async function uploadLocalToCloud(){
-  const slug=slugify(state.store.name);
-  const lojas=await api("/lojas",{method:"POST",body:JSON.stringify({slug,nome:state.store.name,
-    cidade:state.store.city,whatsapp:state.store.whatsapp.replace(/\D/g,"")||null,cor:state.store.accent,
-    horario:{abre:String(state.store.openHour).padStart(2,"0")+":00",fecha:String(state.store.closeHour).padStart(2,"0")+":00",dias:[1,2,3,4,5,6]}})});
-  cloudLoja=lojas[0];
-  for(const p of state.products)await api("/produtos",{method:"POST",body:JSON.stringify(toCloudProduct(p))});
-  await loadCloud();
-}
-async function syncProduct(p,isNew){
-  if(!user||!cloudLoja)return;
-  try{
-    if(isNew){const r=await api("/produtos",{method:"POST",body:JSON.stringify(toCloudProduct(p))});p.id=r[0].id;save()}
-    else await api(`/produtos?id=eq.${p.id}`,{method:"PATCH",body:JSON.stringify(toCloudProduct(p))});
-  }catch(e){toast("Salvo no aparelho; nuvem falhou: "+e.message)}
-}
-async function syncStore(){
-  if(!user||!cloudLoja)return;
-  try{await api(`/lojas?id=eq.${cloudLoja.id}`,{method:"PATCH",body:JSON.stringify({
-    nome:state.store.name,cidade:state.store.city,
-    whatsapp:state.store.whatsapp.replace(/\D/g,"")||null,cor:state.store.accent,
-    horario:{abre:String(state.store.openHour).padStart(2,"0")+":00",fecha:String(state.store.closeHour).padStart(2,"0")+":00",dias:[1,2,3,4,5,6]}})})}
-  catch(e){toast("Salvo no aparelho; nuvem falhou: "+e.message)}
-}
-function renderAccount(){
-  $("#account-btn").textContent=user?("☁ "+(user.email.split("@")[0])):"Entrar";
-}
-function accountSheet(){
-  if(user){
-    openSheet(`<h2>Conta na nuvem</h2>
-      <p class="note">Logado como <b>${esc(user.email)}</b>.${cloudLoja?` Loja <b>${esc(cloudLoja.slug)}</b> sincronizada.`:""}</p>
-      <button class="cta secondary" id="ac-out">Sair</button>`);
-    $("#ac-out").onclick=async()=>{try{await authFetch("/sign-out",{method:"POST",body:"{}"})}catch(e){}
-      user=null;cloudLoja=null;jwtCache={token:"",exp:0};closeSheet();renderAccount();toast("Saiu. Dados locais continuam aqui.")};
-    return;
-  }
-  let mode="in";
-  openSheet(`
-    <div class="login-hero"><div class="login-mark">${esc((state.store.name[0]||"L").toUpperCase())}</div>
-      <h2 id="ac-title">Bem-vindo de volta</h2>
-      <p class="note" style="margin:6px 0 0">Tua loja na nuvem, em qualquer aparelho.</p></div>
-    <div class="login-seg" role="tablist">
-      <button id="ac-mode-in" aria-pressed="true">Entrar</button>
-      <button id="ac-mode-up" aria-pressed="false">Criar conta</button>
-    </div>
-    <div class="field" id="ac-name-wrap" hidden><label for="ac-name">Teu nome</label><input id="ac-name" autocomplete="name" placeholder="Como te chamo?"></div>
-    <div class="field"><label for="ac-email">E-mail</label><input id="ac-email" type="email" autocomplete="email" placeholder="voce@email.com"></div>
-    <div class="field"><label for="ac-pass">Senha</label>
-      <div class="pass-wrap"><input id="ac-pass" type="password" autocomplete="current-password" placeholder="Mínimo 8 caracteres">
-      <button type="button" id="ac-show" aria-label="Mostrar senha">Ver</button></div></div>
-    <p class="error" id="ac-error"></p>
-    <button class="cta" id="ac-go">Entrar na minha loja</button>
-    <p class="note" style="text-align:center;margin-top:12px">Sem cartão. A vitrine grátis continua grátis.</p>`);
-  const setMode=m=>{mode=m;
-    $("#ac-mode-in").setAttribute("aria-pressed",m==="in");
-    $("#ac-mode-up").setAttribute("aria-pressed",m==="up");
-    $("#ac-name-wrap").hidden=m!=="up";
-    $("#ac-title").textContent=m==="in"?"Bem-vindo de volta":"Cria tua conta";
-    $("#ac-go").textContent=m==="in"?"Entrar na minha loja":"Criar conta e subir minha loja";
-    $("#ac-pass").autocomplete=m==="in"?"current-password":"new-password";
-    $("#ac-error").textContent=""};
-  $("#ac-mode-in").onclick=()=>setMode("in");
-  $("#ac-mode-up").onclick=()=>setMode("up");
-  $("#ac-show").onclick=()=>{const i=$("#ac-pass");i.type=i.type==="password"?"text":"password";
-    $("#ac-show").textContent=i.type==="password"?"Ver":"Ocultar"};
-  $("#ac-go").onclick=async()=>{
-    const email=$("#ac-email").value.trim(),password=$("#ac-pass").value,name=$("#ac-name").value.trim();
-    const fail=msg=>{$("#ac-error").textContent=msg;const sh=$("#sheet");
-      sh.classList.remove("shake");void sh.offsetWidth;sh.classList.add("shake")};
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return fail("Confere o e-mail — parece incompleto.");
-    if(password.length<8)return fail("Senha de 8 caracteres ou mais.");
-    const btn=$("#ac-go");btn.disabled=true;
-    btn.innerHTML='<span class="spinner"></span>'+(mode==="in"?"Entrando…":"Criando tua conta…");
-    try{
-      const d=mode==="up"
-        ?await authFetch("/sign-up/email",{method:"POST",body:JSON.stringify({name:name||email.split("@")[0],email,password})})
-        :await authFetch("/sign-in/email",{method:"POST",body:JSON.stringify({email,password})});
-      user=d.user;renderAccount();
-      const had=await loadCloud();
-      if(!had){await uploadLocalToCloud();toast("Loja deste aparelho subiu para a nuvem ✓")}
-      else toast("Loja carregada da nuvem ✓");
-      closeSheet();renderAll();
-    }catch(e){
-      btn.disabled=false;btn.textContent=mode==="in"?"Entrar na minha loja":"Criar conta e subir minha loja";
-      fail(/invalid|credential|password/i.test(e.message)?"E-mail ou senha não conferem. Tenta de novo ou cria a conta."
-        :/exist|already/i.test(e.message)?"Esse e-mail já tem conta. Toca em Entrar."
-        :"Não deu agora: "+e.message);
-    }
-  };
-}
-$("#account-btn").onclick=accountSheet;
-async function restoreSession(){
-  try{const d=await authFetch("/get-session");
-    if(d&&d.user){user=d.user;renderAccount();await loadCloud()}
-  }catch(e){}
-}
 
 /* ---------- painel ---------- */
 .panel{padding:6px 20px 120px}
@@ -380,6 +244,136 @@ body{background:
   box-shadow:0 4px 10px rgba(217,45,32,.45);border:2px solid #fff}
 .panel{padding-bottom:140px}
 
+
+/* ---------- login interativo (reel login suave + Google) ---------- */
+.login-stage{position:relative;overflow:hidden;border-radius:24px;margin:-4px -4px 6px;padding:26px 18px 20px;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 82%,#000),var(--accent) 55%,color-mix(in srgb,var(--accent) 62%,var(--gold)));
+  color:#fff;text-align:center}
+.login-stage::before,.login-stage::after{content:"";position:absolute;border-radius:50%;filter:blur(2px);opacity:.5}
+.login-stage::before{width:190px;height:190px;right:-70px;top:-90px;background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.75),transparent 65%);animation:orb 7s ease-in-out infinite alternate}
+.login-stage::after{width:150px;height:150px;left:-60px;bottom:-80px;background:radial-gradient(circle at 35% 35%,rgba(195,154,59,.85),transparent 65%);animation:orb 9s ease-in-out infinite alternate-reverse}
+@keyframes orb{from{transform:translate(0,0) scale(1)}to{transform:translate(-16px,14px) scale(1.12)}}
+.login-photos{display:flex;justify-content:center;gap:10px;margin-bottom:14px;position:relative;z-index:1}
+.login-photos img{width:64px;height:64px;object-fit:cover;border-radius:18px;border:2px solid rgba(255,255,255,.65);
+  box-shadow:0 14px 28px rgba(0,0,0,.35);animation:floaty 4.5s ease-in-out infinite}
+.login-photos img:nth-child(2){width:78px;height:78px;border-radius:22px;animation-delay:.7s}
+.login-photos img:nth-child(3){animation-delay:1.4s}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-7px) rotate(1.5deg)}}
+.login-stage h2{position:relative;z-index:1;margin:0;font-size:1.55rem;letter-spacing:-.02em}
+.login-stage p{position:relative;z-index:1;margin:6px 0 0;color:rgba(255,255,255,.85)}
+.welcome-dots{display:flex;gap:6px;justify-content:center;margin:14px 0 4px;position:relative;z-index:1}
+.welcome-dots i{width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.4);transition:all .3s var(--ease-spring)}
+.welcome-dots i.on{width:22px;background:#fff}
+.google-btn{width:100%;min-height:56px;border:1px solid var(--line);border-radius:999px;background:#fff;
+  font-weight:800;font-size:1rem;display:flex;align-items:center;justify-content:center;gap:12px;
+  box-shadow:0 4px 0 #e3d5cc,0 12px 24px rgba(82,23,45,.14);transition:transform var(--m-fast) var(--ease-spring),box-shadow var(--m-fast)}
+.google-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #e3d5cc,0 6px 14px rgba(82,23,45,.12)}
+.google-btn svg{width:22px;height:22px}
+.divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.88rem;margin:16px 0 4px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.pass-meter{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}
+.pass-meter i{display:block;height:100%;width:0;border-radius:99px;background:var(--warn);transition:width .3s var(--ease-spring),background .3s}
+.success-check{width:84px;height:84px;margin:18px auto;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(145deg,#2ea36b,#1e7a4c);color:#fff;font-size:2.4rem;font-weight:800;
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.5),0 18px 34px rgba(30,122,76,.4);
+  animation:mark-in .55s var(--ease-spring) both}
+
+
+/* ---------- catálogo: capa e confiança ---------- */
+.cover{position:relative;height:172px;margin:0 0 -34px;overflow:hidden;background:var(--accent)}
+.cover img{width:100%;height:100%;object-fit:cover;object-position:center 38%;animation:cover-zoom 14s ease-in-out infinite alternate}
+@keyframes cover-zoom{from{transform:scale(1)}to{transform:scale(1.09)}}
+.cover-shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 42%,rgba(20,8,14,.55))}
+.cover-tag{position:absolute;left:20px;bottom:46px;color:#fff;font-weight:800;font-size:1.06rem;letter-spacing:-.01em;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+.store-head{position:relative;z-index:2}
+.avatar{box-shadow:0 10px 24px rgba(82,23,45,.35),inset 0 2px 3px rgba(255,255,255,.55);border:3px solid var(--bg)}
+.trust-row{display:flex;gap:8px;padding:12px 20px 2px;overflow-x:auto;scrollbar-width:none}
+.trust-row::-webkit-scrollbar{display:none}
+.trust-row span{flex:none;font-size:.8rem;font-weight:700;color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,#fff);
+  border:1px solid color-mix(in srgb,var(--accent) 18%,#fff);padding:7px 12px;border-radius:999px}
+.card img{opacity:0;transition:opacity .45s ease}
+.card img.loaded{opacity:1}
+.card:active{transform:scale(.975)}
+.share-btn{width:100%;min-height:50px;margin-top:10px;border-radius:999px;border:1px solid var(--line);
+  background:#fff;font-weight:800;color:var(--accent)}
+
+
+/* ---------- personalização: tema da loja no painel + assimetria ---------- */
+body[data-theme="colorido"]{background:
+  radial-gradient(560px 320px at 110% -60px,color-mix(in srgb,var(--accent) 16%,transparent),transparent 65%),
+  radial-gradient(480px 300px at -20% 108%,color-mix(in srgb,var(--gold) 14%,transparent),transparent 65%),
+  var(--bg)}
+body[data-theme="colorido"] .panel h1{color:var(--accent)}
+body[data-theme="colorido"] .block{border-color:color-mix(in srgb,var(--accent) 16%,#fff)}
+body[data-theme="colorido"] .kpi{background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 8%,#fff),#fff)}
+body[data-theme="escuro"]{--bg:#171114;--surface:#241a1f;--ink:#f7eef2;--muted:#c4a9b4;--line:#3a2a31}
+body[data-theme="escuro"] .field input,body[data-theme="escuro"] .search input,
+body[data-theme="escuro"] .google-btn,body[data-theme="escuro"] .share-btn{background:#2c2026;color:var(--ink)}
+.card.featured{grid-column:span 2}
+.card.featured img{aspect-ratio:16/9}
+.card.featured h2{font-size:1.12rem}
+.grid .card:nth-child(3n){transform:translateY(10px)}
+.grid .card:nth-child(3n):active{transform:translateY(10px) scale(.975)}
+.swatches{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 6px}
+.swatch{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,.22);cursor:pointer}
+.swatch[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:2px}
+.cover-pick{display:flex;gap:10px;overflow-x:auto;padding:4px 0;scrollbar-width:none}
+.cover-pick::-webkit-scrollbar{display:none}
+.cover-pick button{flex:none;width:74px;height:74px;border-radius:16px;overflow:hidden;border:3px solid transparent;padding:0;cursor:pointer}
+.cover-pick button[aria-pressed="true"]{border-color:var(--accent)}
+.cover-pick img{width:100%;height:100%;object-fit:cover;display:block}
+.hours-row{display:grid;grid-template-columns:86px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.hours-row b{text-transform:capitalize}
+.hours-row .times{display:flex;gap:6px;align-items:center}
+.hours-row input{width:62px;min-height:44px;border:1px solid var(--line);border-radius:12px;text-align:center;font-size:16px;background:#fff}
+.hours-row input:disabled{opacity:.35}
+.switch{width:52px;height:32px;border-radius:999px;border:none;background:#d8c8ce;position:relative;cursor:pointer;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.25);transition:transform .25s var(--ease-spring)}
+.switch[aria-pressed="true"]{background:var(--ok)}
+.switch[aria-pressed="true"]::after{transform:translateX(20px)}
+
+
+/* ---------- tipografia: assimetria, fontes por perfil, sem órfãs ---------- */
+h1,h2,.cover-name,.login-stage h2{text-wrap:balance}
+p,.note,.sub,.desc,.store-meta{text-wrap:pretty}
+.cover{height:230px}
+.cover-eyebrow{position:absolute;top:18px;left:20px;margin:0;color:#fff;font-size:.72rem;font-weight:800;
+  letter-spacing:.32em;text-transform:uppercase;text-shadow:0 2px 12px rgba(0,0,0,.55)}
+.cover-name{position:absolute;left:18px;bottom:74px;margin:0;max-width:78%;color:#fff;
+  font-family:var(--font-display);font-weight:800;font-size:clamp(2.5rem,13vw,3.4rem);line-height:.95;
+  letter-spacing:-.015em;text-shadow:0 4px 26px rgba(0,0,0,.5)}
+.cover-tag{left:auto;right:20px;bottom:48px;max-width:62%;text-align:right;font-weight:600;
+  font-size:.98rem;line-height:1.3}
+body[data-font="moderna"]{--font-display:"Sora",Archivo,sans-serif}
+body[data-font="artesanal"]{--font-display:"Caveat",cursive}
+body[data-font="artesanal"] .cover-name{font-size:clamp(3rem,15vw,4rem);transform:rotate(-2deg)}
+body[data-font="forte"]{--font-display:Archivo,sans-serif}
+body[data-font="forte"] .cover-name{text-transform:uppercase;letter-spacing:-.03em}
+.store-head h1,.panel h1,.block h2,.card h2,.sheet h2{font-family:var(--font-display)}
+.panel h1{font-size:1.7rem}
+.font-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.font-pick button{min-height:64px;border-radius:16px;border:1px solid var(--line);background:#fff;
+  font-size:1.25rem;font-weight:800;color:var(--ink);cursor:pointer}
+.font-pick button small{display:block;font-family:Archivo,sans-serif;font-size:.72rem;font-weight:700;
+  color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+.font-pick button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+
+
+/* ---------- assimetria equilibrada ---------- */
+.cover-name{left:16px;bottom:84px}
+.cover-tag{bottom:50px}
+.cover::after{content:var(--cover-side,"catálogo");position:absolute;right:10px;top:44%;
+  writing-mode:vertical-rl;color:rgba(255,255,255,.8);font-size:.68rem;font-weight:800;
+  letter-spacing:.34em;text-transform:uppercase;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.grid .card:nth-child(2n){transform:translateY(12px)}
+.grid .card:nth-child(2n):active{transform:translateY(12px) scale(.975)}
+.card .badge{transform:rotate(-1.5deg);display:inline-block}
+.card .price{font-family:var(--font-display);font-size:1.12rem}
+.card.featured .card-body{margin-left:10px}
+.block h2{position:relative;padding-left:14px}
+.block h2::before{content:"";position:absolute;left:0;top:12%;width:5px;height:76%;
+  border-radius:99px;background:var(--accent)}
+.kpis .kpi:first-child{grid-column:span 2}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -388,6 +382,10 @@ body{background:
 
   <!-- VITRINE -->
   <main id="view-vitrine">
+    <div class="cover" id="cover"><img id="cover-img" alt=""><div class="cover-shade"></div>
+      <p class="cover-eyebrow" id="cover-eyebrow">Catálogo</p>
+      <p class="cover-name" id="cover-name">Lualinz</p>
+      <p class="cover-tag" id="cover-tag"></p></div>
     <header class="store-head">
       <div class="avatar" id="store-avatar" aria-hidden="true">L</div>
       <div>
@@ -396,6 +394,7 @@ body{background:
       </div>
     </header>
     <div class="search"><input id="search" type="search" placeholder="Buscar peça…" aria-label="Buscar peça"></div>
+    <div class="trust-row"><span>Pedido direto no WhatsApp</span><span>Entrega ou retirada</span><span>Sem cadastro</span></div>
     <nav class="chips" id="chips" aria-label="Categorias"></nav>
     <section class="grid" id="grid" aria-live="polite"></section>
     <footer style="padding:0 20px 120px;text-align:center">
@@ -429,7 +428,9 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const slugify=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"minha-loja";
 
 const SEED={
-  store:{name:"Lualinz",city:"Salvador · BA",whatsapp:"",openHour:9,closeHour:18,accent:"#6d213c"},
+  store:{name:"Lualinz",city:"Salvador · BA",whatsapp:"",openHour:9,closeHour:18,accent:"#6d213c",
+    slogan:"Miçangas e cristais feitos à mão",coverId:"",theme:"colorido",
+    hours:{0:null,1:[9,18],2:[9,18],3:[9,18],4:[9,18],5:[9,18],6:[9,14]}},
   products:[
     {id:"uva",name:"Conjunto Uva",cat:"Conjuntos",price:80,stock:2,badge:"Mais vendido",active:true,img:"assets/conjunto-uva.webp",desc:"Colar e pulseira de cristais roxos e verdes, fecho dourado."},
     {id:"borboleta",name:"Conjunto Borboleta Rosa",cat:"Conjuntos",price:80,stock:5,badge:"",active:true,img:"assets/conjunto-rosa.webp",desc:"Colar e brincos rosas com pérolas e pingentes de borboleta."},
@@ -457,7 +458,20 @@ $("#sheet-wrap").addEventListener("click",e=>{if(e.target.id==="sheet-wrap")clos
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
 
 /* ---------- vitrine ---------- */
-function isOpen(){const h=new Date().getHours();return h>=state.store.openHour&&h<state.store.closeHour}
+const DAY_NAMES=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
+function storeHours(){const st=state.store;
+  if(!st.hours)st.hours={0:null,1:[st.openHour||9,st.closeHour||18],2:[st.openHour||9,st.closeHour||18],3:[st.openHour||9,st.closeHour||18],4:[st.openHour||9,st.closeHour||18],5:[st.openHour||9,st.closeHour||18],6:[st.openHour||9,14]};
+  return st.hours}
+function isOpen(now=new Date()){const r=storeHours()[now.getDay()];if(!r)return false;
+  const h=now.getHours()+now.getMinutes()/60;return h>=r[0]&&h<r[1]}
+function openLabel(now=new Date()){
+  const hours=storeHours(),today=hours[now.getDay()],h=now.getHours()+now.getMinutes()/60;
+  if(today&&h>=today[0]&&h<today[1])return `Aberta agora · fecha às ${today[1]}h`;
+  if(today&&h<today[0])return `Fechada · abre hoje às ${today[0]}h`;
+  for(let i=1;i<=7;i++){const d=(now.getDay()+i)%7;if(hours[d])
+    return `Fechada · abre ${i===1?"amanhã":DAY_NAMES[d]} às ${hours[d][0]}h`}
+  return "Horário a combinar";
+}
 function categories(){return["Todos",...new Set(state.products.filter(p=>p.active).map(p=>p.cat))]}
 function renderStore(){
   document.documentElement.style.setProperty("--accent",state.store.accent);
@@ -466,8 +480,18 @@ function renderStore(){
   $("#store-city").textContent=state.store.city;
   const open=isOpen();
   $("#open-dot").className="dot"+(open?"":" closed");
-  $("#open-label").textContent=open?`Aberta agora · até ${state.store.closeHour}h`:`Fechada · abre às ${state.store.openHour}h`;
+  $("#open-label").textContent=openLabel()+" · "+state.store.city;
+  $("#store-city").textContent="";
   document.title=state.store.name+" · Catálogo";
+  document.body.dataset.theme=state.store.theme||"colorido";
+  document.body.dataset.font=state.store.font||"elegante";
+  $("#cover-name").textContent=state.store.name;
+  $("#cover-eyebrow").textContent="Catálogo · "+state.store.city;
+  document.documentElement.style.setProperty("--cover-side",'"'+state.store.city.split("·")[0].trim()+'"');
+  const cover=state.products.find(x=>x.id===state.store.coverId&&x.img)
+    ||state.products.find(x=>x.active&&x.img);
+  if(cover)$("#cover-img").src=cover.img;
+  $("#cover-tag").textContent=state.store.slogan||"";
 }
 function renderChips(){
   $("#chips").innerHTML=categories().map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${c===activeCat}">${esc(c)}</button>`).join("");
@@ -476,8 +500,8 @@ function renderChips(){
 function renderGrid(){
   const list=state.products.filter(p=>p.active&&(activeCat==="Todos"||p.cat===activeCat)&&p.name.toLowerCase().includes(query));
   $("#grid").innerHTML=list.length?list.map((p,i)=>`
-    <article class="card" style="--i:${i}" data-open="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)}, ${fmt(p.price)}">
-      <img src="${esc(p.img)}" alt="" loading="lazy">
+    <article class="card${i===0&&activeCat==="Todos"&&!query?" featured":""}" style="--i:${i}" data-open="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)}, ${fmt(p.price)}">
+      <img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" onload="this.classList.add('loaded')">
       <div class="card-body">
         ${p.badge?`<span class="badge">${esc(p.badge)}</span>`:""}
         <h2>${esc(p.name)}</h2>
@@ -530,11 +554,18 @@ function productSheet(id){
     <div class="qty-row"><b>Quantidade</b>
       <div class="stepper"><button id="q-minus" aria-label="Diminuir">−</button><b id="q-val">1</b><button id="q-plus" aria-label="Aumentar">+</button></div>
     </div>
-    <button class="cta" id="q-add">Adicionar · ${fmt(p.price)}</button>`);
+    <button class="cta" id="q-add">Adicionar · ${fmt(p.price)}</button>
+    <button class="share-btn" id="q-share">Compartilhar esta peça</button>`);
   const sync=()=>{$("#q-val").textContent=qty;$("#q-add").textContent=`Adicionar · ${fmt(p.price*qty)}`};
   $("#q-minus").onclick=()=>{qty=Math.max(1,qty-1);sync()};
   $("#q-plus").onclick=()=>{qty=Math.min(p.stock||99,qty+1);sync()};
   $("#q-add").onclick=()=>{addToCart(id,qty);closeSheet()};
+  $("#q-share").onclick=async()=>{
+    const text=`${p.name} · ${fmt(p.price)} na ${state.store.name}`;
+    try{if(navigator.share)await navigator.share({title:state.store.name,text,url:location.href});
+      else{await navigator.clipboard.writeText(text+" "+location.href);toast("Link copiado ✓")}}
+    catch(e){}
+  };
 }
 let delivery="Entrega local";
 function cartSheet(){
@@ -647,30 +678,97 @@ function accountSheet(){
       user=null;cloudLoja=null;jwtCache={token:"",exp:0};closeSheet();renderAccount();toast("Saiu. Dados locais continuam aqui.")};
     return;
   }
-  openSheet(`<h2>Entrar na tua loja</h2>
-    <p class="note">Com conta, loja e produtos ficam na nuvem e abrem em qualquer aparelho.</p>
-    <div class="field"><label for="ac-name">Nome (só para criar conta)</label><input id="ac-name" autocomplete="name" placeholder="Teu nome"></div>
+  let mode="in", slide=0;
+  const slides=[
+    {t:"Tua loja no bolso",d:"Catálogo, pedidos e caixa num lugar só, sem bagunça."},
+    {t:"Link que vende por você",d:"A cliente escolhe, monta a sacola e pede no teu WhatsApp."},
+    {t:"Grátis para começar",d:"Sem cartão. A vitrine grátis continua grátis."}];
+  const photos=state.products.filter(p=>p.img).slice(0,3).map(p=>`<img src="${esc(p.img)}" alt="">`).join("");
+  const gLogo='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-4.8C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 4.8C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>';
+  openSheet(`
+    <div class="login-stage" id="login-stage">
+      <div class="login-photos">${photos}</div>
+      <h2 id="ac-title">${slides[0].t}</h2><p id="ac-sub">${slides[0].d}</p>
+      <div class="welcome-dots" id="ac-dots">${slides.map((_,i)=>`<i class="${i===0?"on":""}"></i>`).join("")}</div>
+    </div>
+    <button class="google-btn" id="ac-google">${gLogo}Continuar com Google</button>
+    <div class="divider">ou com e-mail</div>
+    <div class="login-seg" role="tablist">
+      <button id="ac-mode-in" aria-pressed="true">Entrar</button>
+      <button id="ac-mode-up" aria-pressed="false">Criar conta</button>
+    </div>
+    <div class="field" id="ac-name-wrap" hidden><label for="ac-name">Teu nome</label><input id="ac-name" autocomplete="name" placeholder="Como te chamo?"></div>
     <div class="field"><label for="ac-email">E-mail</label><input id="ac-email" type="email" autocomplete="email" placeholder="voce@email.com"></div>
-    <div class="field"><label for="ac-pass">Senha</label><input id="ac-pass" type="password" autocomplete="current-password" placeholder="Mínimo 8 caracteres"></div>
+    <div class="field"><label for="ac-pass">Senha</label>
+      <div class="pass-wrap"><input id="ac-pass" type="password" autocomplete="current-password" placeholder="Mínimo 8 caracteres">
+      <button type="button" id="ac-show" aria-label="Mostrar senha">Ver</button></div>
+      <div class="pass-meter" id="ac-meter" hidden><i></i></div></div>
     <p class="error" id="ac-error"></p>
-    <button class="cta" id="ac-in">Entrar</button>
-    <div class="actions"><button class="mini" id="ac-up">Criar conta</button></div>`);
-  const cred=()=>({email:$("#ac-email").value.trim(),password:$("#ac-pass").value,name:$("#ac-name").value.trim()});
-  async function enter(signup){
-    const c=cred();
-    if(!c.email||c.password.length<8){$("#ac-error").textContent="E-mail e senha de 8+ caracteres.";return}
+    <button class="cta" id="ac-go">Entrar na minha loja</button>`);
+  const timer=setInterval(()=>{
+    if(!document.querySelector("#login-stage")){clearInterval(timer);return}
+    slide=(slide+1)%slides.length;
+    $("#ac-title").textContent=slides[slide].t;
+    $("#ac-sub").textContent=slides[slide].d;
+    document.querySelectorAll("#ac-dots i").forEach((d,i)=>d.className=i===slide?"on":"");
+  },3400);
+  $("#login-stage").onclick=()=>{slide=(slide+1)%slides.length;
+    $("#ac-title").textContent=slides[slide].t;$("#ac-sub").textContent=slides[slide].d;
+    document.querySelectorAll("#ac-dots i").forEach((d,i)=>d.className=i===slide?"on":"")};
+  $("#ac-google").onclick=async()=>{
+    const btn=$("#ac-google");btn.disabled=true;btn.innerHTML='<span class="spinner" style="border-color:rgba(0,0,0,.15);border-top-color:var(--accent)"></span>Abrindo o Google…';
     try{
-      const d=signup?await authFetch("/sign-up/email",{method:"POST",body:JSON.stringify({name:c.name||c.email.split("@")[0],email:c.email,password:c.password})})
-                    :await authFetch("/sign-in/email",{method:"POST",body:JSON.stringify({email:c.email,password:c.password})});
+      const d=await authFetch("/sign-in/social",{method:"POST",body:JSON.stringify({
+        provider:"google",callbackURL:location.origin+location.pathname+"#painel"})});
+      if(d&&d.url)location.href=d.url;
+      else throw new Error("Google não respondeu");
+    }catch(e){btn.disabled=false;btn.innerHTML=gLogo+"Continuar com Google";
+      $("#ac-error").textContent="Não deu para abrir o Google: "+e.message}
+  };
+  const setMode=m=>{mode=m;
+    $("#ac-mode-in").setAttribute("aria-pressed",m==="in");
+    $("#ac-mode-up").setAttribute("aria-pressed",m==="up");
+    $("#ac-name-wrap").hidden=m!=="up";
+    $("#ac-meter").hidden=m!=="up";
+    $("#ac-go").textContent=m==="in"?"Entrar na minha loja":"Criar conta e subir minha loja";
+    $("#ac-pass").autocomplete=m==="in"?"current-password":"new-password";
+    $("#ac-error").textContent=""};
+  $("#ac-mode-in").onclick=()=>setMode("in");
+  $("#ac-mode-up").onclick=()=>setMode("up");
+  $("#ac-show").onclick=()=>{const i=$("#ac-pass");i.type=i.type==="password"?"text":"password";
+    $("#ac-show").textContent=i.type==="password"?"Ver":"Ocultar"};
+  $("#ac-pass").addEventListener("input",e=>{
+    const v=e.target.value;let score=Math.min(4,(v.length>=8)+(v.length>=12)+/[0-9]/.test(v)+/[^a-zA-Z0-9]/.test(v));
+    const bar=document.querySelector("#ac-meter i");
+    bar.style.width=(score*25)+"%";
+    bar.style.background=score<2?"var(--warn)":score<4?"var(--gold)":"var(--ok)";
+  });
+  $("#ac-go").onclick=async()=>{
+    const email=$("#ac-email").value.trim(),password=$("#ac-pass").value,name=$("#ac-name").value.trim();
+    const fail=msg=>{$("#ac-error").textContent=msg;const sh=$("#sheet");
+      sh.classList.remove("shake");void sh.offsetWidth;sh.classList.add("shake")};
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return fail("Confere o e-mail — parece incompleto.");
+    if(password.length<8)return fail("Senha de 8 caracteres ou mais.");
+    const btn=$("#ac-go");btn.disabled=true;
+    btn.innerHTML='<span class="spinner"></span>'+(mode==="in"?"Entrando…":"Criando tua conta…");
+    try{
+      const d=mode==="up"
+        ?await authFetch("/sign-up/email",{method:"POST",body:JSON.stringify({name:name||email.split("@")[0],email,password})})
+        :await authFetch("/sign-in/email",{method:"POST",body:JSON.stringify({email,password})});
       user=d.user;renderAccount();
       const had=await loadCloud();
-      if(!had){await uploadLocalToCloud();toast("Loja deste aparelho subiu para a nuvem ✓")}
-      else toast("Loja carregada da nuvem ✓");
-      closeSheet();renderAll();
-    }catch(e){$("#ac-error").textContent="Não deu: "+e.message}
-  }
-  $("#ac-in").onclick=()=>enter(false);
-  $("#ac-up").onclick=()=>enter(true);
+      if(!had)await uploadLocalToCloud();
+      openSheet(`<div class="success-check">✓</div>
+        <h2 style="text-align:center">${had?"Loja carregada da nuvem":"Tua loja subiu para a nuvem"}</h2>
+        <p class="note" style="text-align:center">Agora ela abre em qualquer aparelho com teu login.</p>`);
+      setTimeout(()=>{closeSheet();renderAll()},1500);
+    }catch(e){
+      btn.disabled=false;btn.textContent=mode==="in"?"Entrar na minha loja":"Criar conta e subir minha loja";
+      fail(/invalid|credential|password/i.test(e.message)?"E-mail ou senha não conferem. Tenta de novo ou cria a conta."
+        :/exist|already/i.test(e.message)?"Esse e-mail já tem conta. Toca em Entrar."
+        :"Não deu agora: "+e.message);
+    }
+  };
 }
 $("#account-btn").onclick=accountSheet;
 async function restoreSession(){
@@ -679,7 +777,6 @@ async function restoreSession(){
   }catch(e){}
 }
 
-/* ---------- painel ---------- */
 const STATUS={novo:"Novo",preparando:"Preparando",pronto:"Pronto",entregue:"Entregue"};
 const NEXT={novo:"preparando",preparando:"pronto",pronto:"entregue",entregue:null};
 const orderTotal=o=>o.items.reduce((s,i)=>s+i.qty*i.price,0);
@@ -825,7 +922,8 @@ function renderCaixa(){
 }
 function storeLink(){return `seudominio.com.br/${slugify(state.store.name)}`}
 function renderLoja(){
-  const s=state.store;
+  const s=state.store,hours=storeHours();
+  const presets=["#6d213c","#14532d","#1e3a5f","#7c2d12","#4c1d95","#0f766e","#b45309","#111827"];
   $("#tab-loja").innerHTML=`
     <h1>Minha loja</h1><p class="sub">Teu link é tua vitrine. Compartilha onde a cliente está.</p>
     <div class="block"><h2>Link do catálogo</h2>
@@ -838,14 +936,33 @@ function renderLoja(){
     </div>
     <div class="block"><h2>Dados da loja</h2>
       <div class="field"><label for="st-name">Nome</label><input id="st-name" value="${esc(s.name)}"></div>
+      <div class="field"><label for="st-slogan">Frase da capa</label><input id="st-slogan" value="${esc(s.slogan||"")}" placeholder="O que tua loja faz de melhor?"></div>
       <div class="field"><label for="st-city">Cidade</label><input id="st-city" value="${esc(s.city)}"></div>
       <div class="field"><label for="st-wa">WhatsApp que recebe pedidos</label><input id="st-wa" inputmode="tel" value="${esc(s.whatsapp)}" placeholder="(71) 99999-9999"></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-        <div class="field"><label for="st-open">Abre às</label><input id="st-open" inputmode="numeric" value="${s.openHour}"></div>
-        <div class="field"><label for="st-close">Fecha às</label><input id="st-close" inputmode="numeric" value="${s.closeHour}"></div>
-      </div>
-      <div class="field"><label for="st-color">Cor da loja</label><input id="st-color" type="color" value="${esc(s.accent)}" style="height:50px;padding:6px"></div>
-      <button class="cta" id="st-save">Salvar</button>
+    </div>
+    <div class="block"><h2>Horário de funcionamento</h2>
+      <p class="note" style="margin-top:0">É o horário que aparece no catálogo — o mesmo que tu colocaria no WhatsApp Business. A cliente vê se está aberta e quando abre.</p>
+      ${[1,2,3,4,5,6,0].map(d=>{const r=hours[d];return `
+      <div class="hours-row"><b>${DAY_NAMES[d]}</b>
+        <span class="times"><input data-h-open="${d}" inputmode="numeric" value="${r?r[0]:9}" ${r?"":"disabled"} aria-label="Abre ${DAY_NAMES[d]}">
+        <span>às</span><input data-h-close="${d}" inputmode="numeric" value="${r?r[1]:18}" ${r?"":"disabled"} aria-label="Fecha ${DAY_NAMES[d]}"></span>
+        <button class="switch" data-h-on="${d}" aria-pressed="${!!r}" aria-label="Abre ${DAY_NAMES[d]}"></button></div>`}).join("")}
+    </div>
+    <div class="block"><h2>Visual da loja</h2>
+      <div class="field"><label>Cor da loja</label>
+        <div class="swatches">${presets.map(c=>`<button class="swatch" data-color="${c}" style="background:${c}" aria-pressed="${s.accent===c}" aria-label="Cor ${c}"></button>`).join("")}
+        <input id="st-color" type="color" value="${esc(s.accent)}" style="width:44px;height:44px;padding:2px;border-radius:50%" aria-label="Cor personalizada"></div></div>
+      <div class="field"><label>Tema do painel e do catálogo</label>
+        <div class="seg" id="st-theme">
+          ${[["claro","Claro"],["colorido","Com a cor da loja"],["escuro","Escuro"]].map(([v,l])=>`<button data-theme="${v}" aria-pressed="${(s.theme||"colorido")===v}">${l}</button>`).join("")}
+        </div></div>
+      <div class="field"><label>Fonte da loja</label>
+        <div class="font-pick" id="st-font">
+          ${[["elegante","Fraunces","Elegante · joias e moda"],["moderna","Sora","Moderna · tech e serviços"],["artesanal","Caveat","Artesanal · feito à mão"],["forte","Archivo","Forte · comida e varejo"]].map(([v,f,l])=>`<button data-font="${v}" style="font-family:'${f}',sans-serif" aria-pressed="${(s.font||"elegante")===v}">${esc(s.name)}<small>${l}</small></button>`).join("")}
+        </div></div>
+      <div class="field"><label>Foto de capa do catálogo</label>
+        <div class="cover-pick">${state.products.filter(p=>p.img).map(p=>`<button data-cover="${p.id}" aria-pressed="${s.coverId===p.id}" aria-label="Capa ${esc(p.name)}"><img src="${esc(p.img)}" alt=""></button>`).join("")}</div></div>
+      <button class="cta" id="st-save">Salvar e ver o catálogo</button>
     </div>`;
   $("#copy-link").onclick=async()=>{try{await navigator.clipboard.writeText("https://"+storeLink());state.shared=true;save();toast("Link copiado ✓")}catch(e){toast(storeLink())}};
   $("#copy-msg").onclick=async()=>{
@@ -857,14 +974,50 @@ function renderLoja(){
     if(navigator.share){try{await navigator.share({title:s.name,text:`Catálogo da ${s.name}`,url:"https://"+storeLink()})}catch(e){}}
     else toast("Usa o Copiar aqui do lado ✓");
   };
+  document.querySelectorAll("[data-h-on]").forEach(b=>b.onclick=()=>{
+    const d=b.dataset.hOn,on=b.getAttribute("aria-pressed")!=="true";
+    b.setAttribute("aria-pressed",on);
+    document.querySelector(`[data-h-open="${d}"]`).disabled=!on;
+    document.querySelector(`[data-h-close="${d}"]`).disabled=!on;
+  });
+  document.querySelectorAll("[data-color]").forEach(b=>b.onclick=()=>{
+    $("#st-color").value=b.dataset.color;
+    document.querySelectorAll("[data-color]").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    document.documentElement.style.setProperty("--accent",b.dataset.color);
+  });
+  $("#st-color").addEventListener("input",e=>document.documentElement.style.setProperty("--accent",e.target.value));
+  document.querySelectorAll("#st-theme button").forEach(b=>b.onclick=()=>{
+    document.querySelectorAll("#st-theme button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    document.body.dataset.theme=b.dataset.theme;
+  });
+  document.querySelectorAll("#st-font button").forEach(b=>b.onclick=()=>{
+    document.querySelectorAll("#st-font button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    document.body.dataset.font=b.dataset.font;
+  });
+  document.querySelectorAll("[data-cover]").forEach(b=>b.onclick=()=>{
+    document.querySelectorAll("[data-cover]").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    const prod=state.products.find(p=>p.id===b.dataset.cover);
+    if(prod)$("#cover-img").src=prod.img;
+  });
   $("#st-save").onclick=()=>{
     s.name=$("#st-name").value.trim()||s.name;
+    s.slogan=$("#st-slogan").value.trim();
     s.city=$("#st-city").value.trim();
     s.whatsapp=$("#st-wa").value.trim();
-    s.openHour=Math.min(23,Math.max(0,parseInt($("#st-open").value)||9));
-    s.closeHour=Math.min(24,Math.max(1,parseInt($("#st-close").value)||18));
     s.accent=$("#st-color").value;
-    save();renderAll();toast("Loja salva ✓");syncStore();
+    s.theme=document.querySelector('#st-theme button[aria-pressed="true"]').dataset.theme;
+    s.font=document.querySelector('#st-font button[aria-pressed="true"]').dataset.font;
+    const coverBtn=document.querySelector('[data-cover][aria-pressed="true"]');
+    if(coverBtn)s.coverId=coverBtn.dataset.cover;
+    const h={};
+    [0,1,2,3,4,5,6].forEach(d=>{
+      const on=document.querySelector(`[data-h-on="${d}"]`).getAttribute("aria-pressed")==="true";
+      h[d]=on?[Math.min(23,Math.max(0,parseInt(document.querySelector(`[data-h-open="${d}"]`).value)||9)),
+               Math.min(24,Math.max(1,parseInt(document.querySelector(`[data-h-close="${d}"]`).value)||18))]:null;
+    });
+    s.hours=h;
+    const today=h[new Date().getDay()]||[9,18];s.openHour=today[0];s.closeHour=today[1];
+    save();renderAll();toast("Loja salva ✓");syncStore();showView("vitrine");
   };
 }
 function renderPanel(){renderHoje();renderProdutos();renderPedidos();renderCaixa();renderLoja();renderBadge()}
