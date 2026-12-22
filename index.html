@@ -374,6 +374,26 @@ body[data-font="forte"] .cover-name{text-transform:uppercase;letter-spacing:-.03
 .block h2::before{content:"";position:absolute;left:0;top:12%;width:5px;height:76%;
   border-radius:99px;background:var(--accent)}
 .kpis .kpi:first-child{grid-column:span 2}
+
+/* ---------- biometria: estados de autenticação (referência reel Face ID) ---------- */
+.bio-btn{width:100%;min-height:56px;margin-top:12px;border-radius:999px;border:1px solid var(--line);
+  background:linear-gradient(180deg,#fff,#f6ecef);font-weight:800;font-size:1rem;color:var(--accent);
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  box-shadow:0 4px 0 #e3d5cc,0 12px 24px rgba(82,23,45,.12)}
+.bio-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #e3d5cc}
+.bio-stage{text-align:center;padding:10px 0 4px}
+.bio-face{position:relative;width:168px;height:168px;margin:8px auto}
+.bio-face svg{width:100%;height:100%}
+.bio-ring{position:absolute;inset:0;border-radius:38px;border:3px solid color-mix(in srgb,var(--accent) 25%,#fff)}
+.bio-scan{position:absolute;left:12px;right:12px;height:3px;border-radius:99px;background:var(--accent);
+  box-shadow:0 0 18px var(--accent);animation:bio-scan 1.5s ease-in-out infinite alternate}
+@keyframes bio-scan{from{top:16px}to{top:calc(100% - 19px)}}
+.bio-face.processing .bio-scan{display:none}
+.bio-face.processing svg{animation:bio-pulse 1s ease-in-out infinite}
+@keyframes bio-pulse{0%,100%{opacity:.55;transform:scale(.98)}50%{opacity:1;transform:scale(1.02)}}
+.bio-status{font-weight:800;font-size:1.08rem;margin:8px 0 2px}
+.bio-sub{color:var(--muted);margin:0}
+
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -698,6 +718,9 @@ function accountSheet(){
       <div class="welcome-dots" id="ac-dots">${slides.map((_,i)=>`<i class="${i===0?"on":""}"></i>`).join("")}</div>
     </div>
     <button class="google-btn" id="ac-google">${gLogo}Continuar com Google</button>
+    <button class="bio-btn" id="ac-bio" hidden>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="10" r=".6" fill="currentColor"/><path d="M9 15c1 1 2 1.5 3 1.5S14 16 15 15"/></svg>
+      Entrar com biometria do aparelho</button>
     <div class="divider">ou com e-mail</div>
     <div class="login-seg" role="tablist">
       <button id="ac-mode-in" aria-pressed="true">Entrar</button>
@@ -721,6 +744,37 @@ function accountSheet(){
   $("#login-stage").onclick=()=>{slide=(slide+1)%slides.length;
     $("#ac-title").textContent=slides[slide].t;$("#ac-sub").textContent=slides[slide].d;
     document.querySelectorAll("#ac-dots i").forEach((d,i)=>d.className=i===slide?"on":"")};
+
+  /* biometria: animação de estados + checagem real do aparelho (WebAuthn) */
+  (async()=>{
+    try{
+      if(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()){
+        const b=$("#ac-bio");if(b)b.hidden=false;
+      }
+    }catch(e){}
+  })();
+  const bioBtn=$("#ac-bio");
+  if(bioBtn)bioBtn.onclick=()=>{
+    openSheet(`<div class="bio-stage">
+      <div class="bio-face" id="bio-face"><div class="bio-ring"></div>
+        <svg viewBox="0 0 100 100" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="34" cy="40" r="3" fill="var(--accent)"/><circle cx="66" cy="40" r="3" fill="var(--accent)"/><path d="M50 42v14l-4 4"/><path d="M34 72c5 5 11 7 16 7s11-2 16-7"/><path d="M22 30c4-10 15-16 28-16s24 6 28 16" opacity=".45"/><path d="M18 52c0 18 14 32 32 32s32-14 32-32" opacity=".45"/></svg><div class="bio-scan"></div></div>
+      <p class="bio-status" id="bio-status">Verificando o aparelho…</p>
+      <p class="bio-sub" id="bio-sub">Biometria de verdade, sem senha digitada.</p></div>`);
+    setTimeout(()=>{
+      const f=$("#bio-face");if(!f)return;
+      f.classList.add("processing");
+      $("#bio-status").textContent="Processando…";
+    },1600);
+    setTimeout(()=>{
+      const st=$("#bio-status");if(!st)return;
+      st.textContent="Aparelho compatível ✓";
+      $("#bio-sub").innerHTML="Teu celular tem biometria para passkey. O cadastro da chave entra junto da conta na nuvem — aí este botão desbloqueia a loja direto, sem senha.";
+      const back=document.createElement("button");
+      back.className="cta";back.style.marginTop="18px";back.textContent="Voltar ao login";
+      back.onclick=()=>accountSheet();
+      document.querySelector(".bio-stage").appendChild(back);
+    },3000);
+  };
   $("#ac-google").onclick=async()=>{
     const btn=$("#ac-google");btn.disabled=true;btn.innerHTML='<span class="spinner" style="border-color:rgba(0,0,0,.15);border-top-color:var(--accent)"></span>Abrindo o Google…';
     try{
